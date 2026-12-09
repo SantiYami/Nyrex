@@ -392,6 +392,7 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
   }
 
   void _selectWordOnSecondaryClick(PointerDownEvent event) {
+    _pendingWord = null;
     if (event.kind != PointerDeviceKind.mouse ||
         event.buttons != kSecondaryMouseButton) {
       return;
@@ -401,7 +402,10 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
     final ro = editable.renderEditable;
     final position = ro.getPositionForPoint(event.position);
     final selection = _body.selection;
+    // A selection left over from before the field lost focus does not count:
+    // Flutter collapses it on an unfocused right-click.
     final insideSelection =
+        _bodyFocus.hasFocus &&
         selection.isValid &&
         !selection.isCollapsed &&
         position.offset >= selection.start &&
@@ -412,10 +416,44 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
         _body.text.substring(word.start, word.end).trim().isEmpty) {
       return;
     }
-    _body.selection = TextSelection(
+    // Only when the pointer is on the word itself, not on empty space after
+    // the end of the line (which maps to the last word).
+    final local = ro.globalToLocal(event.position);
+    final onWord = ro
+        .getBoxesForSelection(
+          TextSelection(baseOffset: word.start, extentOffset: word.end),
+        )
+        .any((box) => box.toRect().inflate(2).contains(local));
+    if (!onWord) return;
+    _pendingWord = TextSelection(
       baseOffset: word.start,
       extentOffset: word.end,
     );
+    _body.selection = _pendingWord!;
+    // Focus now, on press: an unfocused field places the caret on release
+    // (Windows/Linux), which would replace the word and close the menu.
+    if (!_bodyFocus.hasFocus) _bodyFocus.requestFocus();
+  }
+
+  /// Word picked by the last right-click, re-applied after release.
+  TextSelection? _pendingWord;
+
+  /// On Windows/Linux, a right-click on an unfocused field places the caret
+  /// when the button is released (after this listener), which would replace
+  /// the word selected on press. Re-apply it once the gesture has run.
+  void _keepWordAfterSecondaryClick(PointerUpEvent event) {
+    final word = _pendingWord;
+    _pendingWord = null;
+    if (word == null) return;
+    scheduleMicrotask(() {
+      if (!mounted || _body.selection == word) return;
+      // Changing the selection from code closes the context menu: reopen it
+      // once the new selection is laid out.
+      _body.selection = word;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _body.selection == word) _editable()?.showToolbar();
+      });
+    });
   }
 
   /// System actions plus the format toolbar's actions on a selection.
@@ -709,6 +747,7 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
             // Right-click on a word with no selection selects the word, so
             // the context menu can copy or format it.
             onPointerDown: _selectWordOnSecondaryClick,
+            onPointerUp: _keepWordAfterSecondaryClick,
             child: TextField(
               key: _bodyKey,
               controller: _body,
