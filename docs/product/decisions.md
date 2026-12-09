@@ -199,4 +199,19 @@ Phase G sets the app name (`Nyrex`), icon, version (from `pubspec.yaml`) and a m
 ### D-047 · Task reminder OS notifications · Accepted
 Implements D-033 with `flutter_local_notifications`. Title `Nyrex`, generic body (`1 task due at 17:00`, `3 tasks due at 17:00`), never a task title. Desktop (Windows/macOS/Linux): shown when the reminder fires while Nyrex is running (with the in-app toast when unlocked). Android/iOS: scheduled with the OS while unlocked so they fire with the app closed; rescheduled whenever tasks change; cancelled by Reset Local Data. Tapping one opens Tasks (behind the Workspace Lock).
 
-*Last updated: 2026-12-08*
+### D-048 · Biometric unlock on mobile · Accepted
+Implements the mobile part of D-007 (Phase H).
+- Opt-in: Settings → Security → `Unlock with biometrics` (Android/iOS only, shown only when the device has biometrics enrolled; `local_auth` answers that). Turning it on stores the current Workspace Key in the OS secure storage behind biometrics: Android Keystore key that requires strong biometric authentication (`flutter_secure_storage` biometric options), iOS Keychain item with `biometryCurrentSet` (this device only). Turning it off deletes it.
+- Auth Gateway: `Use biometric` (secondary) appears only while enabled. The OS prompt unlocks without the Master Password; cancelling leaves the password field. The password always works.
+- The stored key is deleted, and the option turned off, when the Workspace Key changes (`Restore from Account`, `Replace this device's data?`), on Reset Local Data, and when the OS invalidates it (biometrics re-enrolled): the next attempt shows `Biometrics changed. Unlock with your master password.` A Master Password change keeps it (the WK does not change).
+- Android minimum SDK becomes 28 (Android 9), required by the biometric Keystore storage.
+
+### D-049 · Home sidebar with real data · Accepted
+`screens/dashboard_home.md` sidebar: Search, `+ New Note`, `RECENT CONTEXT`, `SYSTEM`. "Recent" uses the same rule as the command palette: the 3 most recently changed or used items across Notes (updated), Vault (last used or updated) and Tasks (updated), only from enabled modules; there is no separate open history. `SYSTEM` = sync indicator + local storage. The sample `TODAY` / `PINNED` / `MODULES` groups and the user footer are removed.
+
+### D-050 · Release identity and signing · Accepted
+- Application ID / bundle ID `com.santiyami.nyrex` on Android, iOS, macOS and Linux (replaces `com.example.nyrex`). Display name `Nyrex` everywhere.
+- Android release signing reads `android/key.properties` (git-ignored, with the keystore outside the repo); without it the release build is signed with the debug key and must not be published.
+- Store listings, MSIX/DMG/AppImage installers and code signing for desktop stay **[POST-V1]** (D-044).
+
+*Last updated: 2026-12-09*

@@ -59,6 +59,11 @@ The same row (minus `lock_timeout_s`) is uploaded to the server when an Account 
 2. Unwrap WK **and** decrypt verifier. Either fails → `Invalid master key.` (D-005). No data is touched.
 3. Success → WK in memory, start inactivity timer, go to the last route (default `/home`).
 
+### Biometric unlock (Android/iOS, opt-in, D-048)
+- A copy of the WK lives in OS secure storage that requires strong biometrics: Android Keystore key bound to biometric authentication (own storage namespace), iOS Keychain item with `biometryCurrentSet`, accessible only with a device passcode and never migrated to another device.
+- `Use biometric` shows the system prompt (`local_auth`) every time, then reads the WK and checks it against the verifier before unlocking. Platform caching of the Keystore cipher can therefore never unlock without a fresh prompt. Known limitation (Android): the first biometric read in a process (and turning the option on) shows a second, Keystore prompt; later unlocks in the same process show one.
+- The copy is deleted when the option is turned off, on Reset Local Data, when the WK changes (Restore / Replace from an Account) and when the OS invalidates it (biometrics re-enrolled). A Master Password change keeps it (same WK).
+
 ### Lock (manual `⌘L` / `Lock Workspace`, auto-lock D-007)
 1. Zeroize WK and KEK-derived material in memory.
 2. Invalidate every provider holding decrypted data.
@@ -69,7 +74,7 @@ The same row (minus `lock_timeout_s`) is uploaded to the server when an Account 
 Verify old password → derive new KEK → re-wrap the same WK → update `wrapped_wk`, salt, Auth Key (server). One local transaction. Content is not re-encrypted. With an Account the server is updated first (`POST /auth/key`, D-046); offline the change is refused.
 
 ### Reset Local Data (Auth Gateway, destructive)
-Confirmation modal → delete the local database and secure-storage entries → `/onboarding`. Server data (if any) is untouched; the user can restore it only with the same Master Password.
+Confirmation modal → delete the biometric WK copy, the local database and secure-storage entries, and cancel scheduled reminder notifications → `/onboarding`. Server data (if any) is untouched; the user can restore it only with the same Master Password.
 
 ### Forgotten password
 Irrecoverable by design. The UI must say so at setup and in the reset modal.
@@ -92,4 +97,4 @@ Phase A closed the client-side gaps (wrapped WK + verifier, `Random.secure()` sa
 | Record AAD (`{entity_type}:{id}:{schema_version}`) | applied in Vault (Phase B), Notes (Phase D) and Tasks (Phase E: `task`, `task_tag`), Finance (Phase F: `finance_{type}`, e.g. `finance_budget`) | — |
 | Rust `kdf.rs` derives directly from the password | `crates/crypto` | Not used by the server: it never derives keys, it only hashes the Auth Key (D-046). Kept unused. |
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-09*

@@ -51,7 +51,8 @@ docs/
 │   ├── auth_sso.md          ← optional Account for sync
 │   ├── database_schema.md   ← target Postgres schema
 │   ├── search.md
-│   └── monorepo_crates.md
+│   ├── monorepo_crates.md
+│   └── release.md           ← release build checklist (signing, identity)
 └── archive/                 ← superseded docs
 ```
 

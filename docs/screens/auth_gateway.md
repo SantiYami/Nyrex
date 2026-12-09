@@ -166,7 +166,7 @@ These are deliberate, always-visible elements that communicate security posture:
 | Shield icon | `Icon(Icons.shield)` / custom SVG | Violet, animated in Loading |
 | Password | `NxInput(obscureText: true)` | Eye toggle suffix |
 | Unlock | `NxButton(variant: primary)` | Disabled until `password.length >= 8` |
-| Biometric | `NxButton(variant: secondary)` | Calls `local_auth` package |
+| Biometric | `NxButton(variant: secondary)` | Shown only when `Unlock with biometrics` is on (D-048). `local_auth` prompt, then the WK from biometric secure storage; a dismissed prompt changes nothing; an invalidated key shows `Biometrics changed. Unlock with your master password.` and turns the option off |
 | Reset link | `TextButton` in `kColorError` | Opens `showDialog` modal |
 | Error border | `NxInput(inputState: NxInputState.error)` | Already implemented |
 | Shake | `AnimationController` + `Tween<Offset>` | `SlideTransition` on card |

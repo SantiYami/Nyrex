@@ -14,7 +14,7 @@ Typography: `caption` (11 px) for metadata, `secondary` (13 px) for labels, `bod
 
 1. Search (`⌘K`).
 2. `+ New Note` (secondary) — `⌘N` on Home creates a Note (D-016).
-3. `RECENT CONTEXT` — last 3 opened items from any module (module icon + title + relative time).
+3. `RECENT CONTEXT` — the 3 most recently changed or used items across Notes, Vault and Tasks (module icon + title + relative time; same rule as the command palette, D-049). Empty: `Nothing yet.`
 4. `SYSTEM` — sync indicator + local storage usage.
 
 ## Cards

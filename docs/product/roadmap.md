@@ -7,25 +7,25 @@ Legend: ✅ done · 🟡 partial / works with known bugs · 🎭 UI mock only (h
 
 ---
 
-## Current state (updated 2026-12-09, Phase G)
+## Current state (updated 2026-12-09, Phase H)
 
 | Area | Status | Reality |
 |------|--------|---------|
 | Design system (tokens, atoms, molecules, organisms) | ✅ | Matches `design/`. |
-| App shell, rail, sidebar, router | ✅ | Redirects driven by the Workspace Lock (splash → onboarding / `/unlock` → last route); `⌘L` locks; only enabled modules (D-015); focus mode (`⌘⇧F`, Esc, 48 px sidebar strip; desktop only). |
+| App shell, rail, sidebar, router | ✅ | Redirects driven by the Workspace Lock (splash → onboarding / `/unlock` → last route); `⌘L` locks; only enabled modules (D-015); focus mode (`⌘⇧F`, Esc, 48 px sidebar strip; desktop only). Mobile: safe areas, bottom tab bar, slide-out drawer with the module sidebar and Settings in its header (D-021). |
 | Command palette | ✅ | Real data: modules, quick actions, Notes/Tasks/Vault/Finance results, recent context, `/task <text>`, `/expense [amount]`, `/budget`, `/debt`, `/savings [amount]`. |
-| Auth Gateway (unlock) | 🟡 | `core/security/presentation/pages/unlock_page.dart`. Wrapped WK + verifier; wrong password rejected; Reset Workspace with real counts. Build version in footer. Missing: biometric (mobile). |
+| Auth Gateway (unlock) | ✅ | `core/security/presentation/pages/unlock_page.dart`. Wrapped WK + verifier; wrong password rejected; Reset Workspace with real counts. Build version in footer. Biometric unlock on Android/iOS (D-048). |
 | First run / setup wizard | ✅ | Theme → Master Password → Modules → First Note; `Start Blank` runs only the password step; `Restore from Account` (D-041). `Import Data` disabled until import exists. |
 | Vault module | 🟡 | Rebuilt to spec (Phase B): types, tags, list/detail/form, generator, Login, clipboard clearing, soft delete + undo. Tasks link to entries (Copy from the task panel); a "linked tasks" view inside the Vault is not specified. |
 | Notes module | ✅ | Rebuilt to spec (Phase D): Markdown editor with live styling + reading view (D-027), folder tree, tags (D-028), wikilinks + backlinks (D-030), version history (D-031), soft delete + Undo (D-029), Attachments, MD import/export. Generic encrypted payloads with AAD. Synced since Phase G. |
 | Tasks module | ✅ | Built to spec (Phase E): NLP quick capture with editable badges, Today/Upcoming/Board/Completed on one `TaskCard`, filter + sort, detail panel, recurrence (picker + calculator), Undo, in-app reminders (D-033), links table (D-010/D-032), `@task` in notes (D-035). Finance links (`[Finance:…]`, `Pay {item}`) done in Phase F. |
 | Finance module | ✅ | Built to spec (Phase F): budget wizard, items, quick entry (free + from item), debts (credit card / loan / personal), savings, transactions, encrypted `finance_records` (D-036..D-040). |
-| Home dashboard | 🟡 | All cards use real data: `Pending Operations`, `Cash Flow` (D-039), `Credentials Store`, `System Health` (Phase G). The Home **sidebar** (Recent Context, pinned items) is still sample data. |
+| Home dashboard | ✅ | All cards use real data: `Pending Operations`, `Cash Flow` (D-039), `Credentials Store`, `System Health` (Phase G). Sidebar: Search, `+ New Note`, Recent Context, System (D-049). |
 | Backend auth | ✅ | Auth Key only (D-004, D-046): prelogin with fake salt for unknown emails, register/login/refresh (single use)/logout, `/auth/key` password change (bumps `key_version`, revokes every session at once). Argon2 off the async runtime. |
 | Backend sync | ✅ | One `records` table of opaque AES-GCM blobs with a version per record and a global `seq` (D-045); `/sync/push` (accepted/conflict/rejected), `/sync/pull?after=`. |
 | Account & client sync | ✅ | Settings → Sync (Server, Create Account, Sign in, replace, Sync now, conflicts, Sign out); every entity syncs (D-045); `NxConflictModal` per record (D-042); multi-device unlock via the Account's key material. |
-| Desktop | 🟡 | Windows release build verified (name, icon, version, 400 × 600 minimum). macOS/Linux runners configured, not built here (D-044). |
-| Tooling | ✅ | Rust: `fmt`, `clippy -D warnings`, `test` pass. Flutter (fvm 3.41.9): `analyze` clean, `test` passes (169 unit/widget tests); Windows integration driver (`integration_test/app_flow_test.dart`) runs the real app end to end. |
+| Desktop & release | 🟡 | App ID `com.santiyami.nyrex` everywhere (D-050). Windows and Android release builds verified (Android on an API 36 emulator). macOS/Linux/iOS configured, not built here (D-044). Checklist: `architecture/release.md`. |
+| Tooling | ✅ | Rust: `fmt`, `clippy -D warnings`, `test` pass. Flutter (fvm 3.41.9): `analyze` clean, `test` passes (178 unit/widget tests); Windows integration driver (`integration_test/app_flow_test.dart`) runs the real app end to end. |
 
 Full findings: see the code review of 2026-12-07 (summarized in Phase A below).
 
@@ -140,6 +140,25 @@ Account in Settings (Auth Key, D-004), generic encrypted push/pull for all entit
 - [x] Tests: engine against an in-memory server (two devices, secrets never on the wire, conflicts, deletes, links, attachments), controller flows (create, restore, replace, link, password change online/offline), reminder grouping, conflict modal; a one-off live run against the real API + Postgres passed (create → restore → password change → other session ended).
 - Not verified here: macOS/Linux builds, Android/iOS notifications and scheduling on a device, Android notification permission prompt, and a Windows toast observed by hand (the plugin is wired; no reminder fired during the driver run).
 
+---
+
+## Phase H — Home sidebar, biometrics, release readiness (done 2026-12-09)
+
+- [x] Decisions: D-048 (biometric unlock on mobile), D-049 (Home sidebar contents), D-050 (release identity and Android signing).
+- [x] Home sidebar with real data: Recent Context shares one rule with the command palette (`core/recent/recent_context.dart`); System shows sync state and storage. Sample data (`NxSampleData`, `mock_data.dart`) and unused strings removed.
+- [x] Biometric unlock: opt-in toggle in Settings → Security (only when biometrics are enrolled), `Use biometric` on the Gateway, WK copy in biometric secure storage checked against the verifier; removed on turn-off, Reset, Restore/Replace and OS invalidation (`Biometrics changed. Unlock with your master password.`).
+- [x] App ID `com.santiyami.nyrex` on Android/iOS/macOS/Linux; Android `minSdk 28`, `FlutterFragmentActivity`, release signing from git-ignored `key.properties` (debug-key fallback is for testing only); `NSFaceIDUsageDescription`.
+- [x] Release checklist: `architecture/release.md`.
+- [x] Fixes found by running the Android release build on an emulator:
+  - Workspace setup failed on Android: HKDF used an empty salt, which the native Android HMAC (`cryptography_flutter`) rejects. It now passes the RFC 5869 default (32 zero bytes), so the output is unchanged and existing Workspaces still open (regression test added).
+  - Release manifest lacked `INTERNET`, so sync (and font loading) failed in release builds.
+  - Mobile shell: no safe areas (header under the status bar) and no way to reach Settings. Built the drawer from `design/navigation.md`. The theme control stacks under its label on phones, and the `⌘K` pill is hidden on touch platforms.
+  - `local_auth_windows` failed to compile with MSVC 14.5x; fixed with a define in `windows/CMakeLists.txt`.
+- [x] Tests: biometric flows with a fake store (enable/unlock, cancel, invalidated key, foreign key, disable), recent-context ordering, HKDF compatibility. 178 tests; Windows driver passes with 0 collected errors.
+- Verified on the Android emulator (release APK): Start Blank, Home, drawer → Settings, enable biometrics, lock, `Use biometric` unlock, unlock after reinstall.
+- Known limitation: on Android the first biometric unlock in a process (and turning the option on) asks for the fingerprint twice (`local_auth` prompt + Keystore prompt).
+- Not verified here: iOS/Face ID, macOS/Linux builds, a signed (non-debug-key) Android build, OS invalidation after re-enrolling a fingerprint on a device.
+
 Post-v1 items (SSO, S3 backup, search service) follow.
 
 ---
@@ -150,4 +169,4 @@ Post-v1 items (SSO, S3 backup, search service) follow.
 2. A phase starts only when its spec is complete for the parts being built (no open questions).
 3. Update this file's status table at the end of each phase.
 
-*Last updated: 2026-12-09 (Phase G done)*
+*Last updated: 2026-12-09 (Phase H done)*
