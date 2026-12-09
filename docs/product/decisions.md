@@ -224,4 +224,11 @@ Inter (UI) and JetBrains Mono (mono) ship as app assets (`apps/flutter/assets/fo
 - Implemented once in `NxPressable` (`design_system/atoms/buttons/nx_pressable.dart`).
 - Material controls: Flutter's default cursor (`adaptiveClickable`) keeps the arrow on native desktop, so the theme sets `kNxClickable` (`WidgetStateMouseCursor.clickable`) on buttons, icon buttons, popup menus, menus, segmented buttons, list tiles, checkboxes and switches. `InkWell`s and dropdowns set it explicitly, and each `InkWell` sits on its own transparent `Material` so hover and press paint above opaque sidebar/card backgrounds. Ripple: `InkRipple` plus an immediate primary-tinted press highlight.
 
+### D-053 · Instant navigation, centered pages, menus, editor context menu · Accepted
+- **Navigation:** route changes are instant (`NoTransitionPage` for every route). The default Material desktop transition (zoom + fade, ~300 ms) showed the old and new screens at once.
+- **Single-column pages** (Settings and any later form-like page) use `NxPageLayout` (`design_system/layouts/`): content centered, max 760 px, padding 24 (16 below 600 px), scrolls vertically.
+- **Popup menus** use `NxMenuItem` / `NxMenuHeader` (`design_system/molecules/menus/`) instead of `PopupMenuItem` / `CheckedPopupMenuItem` / disabled caption items. Rows are 36 px; the hover/press highlight is inset 4 px from the menu edge, rounded (`r4`) and separated by 4 px; checked rows show a leading check and accent text; `destructive` rows (Delete) use the error color. The menu has 4 px vertical padding.
+- **Note editor right-click:** a secondary click outside the current selection selects the word under the pointer; the context menu shows the platform items (Cut, Copy, Paste, Select all) plus Bold, Italic, Code and Link when there is a selection (same actions as the format toolbar).
+- **Live Markdown styling:** inline and fenced code are mono + accent color with no background (on Windows/Linux/Android the caret is painted under the text, so a background hid it). Table rows (`| a | b |`) are mono with dimmed pipes and separator row. Reading view renders GFM tables with borders, a `bg-2` header and cell padding.
+
 *Last updated: 2026-12-09*

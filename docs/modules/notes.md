@@ -92,6 +92,8 @@ None new. Reading view uses `flutter_markdown_plus` (BSD-3, already present). `a
 
 - Markdown text field with live styling (D-027), Nyrex tokens; `Edit` / `Read` toggle (reading view renders callouts and toggles).
 - **Format toolbar:** appears on text selection. Options: bold, italic, code, link, heading level. Wraps the selection in Markdown syntax.
+- **Right-click** (D-053): selects the word under the pointer when clicking outside the selection; the context menu has Cut/Copy/Paste/Select all plus Bold, Italic, Code, Link.
+- Live styling of code has no background (the caret must stay visible); tables are styled in the editor and rendered as bordered tables in the reading view (D-053).
 - **Slash menu** (`/` at line start or after a space): heading, bullet list, numbered list, toggle, callout, code block, divider, quote. Inserts the Markdown syntax.
 - Auto-save to local SQLite (debounced 500ms after last keystroke).
 - Markdown round-trip: import from MD, export to MD.
@@ -151,4 +153,4 @@ None new. Reading view uses `flutter_markdown_plus` (BSD-3, already present). `a
 | Notes → Tasks | Phase E | `@task "title"` creates a linked task; the text keeps the plain title (D-035). `•••` → `Create task` uses the selection. |
 | Notes → Finance | S5.6 | `/expense [amount]` opens Quick Entry |
 
-*Last updated: 2026-12-08 (D-027–D-031)*
+*Last updated: 2026-12-09 (D-027–D-031, D-053)*

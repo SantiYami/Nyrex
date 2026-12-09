@@ -121,6 +121,7 @@ Fill color by semantic state:
 | `NxEmptyState` | `nx_empty_state.dart` | Icon(`text-3`) + body text(`text-2`) + NxButton CTA | Centered composition |
 | `NxSyncIndicator` | `nx_sync_indicator.dart` | NxBadge variant | synced=teal, pending=yellow pulse, offline=red |
 | `NxWizardStepper` | `nx_wizard_stepper.dart` | Step dots + labels | Active: violet underline. Completed: teal check |
+| `NxMenuItem` / `NxMenuHeader` | `menus/nx_menu.dart` | Popup menu row / caption | Use for every `PopupMenuButton` entry (D-053). 36 px rows, inset rounded highlight with 4 px gaps, optional leading check, `destructive` in error color |
 
 ---
 
@@ -132,6 +133,14 @@ Fill color by semantic state:
 | `NxIconRail` | `nx_icon_rail.dart` | 52px fixed global nav. See `navigation.md` |
 | `NxSidebar` | `nx_sidebar.dart` | 200–280px collapsible module nav |
 | `NxCommandPalette` | `nx_command_palette.dart` | ⌘K modal. See `screens/command_palette.md` |
+
+## Layouts (`design_system/layouts/`)
+
+| Component | File | Description |
+|-----------|------|-------------|
+| `NxAuthLayout` | `nx_auth_layout.dart` | Centered auth card |
+| `NxDashboardLayout` | `nx_dashboard_layout.dart` | Columns side by side ≥900 px, stacked below |
+| `NxPageLayout` | `nx_page_layout.dart` | Single-column page: centered, max 760 px, scrolls (Settings). D-053 |
 
 ---
 
