@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// A single row in an agenda/schedule list.
 class NxAgendaRow extends StatelessWidget {
@@ -41,7 +42,8 @@ class NxAgendaRow extends StatelessWidget {
     final c = NxColors.of(context);
     final finalDotColor = dotColor ?? c.textLow;
 
-    return GestureDetector(
+    return NxPressable(
+      scale: 0.99,
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.only(bottom: kSpaceSm),

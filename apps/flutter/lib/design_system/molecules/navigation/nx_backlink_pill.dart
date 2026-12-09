@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// A pill-shaped backlink reference widget.
 class NxBacklinkPill extends StatelessWidget {
@@ -22,7 +23,7 @@ class NxBacklinkPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return NxPressable(
       onTap: onTap,
       child: MouseRegion(
         cursor: onTap != null

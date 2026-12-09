@@ -411,7 +411,8 @@ class _ThemeOption extends StatelessWidget {
     final c = NxColors.of(context);
     final isSelected = themeKey == selectedTheme;
 
-    return GestureDetector(
+    return NxPressable(
+      scale: 0.98,
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),

@@ -580,7 +580,7 @@ class _UnlockPageState extends ConsumerState<UnlockPage>
                                   const SizedBox(width: kSpaceMd),
                                   MouseRegion(
                                     cursor: SystemMouseCursors.click,
-                                    child: GestureDetector(
+                                    child: NxPressable(
                                       onTap: inputsDisabled
                                           ? null
                                           : _showResetDialog,

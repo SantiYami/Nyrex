@@ -38,7 +38,8 @@ class NxSearchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return GestureDetector(
+    return NxPressable(
+      scale: 0.99,
       onTap: onTap,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,

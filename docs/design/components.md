@@ -47,8 +47,13 @@ Height: `32px` (compact/sm) or `36px` (standard/md).
 | `disabled` | transparent | 40% opacity | `border` 1px | none (no pointer) |
 
 - Optional leading icon via `icon` prop.
-- `const` constructor. Animations ≤200ms `Curves.easeOut`.
+- `const` constructor. Hover transition 100 ms (`kDurationFast`, D-052).
 - Hover gated by platform: `kIsWeb || desktop`.
+- Tap through `NxPressable` (click cursor + press feedback, D-052).
+
+### NxPressable (`nx_pressable.dart`)
+
+Shared tap target for custom controls (D-052): `click` cursor while enabled; on pointer down the child scales (default 0.97, `scale` param) and dims to 80%, held ≥100 ms and released in 100 ms. Reduced motion: dimming only. Material `InkWell` rows keep their ripple.
 
 ### NxInput (`nx_input.dart`)
 
@@ -186,6 +191,7 @@ Build each one when its module phase starts (`product/roadmap.md`). Same token r
 - **Focus rings:** 2 px `primary`, 2 px offset, on every interactive element; full keyboard navigation.
 - **Contrast:** text ≥4.5:1 in all three themes.
 - **Hover** only on web/desktop; mobile uses `InkWell` ripple with r8.
+- **Clickable = pointer cursor + press feedback** on every interactive element (D-052).
 - **Safe areas:** respect insets on mobile; Android edge-to-edge set explicitly.
 - **Icons:** Lucide-style stroke 1.5 px, 16 or 20 px. No emojis (D-018).
 - **`const` constructors** wherever possible.

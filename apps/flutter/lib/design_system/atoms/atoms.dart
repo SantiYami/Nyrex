@@ -9,6 +9,7 @@ library;
 // Buttons
 export 'buttons/nx_button.dart';
 export 'buttons/nx_icon_button.dart';
+export 'buttons/nx_pressable.dart';
 
 // Inputs
 export 'inputs/nx_input.dart';

@@ -19,7 +19,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   // No network in tests: don't fetch Google Fonts.
-  setUpAll(() => nxUseGoogleFonts = false);
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
@@ -100,10 +99,12 @@ void main() {
     double sidebarWidth() => tester.getSize(find.byType(NxSidebar)).width;
     double railOpacity() => tester
         .widget<AnimatedOpacity>(
-          find.descendant(
-            of: find.byType(NxIconRail),
-            matching: find.byType(AnimatedOpacity),
-          ),
+          find
+              .descendant(
+                of: find.byType(NxIconRail),
+                matching: find.byType(AnimatedOpacity),
+              )
+              .first, // the rail's own dimming wraps the items' press feedback
         )
         .opacity;
     expect(sidebarWidth(), kSidebarWidth);

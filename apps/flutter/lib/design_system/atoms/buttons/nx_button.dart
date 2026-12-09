@@ -19,6 +19,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// Visual variant of [NxButton].
 enum NxButtonVariant { primary, secondary, ghost, danger }
@@ -91,10 +92,10 @@ class _NxButtonState extends State<NxButton> {
           : SystemMouseCursors.click,
       onEnter: _supportsHover ? (_) => setState(() => _hovered = true) : null,
       onExit: _supportsHover ? (_) => setState(() => _hovered = false) : null,
-      child: GestureDetector(
+      child: NxPressable(
         onTap: widget._isDisabled ? null : widget.onPressed,
         child: AnimatedContainer(
-          duration: kDurationDefault,
+          duration: kDurationFast,
           curve: kCurveEmphasized,
           height: height,
           padding: EdgeInsets.symmetric(

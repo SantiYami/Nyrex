@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// A ghost icon button with hover highlight.
 class NxIconButton extends StatefulWidget {
@@ -63,10 +64,10 @@ class _NxIconButtonState extends State<NxIconButton> {
           : SystemMouseCursors.click,
       onEnter: _supportsHover ? (_) => setState(() => _hovered = true) : null,
       onExit: _supportsHover ? (_) => setState(() => _hovered = false) : null,
-      child: GestureDetector(
+      child: NxPressable(
         onTap: widget.onPressed,
         child: AnimatedContainer(
-          duration: kDurationDefault,
+          duration: kDurationFast,
           curve: kCurveEmphasized,
           width: widget.size + 16,
           height: widget.size + 16,

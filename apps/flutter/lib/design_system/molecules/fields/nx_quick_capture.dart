@@ -43,7 +43,8 @@ class NxQuickCapture extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final resolvedHint = hint ?? l10n.hintQuickCapture;
     final c = NxColors.of(context);
-    return GestureDetector(
+    return NxPressable(
+      scale: 0.99,
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(

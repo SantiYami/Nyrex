@@ -8,8 +8,6 @@ import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/modules/notes/presentation/widgets/note_reading_view.dart';
 
 void main() {
-  setUpAll(() => nxUseGoogleFonts = false);
-
   Future<List<String>> pump(WidgetTester tester, String md) async {
     final tapped = <String>[];
     await tester.pumpWidget(

@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// A small action chip with an icon and label.
 class NxActionChip extends StatelessWidget {
@@ -31,7 +32,7 @@ class NxActionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
-    return GestureDetector(
+    return NxPressable(
       onTap: onTap,
       child: MouseRegion(
         cursor: onTap != null

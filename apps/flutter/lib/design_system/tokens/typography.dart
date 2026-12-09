@@ -3,8 +3,8 @@
 
 /// Typography tokens for Nyrex.
 ///
-/// UI font: Inter (via google_fonts).
-/// Mono font: JetBrains Mono (via google_fonts) with tabular figures.
+/// UI font: Inter. Mono font: JetBrains Mono with tabular figures.
+/// Both are bundled assets (D-051, `assets/fonts/`); nothing is downloaded.
 ///
 /// Scale follows the Design Prompt:
 ///   display(28/700) → h1(22/600) → h2(17/600) → h3(14/600)
@@ -12,7 +12,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'colors.dart';
 
@@ -28,28 +27,19 @@ const FontWeight kWeightBold = FontWeight.w700;
 // Base TextStyle factories
 // ---------------------------------------------------------------------------
 
-/// Tests have no network: set to `false` to use plain [TextStyle]s with the
-/// same metrics instead of fetching fonts through `google_fonts`.
-@visibleForTesting
-bool nxUseGoogleFonts = true;
+/// Family names declared in `pubspec.yaml`.
+const String kFontFamilyInter = 'Inter';
+const String kFontFamilyMono = 'JetBrains Mono';
 
-/// Returns the Inter [TextStyle] base with Google Fonts applied.
+/// Returns the Inter [TextStyle] base.
 TextStyle _inter({
   required double fontSize,
   required FontWeight fontWeight,
   double? letterSpacing,
   double? height,
 }) {
-  if (!nxUseGoogleFonts) {
-    return TextStyle(
-      fontFamily: 'Inter',
-      fontSize: fontSize,
-      fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
-      height: height,
-    );
-  }
-  return GoogleFonts.inter(
+  return TextStyle(
+    fontFamily: kFontFamilyInter,
     fontSize: fontSize,
     fontWeight: fontWeight,
     letterSpacing: letterSpacing,
@@ -63,16 +53,8 @@ TextStyle _mono({
   FontWeight fontWeight = kWeightRegular,
   double? height,
 }) {
-  if (!nxUseGoogleFonts) {
-    return TextStyle(
-      fontFamily: 'JetBrains Mono',
-      fontSize: fontSize,
-      fontWeight: fontWeight,
-      height: height,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
-  }
-  return GoogleFonts.jetBrainsMono(
+  return TextStyle(
+    fontFamily: kFontFamilyMono,
     fontSize: fontSize,
     fontWeight: fontWeight,
     height: height,

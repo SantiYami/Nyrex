@@ -17,6 +17,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// A custom toggle switch matching the Nyrex design spec.
 class NxToggle extends StatelessWidget {
@@ -31,10 +32,10 @@ class NxToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
-    return GestureDetector(
+    return NxPressable(
       onTap: () => onChanged(!value),
       child: AnimatedContainer(
-        duration: kDurationDefault,
+        duration: kDurationFast,
         curve: kCurveEmphasized,
         width: 36,
         height: 20,
@@ -44,7 +45,7 @@ class NxToggle extends StatelessWidget {
           borderRadius: BorderRadius.circular(kRadiusDefaultValue),
         ),
         child: AnimatedAlign(
-          duration: kDurationDefault,
+          duration: kDurationFast,
           curve: kCurveEmphasized,
           alignment: value ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(

@@ -5,11 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyrex/design_system/organisms/organisms.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
-import 'package:nyrex/design_system/tokens/tokens.dart';
 
 void main() {
-  setUpAll(() => nxUseGoogleFonts = false);
-
   Future<NxConflictChoice?> open(
     WidgetTester tester, {
     required int remaining,

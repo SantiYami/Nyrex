@@ -6,12 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyrex/design_system/organisms/organisms.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
-import 'package:nyrex/design_system/tokens/typography.dart';
 import 'package:nyrex/l10n/generated/app_localizations.dart';
 
 void main() {
-  setUpAll(() => nxUseGoogleFonts = false);
-
   late List<String> selected;
 
   List<NxCommandResult> search(String query) {

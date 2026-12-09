@@ -214,4 +214,13 @@ Implements the mobile part of D-007 (Phase H).
 - Android release signing reads `android/key.properties` (git-ignored, with the keystore outside the repo); without it the release build is signed with the debug key and must not be published.
 - Store listings, MSIX/DMG/AppImage installers and code signing for desktop stay **[POST-V1]** (D-044).
 
+### D-051 · Bundled fonts · Accepted
+Inter (UI) and JetBrains Mono (mono) ship as app assets (`apps/flutter/assets/fonts/`, static TTFs: Inter 400/400 italic/500/600/700, JetBrains Mono 400/500/600/700). `google_fonts` is removed: the app makes no network request for fonts (local-first, works offline, no request to Google). Both fonts are SIL OFL 1.1, a permissive font license that allows bundling; their license texts are included and registered in the app's license page. This is the only exception to the dependency license list in `AGENTS.md`, and it covers fonts only.
+
+### D-052 · Pointer cursor and press feedback · Accepted
+- Every clickable element shows the `click` cursor on pointer devices; disabled ones do not.
+- Every tap gets immediate feedback, with no long animation: custom controls (buttons, icon buttons, chips, toggles, rail, rows, cards) scale to 0.97 (cards and rows 0.98–0.99) and dim to 80% on pointer down, back within 100 ms (`kDurationFast`), held at least 100 ms so a quick click is visible. Reduced motion keeps only the dimming. Material rows with `InkWell` keep their ripple.
+- Hover transitions use 100 ms (was 200 ms).
+- Implemented once in `NxPressable` (`design_system/atoms/buttons/nx_pressable.dart`).
+
 *Last updated: 2026-12-09*

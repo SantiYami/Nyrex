@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// A single task row with checkbox, priority, labels, and due date.
 class NxTaskRow extends StatelessWidget {
@@ -61,7 +62,8 @@ class NxTaskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
-    return GestureDetector(
+    return NxPressable(
+      scale: 0.99,
       onTap: onTap,
       child: Container(
         margin: const EdgeInsets.only(bottom: kSpaceXs),
@@ -77,7 +79,7 @@ class NxTaskRow extends StatelessWidget {
         child: Row(
           children: [
             // Checkbox
-            GestureDetector(
+            NxPressable(
               onTap: () => onCheckChanged?.call(!isCompleted),
               child: Container(
                 width: 16,

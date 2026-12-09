@@ -2,7 +2,9 @@
 // Copyright (c) 2026 SantiYami
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyrex/core/notifications/reminder_notifications.dart';
@@ -15,12 +17,27 @@ void main() {
   // Ensures that Flutter services (native channels) are ready
   // before initializing anything else. Crucial for storage or plugins.
   WidgetsFlutterBinding.ensureInitialized();
+  _registerFontLicenses();
 
   runApp(
     // ProviderScope lives at the root of the app.
     // It's the Riverpod container that stores all providers (state).
     const ProviderScope(child: NyrexApp()),
   );
+}
+
+/// The bundled fonts are SIL OFL 1.1 (D-051): ship their licenses.
+void _registerFontLicenses() {
+  for (final (package, file) in const [
+    ('Inter', 'assets/fonts/Inter-OFL.txt'),
+    ('JetBrains Mono', 'assets/fonts/JetBrainsMono-OFL.txt'),
+  ]) {
+    LicenseRegistry.addLicense(() async* {
+      yield LicenseEntryWithLineBreaks([
+        package,
+      ], await rootBundle.loadString(file));
+    });
+  }
 }
 
 class NyrexApp extends ConsumerWidget {

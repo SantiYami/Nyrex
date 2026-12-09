@@ -15,6 +15,7 @@ library;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 class NxRailItem {
   const NxRailItem({
@@ -50,7 +51,7 @@ class NxIconRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
     return AnimatedOpacity(
-      duration: kDurationDefault,
+      duration: kDurationFast,
       opacity: isFocusMode ? 0.2 : 1.0,
       child: Container(
         width: kRailWidth,
@@ -141,7 +142,7 @@ class _NxRailItemWidgetState extends State<_NxRailItemWidget> {
       cursor: SystemMouseCursors.click,
       onEnter: _supportsHover ? (_) => setState(() => _hovered = true) : null,
       onExit: _supportsHover ? (_) => setState(() => _hovered = false) : null,
-      child: GestureDetector(
+      child: NxPressable(
         onTap: item.onTap,
         child: Tooltip(
           message: item.label,

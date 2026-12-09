@@ -56,10 +56,11 @@ class _NxItemCardState extends State<NxItemCard> {
           : SystemMouseCursors.basic,
       onEnter: _supportsHover ? (_) => setState(() => _hovered = true) : null,
       onExit: _supportsHover ? (_) => setState(() => _hovered = false) : null,
-      child: GestureDetector(
+      child: NxPressable(
+        scale: 0.99,
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: kDurationDefault,
+          duration: kDurationFast,
           curve: kCurveEmphasized,
           padding: const EdgeInsets.all(kSpaceLg),
           decoration: BoxDecoration(

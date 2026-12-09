@@ -572,7 +572,7 @@ class _PanelState extends ConsumerState<_Panel> {
                     onChanged: (_) => _textChanged(),
                   )
                 else if (t.description.trim().isEmpty)
-                  GestureDetector(
+                  NxPressable(
                     onTap: () => setState(() => _editing = true),
                     child: Text(
                       'No description. Edit to add one.',

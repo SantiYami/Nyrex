@@ -9,6 +9,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/atoms/buttons/nx_pressable.dart';
 
 /// A segmented view toggle for switching between display modes.
 class NxViewToggle extends StatelessWidget {
@@ -35,7 +36,7 @@ class NxViewToggle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(options.length, (i) {
         final isActive = i == activeIndex;
-        return GestureDetector(
+        return NxPressable(
           onTap: () => onChanged?.call(i),
           child: MouseRegion(
             cursor: SystemMouseCursors.click,
