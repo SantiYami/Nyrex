@@ -9,6 +9,7 @@ library;
 import 'dart:async';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:nyrex/core/sync/workspace_revision.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/modules/tasks/data/repositories/tasks_repository_impl.dart';
 import 'package:nyrex/modules/tasks/domain/entities/entity_link.dart';
@@ -48,6 +49,7 @@ class TasksState extends _$TasksState {
   @override
   Future<List<Task>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     return ref.read(tasksRepositoryProvider).listTasks(key);
   }
@@ -341,6 +343,7 @@ class TaskTags extends _$TaskTags {
   @override
   Future<List<TaskTag>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     return ref.read(tasksRepositoryProvider).listTags(key);
   }
@@ -401,6 +404,7 @@ class TaskLinks extends _$TaskLinks {
   @override
   Future<List<EntityLink>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     return ref.read(tasksRepositoryProvider).listLinks();
   }

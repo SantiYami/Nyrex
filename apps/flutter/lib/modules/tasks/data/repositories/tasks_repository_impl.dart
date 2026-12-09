@@ -199,6 +199,8 @@ class TasksRepositoryImpl implements TasksRepository {
       targetType: link.targetType.storageName,
       targetId: link.targetId,
       createdAt: DateTime.now(),
+      syncStatus: 'pending',
+      remoteVersion: 0,
     ),
   );
 }

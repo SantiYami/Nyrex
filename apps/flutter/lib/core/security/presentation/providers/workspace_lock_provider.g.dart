@@ -164,7 +164,7 @@ final class WorkspaceLockStateProvider
 }
 
 String _$workspaceLockStateHash() =>
-    r'22b55aa359d180c5fa1b4c9aea69aa7c1c519980';
+    r'afd7597df785a1f103ecdb24387ff32ae67bea08';
 
 abstract class _$WorkspaceLockState extends $Notifier<SecretKey?> {
   SecretKey? build();

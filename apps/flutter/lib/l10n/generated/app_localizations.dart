@@ -380,6 +380,18 @@ abstract class AppLocalizations {
   /// **'Offline'**
   String get syncIndicatorOffline;
 
+  /// Sync indicator label when no Account is linked
+  ///
+  /// In en, this message translates to:
+  /// **'Local only'**
+  String get syncIndicatorLocalOnly;
+
+  /// Sync indicator label when records wait for a conflict choice
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts'**
+  String get syncIndicatorConflicts;
+
   /// Button label to launch/open an entry
   ///
   /// In en, this message translates to:
@@ -733,6 +745,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Run Setup Wizard'**
   String get onboardingRunWizard;
+
+  /// Secondary action: sign in to an existing Account on this device (D-041)
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Account'**
+  String get onboardingRestore;
 
   /// Secondary action to import data
   ///

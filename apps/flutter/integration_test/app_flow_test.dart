@@ -74,6 +74,9 @@ void main() {
     }
 
     Future<void> tapText(String text) async {
+      // Settings is taller than the window since the Sync section.
+      await tester.ensureVisible(find.text(text).last);
+      await tester.pump();
       await tester.tap(find.text(text).last);
       await _wait(tester, 300);
     }
@@ -786,7 +789,19 @@ void main() {
       await tapText('1 min');
       await _wait(tester, 500);
 
+      // Sync (Phase G): no Account yet → Server, Create Account, Sign in.
+      for (final label in ['Server', 'Create Account', 'Sign in']) {
+        if (find.text(label).evaluate().isEmpty) {
+          errors.add('[settings] Sync section misses "$label"');
+        }
+      }
+      await tester.ensureVisible(find.text('Create Account'));
+      await _wait(tester, 300);
+      await shot('settings_sync');
+
       // Tasks off → leaves the rail.
+      await tester.ensureVisible(find.text('Tasks').last);
+      await _wait(tester, 300);
       final tasksRow = find.ancestor(
         of: find.text('Tasks').last,
         matching: find.byType(Row),

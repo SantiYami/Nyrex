@@ -17,9 +17,10 @@ import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/core/app/app_version_provider.dart';
 import 'package:nyrex/core/database/app_database.dart';
 import 'package:nyrex/core/modules/enabled_modules_provider.dart';
+import 'package:nyrex/core/notifications/reminder_notifications.dart';
 import 'package:nyrex/core/security/data/workspace_key_repository.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
-import 'package:nyrex/modules/auth/data/repositories/auth_repository_impl.dart';
+import 'package:nyrex/core/security/secure_storage.dart';
 import 'package:nyrex/l10n/generated/app_localizations.dart';
 
 /// A custom high-performance horizontal shaking widget for error states.
@@ -283,6 +284,7 @@ class _UnlockPageState extends ConsumerState<UnlockPage>
     // security.md §4: secure-storage entries (Account session) go too.
     await ref.read(secureStorageProvider).deleteAll();
     await ref.read(enabledModulesProvider.notifier).reset();
+    await ref.read(reminderNotificationsProvider.notifier).clear();
     ref.invalidate(isWorkspaceInitializedProvider);
     if (mounted) context.go('/onboarding');
   }

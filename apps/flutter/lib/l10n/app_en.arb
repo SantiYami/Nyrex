@@ -183,6 +183,14 @@
   "@syncIndicatorOffline": {
     "description": "Sync indicator label when offline"
   },
+  "syncIndicatorLocalOnly": "Local only",
+  "@syncIndicatorLocalOnly": {
+    "description": "Sync indicator label when no Account is linked"
+  },
+  "syncIndicatorConflicts": "Conflicts",
+  "@syncIndicatorConflicts": {
+    "description": "Sync indicator label when records wait for a conflict choice"
+  },
   "actionLaunch": "Launch",
   "@actionLaunch": {
     "description": "Button label to launch/open an entry"
@@ -418,6 +426,10 @@
   "onboardingRunWizard": "Run Setup Wizard",
   "@onboardingRunWizard": {
     "description": "Primary action to start setup wizard"
+  },
+  "onboardingRestore": "Restore from Account",
+  "@onboardingRestore": {
+    "description": "Secondary action: sign in to an existing Account on this device (D-041)"
   },
   "onboardingImportData": "Import Data",
   "@onboardingImportData": {

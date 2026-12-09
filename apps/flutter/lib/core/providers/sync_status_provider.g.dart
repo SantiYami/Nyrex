@@ -9,11 +9,12 @@ part of 'sync_status_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(SyncStatus)
+@ProviderFor(syncStatus)
 final syncStatusProvider = SyncStatusProvider._();
 
 final class SyncStatusProvider
-    extends $NotifierProvider<SyncStatus, NxSyncState> {
+    extends $FunctionalProvider<NxSyncState, NxSyncState, NxSyncState>
+    with $Provider<NxSyncState> {
   SyncStatusProvider._()
     : super(
         from: null,
@@ -30,7 +31,13 @@ final class SyncStatusProvider
 
   @$internal
   @override
-  SyncStatus create() => SyncStatus();
+  $ProviderElement<NxSyncState> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NxSyncState create(Ref ref) {
+    return syncStatus(ref);
+  }
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(NxSyncState value) {
@@ -41,22 +48,4 @@ final class SyncStatusProvider
   }
 }
 
-String _$syncStatusHash() => r'9c0e302b49359582a2ff1ea59f670746f9463ec9';
-
-abstract class _$SyncStatus extends $Notifier<NxSyncState> {
-  NxSyncState build();
-  @$mustCallSuper
-  @override
-  void runBuild() {
-    final ref = this.ref as $Ref<NxSyncState, NxSyncState>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<NxSyncState, NxSyncState>,
-              NxSyncState,
-              Object?,
-              Object?
-            >;
-    element.handleCreate(ref, build);
-  }
-}
+String _$syncStatusHash() => r'396eb8a79904112d58cd0a32e34d427e5ae3334d';

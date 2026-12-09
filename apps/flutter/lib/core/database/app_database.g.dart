@@ -52,6 +52,18 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -93,6 +105,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -132,6 +145,15 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -177,6 +199,10 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -203,6 +229,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -211,6 +240,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -222,6 +252,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -236,6 +267,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -254,6 +286,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -267,6 +300,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -278,6 +312,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -286,6 +321,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -298,6 +334,9 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -311,6 +350,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -324,6 +364,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -336,6 +377,7 @@ class NoteRow extends DataClass implements Insertable<NoteRow> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -346,6 +388,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -355,6 +398,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -365,6 +409,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -376,6 +421,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -386,6 +432,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -398,6 +445,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -408,6 +456,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -429,6 +478,9 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -452,6 +504,7 @@ class NotesCompanion extends UpdateCompanion<NoteRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -511,6 +564,18 @@ class $NoteFoldersTable extends NoteFolders
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -552,6 +617,7 @@ class $NoteFoldersTable extends NoteFolders
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -591,6 +657,15 @@ class $NoteFoldersTable extends NoteFolders
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -636,6 +711,10 @@ class $NoteFoldersTable extends NoteFolders
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -662,6 +741,9 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -670,6 +752,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -681,6 +764,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -695,6 +779,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -713,6 +798,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -726,6 +812,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -737,6 +824,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -745,6 +833,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -757,6 +846,9 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -770,6 +862,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -783,6 +876,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -795,6 +889,7 @@ class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -805,6 +900,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -814,6 +910,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -824,6 +921,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -835,6 +933,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -845,6 +944,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -857,6 +957,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -867,6 +968,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -888,6 +990,9 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -911,6 +1016,7 @@ class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -970,6 +1076,18 @@ class $NoteTagsTable extends NoteTags
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1011,6 +1129,7 @@ class $NoteTagsTable extends NoteTags
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -1050,6 +1169,15 @@ class $NoteTagsTable extends NoteTags
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -1095,6 +1223,10 @@ class $NoteTagsTable extends NoteTags
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1121,6 +1253,9 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -1129,6 +1264,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -1140,6 +1276,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -1154,6 +1291,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -1172,6 +1310,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -1185,6 +1324,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -1196,6 +1336,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -1204,6 +1345,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1216,6 +1358,9 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -1229,6 +1374,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -1242,6 +1388,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -1254,6 +1401,7 @@ class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -1264,6 +1412,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -1273,6 +1422,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1283,6 +1433,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -1294,6 +1445,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -1304,6 +1456,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -1316,6 +1469,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -1326,6 +1480,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -1347,6 +1502,9 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -1370,6 +1528,7 @@ class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -1995,6 +2154,18 @@ class $AttachmentsTable extends Attachments
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2026,6 +2197,7 @@ class $AttachmentsTable extends Attachments
     fileCipher,
     fileSize,
     syncStatus,
+    remoteVersion,
     createdAt,
     deletedAt,
   ];
@@ -2084,6 +2256,15 @@ class $AttachmentsTable extends Attachments
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
       );
     }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2129,6 +2310,10 @@ class $AttachmentsTable extends Attachments
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2153,6 +2338,9 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
   final Uint8List fileCipher;
   final int fileSize;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime? deletedAt;
   const AttachmentRow({
@@ -2162,6 +2350,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
     required this.fileCipher,
     required this.fileSize,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     this.deletedAt,
   });
@@ -2174,6 +2363,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
     map['file_cipher'] = Variable<Uint8List>(fileCipher);
     map['file_size'] = Variable<int>(fileSize);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
@@ -2189,6 +2379,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
       fileCipher: Value(fileCipher),
       fileSize: Value(fileSize),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
@@ -2208,6 +2399,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
       fileCipher: serializer.fromJson<Uint8List>(json['fileCipher']),
       fileSize: serializer.fromJson<int>(json['fileSize']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
@@ -2222,6 +2414,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
       'fileCipher': serializer.toJson<Uint8List>(fileCipher),
       'fileSize': serializer.toJson<int>(fileSize),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
@@ -2234,6 +2427,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
     Uint8List? fileCipher,
     int? fileSize,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => AttachmentRow(
@@ -2243,6 +2437,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
     fileCipher: fileCipher ?? this.fileCipher,
     fileSize: fileSize ?? this.fileSize,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
@@ -2258,6 +2453,9 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
@@ -2272,6 +2470,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
           ..write('fileCipher: $fileCipher, ')
           ..write('fileSize: $fileSize, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('deletedAt: $deletedAt')
           ..write(')'))
@@ -2286,6 +2485,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
     $driftBlobEquality.hash(fileCipher),
     fileSize,
     syncStatus,
+    remoteVersion,
     createdAt,
     deletedAt,
   );
@@ -2299,6 +2499,7 @@ class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
           $driftBlobEquality.equals(other.fileCipher, this.fileCipher) &&
           other.fileSize == this.fileSize &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.deletedAt == this.deletedAt);
 }
@@ -2310,6 +2511,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
   final Value<Uint8List> fileCipher;
   final Value<int> fileSize;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
@@ -2320,6 +2522,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
     this.fileCipher = const Value.absent(),
     this.fileSize = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2331,6 +2534,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
     required Uint8List fileCipher,
     required int fileSize,
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2346,6 +2550,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
     Expression<Uint8List>? fileCipher,
     Expression<int>? fileSize,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
@@ -2357,6 +2562,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
       if (fileCipher != null) 'file_cipher': fileCipher,
       if (fileSize != null) 'file_size': fileSize,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
@@ -2370,6 +2576,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
     Value<Uint8List>? fileCipher,
     Value<int>? fileSize,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime?>? deletedAt,
     Value<int>? rowid,
@@ -2381,6 +2588,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
       fileCipher: fileCipher ?? this.fileCipher,
       fileSize: fileSize ?? this.fileSize,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
@@ -2408,6 +2616,9 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2429,6 +2640,7 @@ class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
           ..write('fileCipher: $fileCipher, ')
           ..write('fileSize: $fileSize, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
@@ -3167,6 +3379,18 @@ class $VaultEntriesTable extends VaultEntries
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3208,6 +3432,7 @@ class $VaultEntriesTable extends VaultEntries
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -3247,6 +3472,15 @@ class $VaultEntriesTable extends VaultEntries
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -3292,6 +3526,10 @@ class $VaultEntriesTable extends VaultEntries
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3318,6 +3556,9 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -3326,6 +3567,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -3337,6 +3579,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -3351,6 +3594,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -3369,6 +3613,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -3382,6 +3627,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -3393,6 +3639,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -3401,6 +3648,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -3413,6 +3661,9 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -3426,6 +3677,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -3439,6 +3691,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -3451,6 +3704,7 @@ class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -3461,6 +3715,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -3470,6 +3725,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -3480,6 +3736,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -3491,6 +3748,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -3501,6 +3759,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -3513,6 +3772,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -3523,6 +3783,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -3544,6 +3805,9 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -3567,6 +3831,7 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -3626,6 +3891,18 @@ class $VaultTagsTable extends VaultTags
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3667,6 +3944,7 @@ class $VaultTagsTable extends VaultTags
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -3706,6 +3984,15 @@ class $VaultTagsTable extends VaultTags
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -3751,6 +4038,10 @@ class $VaultTagsTable extends VaultTags
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -3777,6 +4068,9 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -3785,6 +4079,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -3796,6 +4091,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -3810,6 +4106,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -3828,6 +4125,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -3841,6 +4139,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -3852,6 +4151,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -3860,6 +4160,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -3872,6 +4173,9 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -3885,6 +4189,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -3898,6 +4203,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -3910,6 +4216,7 @@ class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -3920,6 +4227,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -3929,6 +4237,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -3939,6 +4248,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -3950,6 +4260,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -3960,6 +4271,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -3972,6 +4284,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -3982,6 +4295,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -4003,6 +4317,9 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -4026,6 +4343,7 @@ class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -4084,6 +4402,18 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4125,6 +4455,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -4164,6 +4495,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -4209,6 +4549,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4235,6 +4579,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -4243,6 +4590,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -4254,6 +4602,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -4268,6 +4617,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -4286,6 +4636,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -4299,6 +4650,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -4310,6 +4662,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -4318,6 +4671,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -4330,6 +4684,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -4343,6 +4700,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -4356,6 +4714,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -4368,6 +4727,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -4378,6 +4738,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -4387,6 +4748,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -4397,6 +4759,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -4408,6 +4771,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -4418,6 +4782,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -4430,6 +4795,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -4440,6 +4806,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -4461,6 +4828,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -4484,6 +4854,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -4543,6 +4914,18 @@ class $TaskTagsTable extends TaskTags
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4584,6 +4967,7 @@ class $TaskTagsTable extends TaskTags
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -4623,6 +5007,15 @@ class $TaskTagsTable extends TaskTags
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -4668,6 +5061,10 @@ class $TaskTagsTable extends TaskTags
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -4694,6 +5091,9 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -4702,6 +5102,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -4713,6 +5114,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -4727,6 +5129,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -4745,6 +5148,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -4758,6 +5162,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -4769,6 +5174,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -4777,6 +5183,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -4789,6 +5196,9 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -4802,6 +5212,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -4815,6 +5226,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -4827,6 +5239,7 @@ class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -4837,6 +5250,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -4846,6 +5260,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -4856,6 +5271,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -4867,6 +5283,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -4877,6 +5294,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -4889,6 +5307,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -4899,6 +5318,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -4920,6 +5340,9 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -4943,6 +5366,7 @@ class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -5013,6 +5437,30 @@ class $LinksTable extends Links with TableInfo<$LinksTable, LinkRow> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     sourceType,
@@ -5020,6 +5468,8 @@ class $LinksTable extends Links with TableInfo<$LinksTable, LinkRow> {
     targetType,
     targetId,
     createdAt,
+    syncStatus,
+    remoteVersion,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5071,6 +5521,21 @@ class $LinksTable extends Links with TableInfo<$LinksTable, LinkRow> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5105,6 +5570,14 @@ class $LinksTable extends Links with TableInfo<$LinksTable, LinkRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
     );
   }
 
@@ -5120,12 +5593,18 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
   final String targetType;
   final String targetId;
   final DateTime createdAt;
+  final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   const LinkRow({
     required this.sourceType,
     required this.sourceId,
     required this.targetType,
     required this.targetId,
     required this.createdAt,
+    required this.syncStatus,
+    required this.remoteVersion,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5135,6 +5614,8 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
     map['target_type'] = Variable<String>(targetType);
     map['target_id'] = Variable<String>(targetId);
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     return map;
   }
 
@@ -5145,6 +5626,8 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
       targetType: Value(targetType),
       targetId: Value(targetId),
       createdAt: Value(createdAt),
+      syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
     );
   }
 
@@ -5159,6 +5642,8 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
       targetType: serializer.fromJson<String>(json['targetType']),
       targetId: serializer.fromJson<String>(json['targetId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
     );
   }
   @override
@@ -5170,6 +5655,8 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
       'targetType': serializer.toJson<String>(targetType),
       'targetId': serializer.toJson<String>(targetId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
     };
   }
 
@@ -5179,12 +5666,16 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
     String? targetType,
     String? targetId,
     DateTime? createdAt,
+    String? syncStatus,
+    int? remoteVersion,
   }) => LinkRow(
     sourceType: sourceType ?? this.sourceType,
     sourceId: sourceId ?? this.sourceId,
     targetType: targetType ?? this.targetType,
     targetId: targetId ?? this.targetId,
     createdAt: createdAt ?? this.createdAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
   );
   LinkRow copyWithCompanion(LinksCompanion data) {
     return LinkRow(
@@ -5197,6 +5688,12 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
           : this.targetType,
       targetId: data.targetId.present ? data.targetId.value : this.targetId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
     );
   }
 
@@ -5207,14 +5704,23 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
           ..write('sourceId: $sourceId, ')
           ..write('targetType: $targetType, ')
           ..write('targetId: $targetId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(sourceType, sourceId, targetType, targetId, createdAt);
+  int get hashCode => Object.hash(
+    sourceType,
+    sourceId,
+    targetType,
+    targetId,
+    createdAt,
+    syncStatus,
+    remoteVersion,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5223,7 +5729,9 @@ class LinkRow extends DataClass implements Insertable<LinkRow> {
           other.sourceId == this.sourceId &&
           other.targetType == this.targetType &&
           other.targetId == this.targetId &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion);
 }
 
 class LinksCompanion extends UpdateCompanion<LinkRow> {
@@ -5232,6 +5740,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
   final Value<String> targetType;
   final Value<String> targetId;
   final Value<DateTime> createdAt;
+  final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<int> rowid;
   const LinksCompanion({
     this.sourceType = const Value.absent(),
@@ -5239,6 +5749,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
     this.targetType = const Value.absent(),
     this.targetId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LinksCompanion.insert({
@@ -5247,6 +5759,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
     required String targetType,
     required String targetId,
     this.createdAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : sourceType = Value(sourceType),
        sourceId = Value(sourceId),
@@ -5258,6 +5772,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
     Expression<String>? targetType,
     Expression<String>? targetId,
     Expression<DateTime>? createdAt,
+    Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5266,6 +5782,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
       if (targetType != null) 'target_type': targetType,
       if (targetId != null) 'target_id': targetId,
       if (createdAt != null) 'created_at': createdAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5276,6 +5794,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
     Value<String>? targetType,
     Value<String>? targetId,
     Value<DateTime>? createdAt,
+    Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<int>? rowid,
   }) {
     return LinksCompanion(
@@ -5284,6 +5804,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
       targetType: targetType ?? this.targetType,
       targetId: targetId ?? this.targetId,
       createdAt: createdAt ?? this.createdAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5306,6 +5828,12 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5320,6 +5848,8 @@ class LinksCompanion extends UpdateCompanion<LinkRow> {
           ..write('targetType: $targetType, ')
           ..write('targetId: $targetId, ')
           ..write('createdAt: $createdAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5387,6 +5917,18 @@ class $FinanceRecordsTable extends FinanceRecords
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5429,6 +5971,7 @@ class $FinanceRecordsTable extends FinanceRecords
     payload,
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -5478,6 +6021,15 @@ class $FinanceRecordsTable extends FinanceRecords
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
       );
     }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -5525,6 +6077,10 @@ class $FinanceRecordsTable extends FinanceRecords
         DriftSqlType.string,
         data['${effectivePrefix}sync_status'],
       )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -5553,6 +6109,9 @@ class FinanceRecordRow extends DataClass
   final Uint8List payload;
   final int version;
   final String syncStatus;
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  final int remoteVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -5562,6 +6121,7 @@ class FinanceRecordRow extends DataClass
     required this.payload,
     required this.version,
     required this.syncStatus,
+    required this.remoteVersion,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -5574,6 +6134,7 @@ class FinanceRecordRow extends DataClass
     map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
     map['sync_status'] = Variable<String>(syncStatus);
+    map['remote_version'] = Variable<int>(remoteVersion);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -5589,6 +6150,7 @@ class FinanceRecordRow extends DataClass
       payload: Value(payload),
       version: Value(version),
       syncStatus: Value(syncStatus),
+      remoteVersion: Value(remoteVersion),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -5608,6 +6170,7 @@ class FinanceRecordRow extends DataClass
       payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
       syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -5622,6 +6185,7 @@ class FinanceRecordRow extends DataClass
       'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
       'syncStatus': serializer.toJson<String>(syncStatus),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -5634,6 +6198,7 @@ class FinanceRecordRow extends DataClass
     Uint8List? payload,
     int? version,
     String? syncStatus,
+    int? remoteVersion,
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -5643,6 +6208,7 @@ class FinanceRecordRow extends DataClass
     payload: payload ?? this.payload,
     version: version ?? this.version,
     syncStatus: syncStatus ?? this.syncStatus,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -5658,6 +6224,9 @@ class FinanceRecordRow extends DataClass
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -5672,6 +6241,7 @@ class FinanceRecordRow extends DataClass
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -5686,6 +6256,7 @@ class FinanceRecordRow extends DataClass
     $driftBlobEquality.hash(payload),
     version,
     syncStatus,
+    remoteVersion,
     createdAt,
     updatedAt,
     deletedAt,
@@ -5699,6 +6270,7 @@ class FinanceRecordRow extends DataClass
           $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
           other.syncStatus == this.syncStatus &&
+          other.remoteVersion == this.remoteVersion &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -5710,6 +6282,7 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
   final Value<Uint8List> payload;
   final Value<int> version;
   final Value<String> syncStatus;
+  final Value<int> remoteVersion;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -5720,6 +6293,7 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
     this.payload = const Value.absent(),
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -5731,6 +6305,7 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
     required Uint8List payload,
     this.version = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -5744,6 +6319,7 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
     Expression<Uint8List>? payload,
     Expression<int>? version,
     Expression<String>? syncStatus,
+    Expression<int>? remoteVersion,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -5755,6 +6331,7 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
       if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -5768,6 +6345,7 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
     Value<Uint8List>? payload,
     Value<int>? version,
     Value<String>? syncStatus,
+    Value<int>? remoteVersion,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -5779,6 +6357,7 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
       payload: payload ?? this.payload,
       version: version ?? this.version,
       syncStatus: syncStatus ?? this.syncStatus,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -5804,6 +6383,9 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
     if (syncStatus.present) {
       map['sync_status'] = Variable<String>(syncStatus.value);
     }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5827,9 +6409,1275 @@ class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
           ..write('payload: $payload, ')
           ..write('version: $version, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('remoteVersion: $remoteVersion, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncAccountTable extends SyncAccount
+    with TableInfo<$SyncAccountTable, SyncAccountRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncAccountTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _serverUrlMeta = const VerificationMeta(
+    'serverUrl',
+  );
+  @override
+  late final GeneratedColumn<String> serverUrl = GeneratedColumn<String>(
+    'server_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keyVersionMeta = const VerificationMeta(
+    'keyVersion',
+  );
+  @override
+  late final GeneratedColumn<int> keyVersion = GeneratedColumn<int>(
+    'key_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _cursorMeta = const VerificationMeta('cursor');
+  @override
+  late final GeneratedColumn<int> cursor = GeneratedColumn<int>(
+    'cursor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncAt = GeneratedColumn<DateTime>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sessionEndedMeta = const VerificationMeta(
+    'sessionEnded',
+  );
+  @override
+  late final GeneratedColumn<bool> sessionEnded = GeneratedColumn<bool>(
+    'session_ended',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("session_ended" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverUrl,
+    email,
+    userId,
+    keyVersion,
+    cursor,
+    lastSyncAt,
+    sessionEnded,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_account';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncAccountRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('server_url')) {
+      context.handle(
+        _serverUrlMeta,
+        serverUrl.isAcceptableOrUnknown(data['server_url']!, _serverUrlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverUrlMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emailMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('key_version')) {
+      context.handle(
+        _keyVersionMeta,
+        keyVersion.isAcceptableOrUnknown(data['key_version']!, _keyVersionMeta),
+      );
+    }
+    if (data.containsKey('cursor')) {
+      context.handle(
+        _cursorMeta,
+        cursor.isAcceptableOrUnknown(data['cursor']!, _cursorMeta),
+      );
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('session_ended')) {
+      context.handle(
+        _sessionEndedMeta,
+        sessionEnded.isAcceptableOrUnknown(
+          data['session_ended']!,
+          _sessionEndedMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncAccountRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncAccountRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      serverUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_url'],
+      )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      keyVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}key_version'],
+      )!,
+      cursor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cursor'],
+      )!,
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+      sessionEnded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}session_ended'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncAccountTable createAlias(String alias) {
+    return $SyncAccountTable(attachedDatabase, alias);
+  }
+}
+
+class SyncAccountRow extends DataClass implements Insertable<SyncAccountRow> {
+  final int id;
+  final String serverUrl;
+  final String email;
+  final String userId;
+  final int keyVersion;
+
+  /// Pull cursor: highest server `seq` applied.
+  final int cursor;
+  final DateTime? lastSyncAt;
+
+  /// Refresh failed (`Session ended. Sign in again.`); sync is paused.
+  final bool sessionEnded;
+  const SyncAccountRow({
+    required this.id,
+    required this.serverUrl,
+    required this.email,
+    required this.userId,
+    required this.keyVersion,
+    required this.cursor,
+    this.lastSyncAt,
+    required this.sessionEnded,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['server_url'] = Variable<String>(serverUrl);
+    map['email'] = Variable<String>(email);
+    map['user_id'] = Variable<String>(userId);
+    map['key_version'] = Variable<int>(keyVersion);
+    map['cursor'] = Variable<int>(cursor);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt);
+    }
+    map['session_ended'] = Variable<bool>(sessionEnded);
+    return map;
+  }
+
+  SyncAccountCompanion toCompanion(bool nullToAbsent) {
+    return SyncAccountCompanion(
+      id: Value(id),
+      serverUrl: Value(serverUrl),
+      email: Value(email),
+      userId: Value(userId),
+      keyVersion: Value(keyVersion),
+      cursor: Value(cursor),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+      sessionEnded: Value(sessionEnded),
+    );
+  }
+
+  factory SyncAccountRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncAccountRow(
+      id: serializer.fromJson<int>(json['id']),
+      serverUrl: serializer.fromJson<String>(json['serverUrl']),
+      email: serializer.fromJson<String>(json['email']),
+      userId: serializer.fromJson<String>(json['userId']),
+      keyVersion: serializer.fromJson<int>(json['keyVersion']),
+      cursor: serializer.fromJson<int>(json['cursor']),
+      lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
+      sessionEnded: serializer.fromJson<bool>(json['sessionEnded']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'serverUrl': serializer.toJson<String>(serverUrl),
+      'email': serializer.toJson<String>(email),
+      'userId': serializer.toJson<String>(userId),
+      'keyVersion': serializer.toJson<int>(keyVersion),
+      'cursor': serializer.toJson<int>(cursor),
+      'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
+      'sessionEnded': serializer.toJson<bool>(sessionEnded),
+    };
+  }
+
+  SyncAccountRow copyWith({
+    int? id,
+    String? serverUrl,
+    String? email,
+    String? userId,
+    int? keyVersion,
+    int? cursor,
+    Value<DateTime?> lastSyncAt = const Value.absent(),
+    bool? sessionEnded,
+  }) => SyncAccountRow(
+    id: id ?? this.id,
+    serverUrl: serverUrl ?? this.serverUrl,
+    email: email ?? this.email,
+    userId: userId ?? this.userId,
+    keyVersion: keyVersion ?? this.keyVersion,
+    cursor: cursor ?? this.cursor,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+    sessionEnded: sessionEnded ?? this.sessionEnded,
+  );
+  SyncAccountRow copyWithCompanion(SyncAccountCompanion data) {
+    return SyncAccountRow(
+      id: data.id.present ? data.id.value : this.id,
+      serverUrl: data.serverUrl.present ? data.serverUrl.value : this.serverUrl,
+      email: data.email.present ? data.email.value : this.email,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      keyVersion: data.keyVersion.present
+          ? data.keyVersion.value
+          : this.keyVersion,
+      cursor: data.cursor.present ? data.cursor.value : this.cursor,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+      sessionEnded: data.sessionEnded.present
+          ? data.sessionEnded.value
+          : this.sessionEnded,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncAccountRow(')
+          ..write('id: $id, ')
+          ..write('serverUrl: $serverUrl, ')
+          ..write('email: $email, ')
+          ..write('userId: $userId, ')
+          ..write('keyVersion: $keyVersion, ')
+          ..write('cursor: $cursor, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('sessionEnded: $sessionEnded')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverUrl,
+    email,
+    userId,
+    keyVersion,
+    cursor,
+    lastSyncAt,
+    sessionEnded,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncAccountRow &&
+          other.id == this.id &&
+          other.serverUrl == this.serverUrl &&
+          other.email == this.email &&
+          other.userId == this.userId &&
+          other.keyVersion == this.keyVersion &&
+          other.cursor == this.cursor &&
+          other.lastSyncAt == this.lastSyncAt &&
+          other.sessionEnded == this.sessionEnded);
+}
+
+class SyncAccountCompanion extends UpdateCompanion<SyncAccountRow> {
+  final Value<int> id;
+  final Value<String> serverUrl;
+  final Value<String> email;
+  final Value<String> userId;
+  final Value<int> keyVersion;
+  final Value<int> cursor;
+  final Value<DateTime?> lastSyncAt;
+  final Value<bool> sessionEnded;
+  const SyncAccountCompanion({
+    this.id = const Value.absent(),
+    this.serverUrl = const Value.absent(),
+    this.email = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.keyVersion = const Value.absent(),
+    this.cursor = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.sessionEnded = const Value.absent(),
+  });
+  SyncAccountCompanion.insert({
+    this.id = const Value.absent(),
+    required String serverUrl,
+    required String email,
+    required String userId,
+    this.keyVersion = const Value.absent(),
+    this.cursor = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.sessionEnded = const Value.absent(),
+  }) : serverUrl = Value(serverUrl),
+       email = Value(email),
+       userId = Value(userId);
+  static Insertable<SyncAccountRow> custom({
+    Expression<int>? id,
+    Expression<String>? serverUrl,
+    Expression<String>? email,
+    Expression<String>? userId,
+    Expression<int>? keyVersion,
+    Expression<int>? cursor,
+    Expression<DateTime>? lastSyncAt,
+    Expression<bool>? sessionEnded,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverUrl != null) 'server_url': serverUrl,
+      if (email != null) 'email': email,
+      if (userId != null) 'user_id': userId,
+      if (keyVersion != null) 'key_version': keyVersion,
+      if (cursor != null) 'cursor': cursor,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (sessionEnded != null) 'session_ended': sessionEnded,
+    });
+  }
+
+  SyncAccountCompanion copyWith({
+    Value<int>? id,
+    Value<String>? serverUrl,
+    Value<String>? email,
+    Value<String>? userId,
+    Value<int>? keyVersion,
+    Value<int>? cursor,
+    Value<DateTime?>? lastSyncAt,
+    Value<bool>? sessionEnded,
+  }) {
+    return SyncAccountCompanion(
+      id: id ?? this.id,
+      serverUrl: serverUrl ?? this.serverUrl,
+      email: email ?? this.email,
+      userId: userId ?? this.userId,
+      keyVersion: keyVersion ?? this.keyVersion,
+      cursor: cursor ?? this.cursor,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      sessionEnded: sessionEnded ?? this.sessionEnded,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (serverUrl.present) {
+      map['server_url'] = Variable<String>(serverUrl.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (keyVersion.present) {
+      map['key_version'] = Variable<int>(keyVersion.value);
+    }
+    if (cursor.present) {
+      map['cursor'] = Variable<int>(cursor.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt.value);
+    }
+    if (sessionEnded.present) {
+      map['session_ended'] = Variable<bool>(sessionEnded.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncAccountCompanion(')
+          ..write('id: $id, ')
+          ..write('serverUrl: $serverUrl, ')
+          ..write('email: $email, ')
+          ..write('userId: $userId, ')
+          ..write('keyVersion: $keyVersion, ')
+          ..write('cursor: $cursor, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('sessionEnded: $sessionEnded')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncConflictsTable extends SyncConflicts
+    with TableInfo<$SyncConflictsTable, SyncConflictRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncConflictsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _remoteUpdatedAtMeta = const VerificationMeta(
+    'remoteUpdatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> remoteUpdatedAt =
+      GeneratedColumn<DateTime>(
+        'remote_updated_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    entityType,
+    id,
+    payload,
+    version,
+    deleted,
+    remoteUpdatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_conflicts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncConflictRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deletedMeta);
+    }
+    if (data.containsKey('remote_updated_at')) {
+      context.handle(
+        _remoteUpdatedAtMeta,
+        remoteUpdatedAt.isAcceptableOrUnknown(
+          data['remote_updated_at']!,
+          _remoteUpdatedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_remoteUpdatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncConflictRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncConflictRow(
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      remoteUpdatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}remote_updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncConflictsTable createAlias(String alias) {
+    return $SyncConflictsTable(attachedDatabase, alias);
+  }
+}
+
+class SyncConflictRow extends DataClass implements Insertable<SyncConflictRow> {
+  final String entityType;
+  final String id;
+  final Uint8List payload;
+  final int version;
+  final bool deleted;
+  final DateTime remoteUpdatedAt;
+  const SyncConflictRow({
+    required this.entityType,
+    required this.id,
+    required this.payload,
+    required this.version,
+    required this.deleted,
+    required this.remoteUpdatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entity_type'] = Variable<String>(entityType);
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['deleted'] = Variable<bool>(deleted);
+    map['remote_updated_at'] = Variable<DateTime>(remoteUpdatedAt);
+    return map;
+  }
+
+  SyncConflictsCompanion toCompanion(bool nullToAbsent) {
+    return SyncConflictsCompanion(
+      entityType: Value(entityType),
+      id: Value(id),
+      payload: Value(payload),
+      version: Value(version),
+      deleted: Value(deleted),
+      remoteUpdatedAt: Value(remoteUpdatedAt),
+    );
+  }
+
+  factory SyncConflictRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncConflictRow(
+      entityType: serializer.fromJson<String>(json['entityType']),
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      remoteUpdatedAt: serializer.fromJson<DateTime>(json['remoteUpdatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entityType': serializer.toJson<String>(entityType),
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'deleted': serializer.toJson<bool>(deleted),
+      'remoteUpdatedAt': serializer.toJson<DateTime>(remoteUpdatedAt),
+    };
+  }
+
+  SyncConflictRow copyWith({
+    String? entityType,
+    String? id,
+    Uint8List? payload,
+    int? version,
+    bool? deleted,
+    DateTime? remoteUpdatedAt,
+  }) => SyncConflictRow(
+    entityType: entityType ?? this.entityType,
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    deleted: deleted ?? this.deleted,
+    remoteUpdatedAt: remoteUpdatedAt ?? this.remoteUpdatedAt,
+  );
+  SyncConflictRow copyWithCompanion(SyncConflictsCompanion data) {
+    return SyncConflictRow(
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      remoteUpdatedAt: data.remoteUpdatedAt.present
+          ? data.remoteUpdatedAt.value
+          : this.remoteUpdatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncConflictRow(')
+          ..write('entityType: $entityType, ')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
+          ..write('remoteUpdatedAt: $remoteUpdatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    entityType,
+    id,
+    $driftBlobEquality.hash(payload),
+    version,
+    deleted,
+    remoteUpdatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncConflictRow &&
+          other.entityType == this.entityType &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.deleted == this.deleted &&
+          other.remoteUpdatedAt == this.remoteUpdatedAt);
+}
+
+class SyncConflictsCompanion extends UpdateCompanion<SyncConflictRow> {
+  final Value<String> entityType;
+  final Value<String> id;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<bool> deleted;
+  final Value<DateTime> remoteUpdatedAt;
+  final Value<int> rowid;
+  const SyncConflictsCompanion({
+    this.entityType = const Value.absent(),
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.remoteUpdatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncConflictsCompanion.insert({
+    required String entityType,
+    required String id,
+    required Uint8List payload,
+    required int version,
+    required bool deleted,
+    required DateTime remoteUpdatedAt,
+    this.rowid = const Value.absent(),
+  }) : entityType = Value(entityType),
+       id = Value(id),
+       payload = Value(payload),
+       version = Value(version),
+       deleted = Value(deleted),
+       remoteUpdatedAt = Value(remoteUpdatedAt);
+  static Insertable<SyncConflictRow> custom({
+    Expression<String>? entityType,
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<bool>? deleted,
+    Expression<DateTime>? remoteUpdatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entityType != null) 'entity_type': entityType,
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (deleted != null) 'deleted': deleted,
+      if (remoteUpdatedAt != null) 'remote_updated_at': remoteUpdatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncConflictsCompanion copyWith({
+    Value<String>? entityType,
+    Value<String>? id,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<bool>? deleted,
+    Value<DateTime>? remoteUpdatedAt,
+    Value<int>? rowid,
+  }) {
+    return SyncConflictsCompanion(
+      entityType: entityType ?? this.entityType,
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      deleted: deleted ?? this.deleted,
+      remoteUpdatedAt: remoteUpdatedAt ?? this.remoteUpdatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (remoteUpdatedAt.present) {
+      map['remote_updated_at'] = Variable<DateTime>(remoteUpdatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncConflictsCompanion(')
+          ..write('entityType: $entityType, ')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('deleted: $deleted, ')
+          ..write('remoteUpdatedAt: $remoteUpdatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncTombstonesTable extends SyncTombstones
+    with TableInfo<$SyncTombstonesTable, SyncTombstoneRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncTombstonesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteVersionMeta = const VerificationMeta(
+    'remoteVersion',
+  );
+  @override
+  late final GeneratedColumn<int> remoteVersion = GeneratedColumn<int>(
+    'remote_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    entityType,
+    id,
+    remoteVersion,
+    payload,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_tombstones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncTombstoneRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('remote_version')) {
+      context.handle(
+        _remoteVersionMeta,
+        remoteVersion.isAcceptableOrUnknown(
+          data['remote_version']!,
+          _remoteVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_remoteVersionMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncTombstoneRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncTombstoneRow(
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      remoteVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_version'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncTombstonesTable createAlias(String alias) {
+    return $SyncTombstonesTable(attachedDatabase, alias);
+  }
+}
+
+class SyncTombstoneRow extends DataClass
+    implements Insertable<SyncTombstoneRow> {
+  final String entityType;
+  final String id;
+  final int remoteVersion;
+  final Uint8List payload;
+  const SyncTombstoneRow({
+    required this.entityType,
+    required this.id,
+    required this.remoteVersion,
+    required this.payload,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['entity_type'] = Variable<String>(entityType);
+    map['id'] = Variable<String>(id);
+    map['remote_version'] = Variable<int>(remoteVersion);
+    map['payload'] = Variable<Uint8List>(payload);
+    return map;
+  }
+
+  SyncTombstonesCompanion toCompanion(bool nullToAbsent) {
+    return SyncTombstonesCompanion(
+      entityType: Value(entityType),
+      id: Value(id),
+      remoteVersion: Value(remoteVersion),
+      payload: Value(payload),
+    );
+  }
+
+  factory SyncTombstoneRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncTombstoneRow(
+      entityType: serializer.fromJson<String>(json['entityType']),
+      id: serializer.fromJson<String>(json['id']),
+      remoteVersion: serializer.fromJson<int>(json['remoteVersion']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entityType': serializer.toJson<String>(entityType),
+      'id': serializer.toJson<String>(id),
+      'remoteVersion': serializer.toJson<int>(remoteVersion),
+      'payload': serializer.toJson<Uint8List>(payload),
+    };
+  }
+
+  SyncTombstoneRow copyWith({
+    String? entityType,
+    String? id,
+    int? remoteVersion,
+    Uint8List? payload,
+  }) => SyncTombstoneRow(
+    entityType: entityType ?? this.entityType,
+    id: id ?? this.id,
+    remoteVersion: remoteVersion ?? this.remoteVersion,
+    payload: payload ?? this.payload,
+  );
+  SyncTombstoneRow copyWithCompanion(SyncTombstonesCompanion data) {
+    return SyncTombstoneRow(
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      id: data.id.present ? data.id.value : this.id,
+      remoteVersion: data.remoteVersion.present
+          ? data.remoteVersion.value
+          : this.remoteVersion,
+      payload: data.payload.present ? data.payload.value : this.payload,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncTombstoneRow(')
+          ..write('entityType: $entityType, ')
+          ..write('id: $id, ')
+          ..write('remoteVersion: $remoteVersion, ')
+          ..write('payload: $payload')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    entityType,
+    id,
+    remoteVersion,
+    $driftBlobEquality.hash(payload),
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncTombstoneRow &&
+          other.entityType == this.entityType &&
+          other.id == this.id &&
+          other.remoteVersion == this.remoteVersion &&
+          $driftBlobEquality.equals(other.payload, this.payload));
+}
+
+class SyncTombstonesCompanion extends UpdateCompanion<SyncTombstoneRow> {
+  final Value<String> entityType;
+  final Value<String> id;
+  final Value<int> remoteVersion;
+  final Value<Uint8List> payload;
+  final Value<int> rowid;
+  const SyncTombstonesCompanion({
+    this.entityType = const Value.absent(),
+    this.id = const Value.absent(),
+    this.remoteVersion = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncTombstonesCompanion.insert({
+    required String entityType,
+    required String id,
+    required int remoteVersion,
+    required Uint8List payload,
+    this.rowid = const Value.absent(),
+  }) : entityType = Value(entityType),
+       id = Value(id),
+       remoteVersion = Value(remoteVersion),
+       payload = Value(payload);
+  static Insertable<SyncTombstoneRow> custom({
+    Expression<String>? entityType,
+    Expression<String>? id,
+    Expression<int>? remoteVersion,
+    Expression<Uint8List>? payload,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entityType != null) 'entity_type': entityType,
+      if (id != null) 'id': id,
+      if (remoteVersion != null) 'remote_version': remoteVersion,
+      if (payload != null) 'payload': payload,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncTombstonesCompanion copyWith({
+    Value<String>? entityType,
+    Value<String>? id,
+    Value<int>? remoteVersion,
+    Value<Uint8List>? payload,
+    Value<int>? rowid,
+  }) {
+    return SyncTombstonesCompanion(
+      entityType: entityType ?? this.entityType,
+      id: id ?? this.id,
+      remoteVersion: remoteVersion ?? this.remoteVersion,
+      payload: payload ?? this.payload,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (remoteVersion.present) {
+      map['remote_version'] = Variable<int>(remoteVersion.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncTombstonesCompanion(')
+          ..write('entityType: $entityType, ')
+          ..write('id: $id, ')
+          ..write('remoteVersion: $remoteVersion, ')
+          ..write('payload: $payload, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5853,6 +7701,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TaskTagsTable taskTags = $TaskTagsTable(this);
   late final $LinksTable links = $LinksTable(this);
   late final $FinanceRecordsTable financeRecords = $FinanceRecordsTable(this);
+  late final $SyncAccountTable syncAccount = $SyncAccountTable(this);
+  late final $SyncConflictsTable syncConflicts = $SyncConflictsTable(this);
+  late final $SyncTombstonesTable syncTombstones = $SyncTombstonesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5871,6 +7722,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     taskTags,
     links,
     financeRecords,
+    syncAccount,
+    syncConflicts,
+    syncTombstones,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5911,6 +7765,7 @@ typedef $$NotesTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -5922,6 +7777,7 @@ typedef $$NotesTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -5994,6 +7850,11 @@ class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6092,6 +7953,11 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -6128,6 +7994,11 @@ class $$NotesTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -6223,6 +8094,7 @@ class $$NotesTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6232,6 +8104,7 @@ class $$NotesTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6243,6 +8116,7 @@ class $$NotesTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6252,6 +8126,7 @@ class $$NotesTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6344,6 +8219,7 @@ typedef $$NoteFoldersTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -6355,6 +8231,7 @@ typedef $$NoteFoldersTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -6387,6 +8264,11 @@ class $$NoteFoldersTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6435,6 +8317,11 @@ class $$NoteFoldersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -6471,6 +8358,11 @@ class $$NoteFoldersTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -6519,6 +8411,7 @@ class $$NoteFoldersTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6528,6 +8421,7 @@ class $$NoteFoldersTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6539,6 +8433,7 @@ class $$NoteFoldersTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6548,6 +8443,7 @@ class $$NoteFoldersTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6584,6 +8480,7 @@ typedef $$NoteTagsTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -6595,6 +8492,7 @@ typedef $$NoteTagsTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -6627,6 +8525,11 @@ class $$NoteTagsTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6675,6 +8578,11 @@ class $$NoteTagsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -6711,6 +8619,11 @@ class $$NoteTagsTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -6759,6 +8672,7 @@ class $$NoteTagsTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6768,6 +8682,7 @@ class $$NoteTagsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -6779,6 +8694,7 @@ class $$NoteTagsTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -6788,6 +8704,7 @@ class $$NoteTagsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -7473,6 +9390,7 @@ typedef $$AttachmentsTableCreateCompanionBuilder =
       required Uint8List fileCipher,
       required int fileSize,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime?> deletedAt,
       Value<int> rowid,
@@ -7485,6 +9403,7 @@ typedef $$AttachmentsTableUpdateCompanionBuilder =
       Value<Uint8List> fileCipher,
       Value<int> fileSize,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime?> deletedAt,
       Value<int> rowid,
@@ -7544,6 +9463,11 @@ class $$AttachmentsTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7615,6 +9539,11 @@ class $$AttachmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -7674,6 +9603,11 @@ class $$AttachmentsTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -7741,6 +9675,7 @@ class $$AttachmentsTableTableManager
                 Value<Uint8List> fileCipher = const Value.absent(),
                 Value<int> fileSize = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7751,6 +9686,7 @@ class $$AttachmentsTableTableManager
                 fileCipher: fileCipher,
                 fileSize: fileSize,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 deletedAt: deletedAt,
                 rowid: rowid,
@@ -7763,6 +9699,7 @@ class $$AttachmentsTableTableManager
                 required Uint8List fileCipher,
                 required int fileSize,
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -7773,6 +9710,7 @@ class $$AttachmentsTableTableManager
                 fileCipher: fileCipher,
                 fileSize: fileSize,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 deletedAt: deletedAt,
                 rowid: rowid,
@@ -8186,6 +10124,7 @@ typedef $$VaultEntriesTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8197,6 +10136,7 @@ typedef $$VaultEntriesTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8229,6 +10169,11 @@ class $$VaultEntriesTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8277,6 +10222,11 @@ class $$VaultEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -8313,6 +10263,11 @@ class $$VaultEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -8361,6 +10316,7 @@ class $$VaultEntriesTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -8370,6 +10326,7 @@ class $$VaultEntriesTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -8381,6 +10338,7 @@ class $$VaultEntriesTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -8390,6 +10348,7 @@ class $$VaultEntriesTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -8426,6 +10385,7 @@ typedef $$VaultTagsTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8437,6 +10397,7 @@ typedef $$VaultTagsTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8469,6 +10430,11 @@ class $$VaultTagsTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8517,6 +10483,11 @@ class $$VaultTagsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -8553,6 +10524,11 @@ class $$VaultTagsTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -8601,6 +10577,7 @@ class $$VaultTagsTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -8610,6 +10587,7 @@ class $$VaultTagsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -8621,6 +10599,7 @@ class $$VaultTagsTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -8630,6 +10609,7 @@ class $$VaultTagsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -8666,6 +10646,7 @@ typedef $$TasksTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8677,6 +10658,7 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8708,6 +10690,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8756,6 +10743,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -8792,6 +10784,11 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -8837,6 +10834,7 @@ class $$TasksTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -8846,6 +10844,7 @@ class $$TasksTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -8857,6 +10856,7 @@ class $$TasksTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -8866,6 +10866,7 @@ class $$TasksTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -8899,6 +10900,7 @@ typedef $$TaskTagsTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8910,6 +10912,7 @@ typedef $$TaskTagsTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -8942,6 +10945,11 @@ class $$TaskTagsTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8990,6 +10998,11 @@ class $$TaskTagsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9026,6 +11039,11 @@ class $$TaskTagsTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -9074,6 +11092,7 @@ class $$TaskTagsTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -9083,6 +11102,7 @@ class $$TaskTagsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -9094,6 +11114,7 @@ class $$TaskTagsTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -9103,6 +11124,7 @@ class $$TaskTagsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -9137,6 +11159,8 @@ typedef $$LinksTableCreateCompanionBuilder =
       required String targetType,
       required String targetId,
       Value<DateTime> createdAt,
+      Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<int> rowid,
     });
 typedef $$LinksTableUpdateCompanionBuilder =
@@ -9146,6 +11170,8 @@ typedef $$LinksTableUpdateCompanionBuilder =
       Value<String> targetType,
       Value<String> targetId,
       Value<DateTime> createdAt,
+      Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<int> rowid,
     });
 
@@ -9179,6 +11205,16 @@ class $$LinksTableFilterComposer extends Composer<_$AppDatabase, $LinksTable> {
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -9216,6 +11252,16 @@ class $$LinksTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LinksTableAnnotationComposer
@@ -9245,6 +11291,16 @@ class $$LinksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => column,
+  );
 }
 
 class $$LinksTableTableManager
@@ -9280,6 +11336,8 @@ class $$LinksTableTableManager
                 Value<String> targetType = const Value.absent(),
                 Value<String> targetId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LinksCompanion(
                 sourceType: sourceType,
@@ -9287,6 +11345,8 @@ class $$LinksTableTableManager
                 targetType: targetType,
                 targetId: targetId,
                 createdAt: createdAt,
+                syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9296,6 +11356,8 @@ class $$LinksTableTableManager
                 required String targetType,
                 required String targetId,
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LinksCompanion.insert(
                 sourceType: sourceType,
@@ -9303,6 +11365,8 @@ class $$LinksTableTableManager
                 targetType: targetType,
                 targetId: targetId,
                 createdAt: createdAt,
+                syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9334,6 +11398,7 @@ typedef $$FinanceRecordsTableCreateCompanionBuilder =
       required Uint8List payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -9346,6 +11411,7 @@ typedef $$FinanceRecordsTableUpdateCompanionBuilder =
       Value<Uint8List> payload,
       Value<int> version,
       Value<String> syncStatus,
+      Value<int> remoteVersion,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -9383,6 +11449,11 @@ class $$FinanceRecordsTableFilterComposer
 
   ColumnFilters<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9436,6 +11507,11 @@ class $$FinanceRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9477,6 +11553,11 @@ class $$FinanceRecordsTableAnnotationComposer
 
   GeneratedColumn<String> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
     builder: (column) => column,
   );
 
@@ -9532,6 +11613,7 @@ class $$FinanceRecordsTableTableManager
                 Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -9542,6 +11624,7 @@ class $$FinanceRecordsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -9554,6 +11637,7 @@ class $$FinanceRecordsTableTableManager
                 required Uint8List payload,
                 Value<int> version = const Value.absent(),
                 Value<String> syncStatus = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -9564,6 +11648,7 @@ class $$FinanceRecordsTableTableManager
                 payload: payload,
                 version: version,
                 syncStatus: syncStatus,
+                remoteVersion: remoteVersion,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -9592,6 +11677,677 @@ typedef $$FinanceRecordsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $FinanceRecordsTable, FinanceRecordRow>,
       ),
       FinanceRecordRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncAccountTableCreateCompanionBuilder =
+    SyncAccountCompanion Function({
+      Value<int> id,
+      required String serverUrl,
+      required String email,
+      required String userId,
+      Value<int> keyVersion,
+      Value<int> cursor,
+      Value<DateTime?> lastSyncAt,
+      Value<bool> sessionEnded,
+    });
+typedef $$SyncAccountTableUpdateCompanionBuilder =
+    SyncAccountCompanion Function({
+      Value<int> id,
+      Value<String> serverUrl,
+      Value<String> email,
+      Value<String> userId,
+      Value<int> keyVersion,
+      Value<int> cursor,
+      Value<DateTime?> lastSyncAt,
+      Value<bool> sessionEnded,
+    });
+
+class $$SyncAccountTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncAccountTable> {
+  $$SyncAccountTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get keyVersion => $composableBuilder(
+    column: $table.keyVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get sessionEnded => $composableBuilder(
+    column: $table.sessionEnded,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncAccountTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncAccountTable> {
+  $$SyncAccountTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverUrl => $composableBuilder(
+    column: $table.serverUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get keyVersion => $composableBuilder(
+    column: $table.keyVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get sessionEnded => $composableBuilder(
+    column: $table.sessionEnded,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncAccountTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncAccountTable> {
+  $$SyncAccountTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get serverUrl =>
+      $composableBuilder(column: $table.serverUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<int> get keyVersion => $composableBuilder(
+    column: $table.keyVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cursor =>
+      $composableBuilder(column: $table.cursor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get sessionEnded => $composableBuilder(
+    column: $table.sessionEnded,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncAccountTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncAccountTable,
+          SyncAccountRow,
+          $$SyncAccountTableFilterComposer,
+          $$SyncAccountTableOrderingComposer,
+          $$SyncAccountTableAnnotationComposer,
+          $$SyncAccountTableCreateCompanionBuilder,
+          $$SyncAccountTableUpdateCompanionBuilder,
+          (
+            SyncAccountRow,
+            BaseReferences<_$AppDatabase, $SyncAccountTable, SyncAccountRow>,
+          ),
+          SyncAccountRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncAccountTableTableManager(_$AppDatabase db, $SyncAccountTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncAccountTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncAccountTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncAccountTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> serverUrl = const Value.absent(),
+                Value<String> email = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<int> keyVersion = const Value.absent(),
+                Value<int> cursor = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<bool> sessionEnded = const Value.absent(),
+              }) => SyncAccountCompanion(
+                id: id,
+                serverUrl: serverUrl,
+                email: email,
+                userId: userId,
+                keyVersion: keyVersion,
+                cursor: cursor,
+                lastSyncAt: lastSyncAt,
+                sessionEnded: sessionEnded,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String serverUrl,
+                required String email,
+                required String userId,
+                Value<int> keyVersion = const Value.absent(),
+                Value<int> cursor = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<bool> sessionEnded = const Value.absent(),
+              }) => SyncAccountCompanion.insert(
+                id: id,
+                serverUrl: serverUrl,
+                email: email,
+                userId: userId,
+                keyVersion: keyVersion,
+                cursor: cursor,
+                lastSyncAt: lastSyncAt,
+                sessionEnded: sessionEnded,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncAccountTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncAccountTable,
+      SyncAccountRow,
+      $$SyncAccountTableFilterComposer,
+      $$SyncAccountTableOrderingComposer,
+      $$SyncAccountTableAnnotationComposer,
+      $$SyncAccountTableCreateCompanionBuilder,
+      $$SyncAccountTableUpdateCompanionBuilder,
+      (
+        SyncAccountRow,
+        BaseReferences<_$AppDatabase, $SyncAccountTable, SyncAccountRow>,
+      ),
+      SyncAccountRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncConflictsTableCreateCompanionBuilder =
+    SyncConflictsCompanion Function({
+      required String entityType,
+      required String id,
+      required Uint8List payload,
+      required int version,
+      required bool deleted,
+      required DateTime remoteUpdatedAt,
+      Value<int> rowid,
+    });
+typedef $$SyncConflictsTableUpdateCompanionBuilder =
+    SyncConflictsCompanion Function({
+      Value<String> entityType,
+      Value<String> id,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<bool> deleted,
+      Value<DateTime> remoteUpdatedAt,
+      Value<int> rowid,
+    });
+
+class $$SyncConflictsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get remoteUpdatedAt => $composableBuilder(
+    column: $table.remoteUpdatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncConflictsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get remoteUpdatedAt => $composableBuilder(
+    column: $table.remoteUpdatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncConflictsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncConflictsTable> {
+  $$SyncConflictsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get remoteUpdatedAt => $composableBuilder(
+    column: $table.remoteUpdatedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncConflictsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncConflictsTable,
+          SyncConflictRow,
+          $$SyncConflictsTableFilterComposer,
+          $$SyncConflictsTableOrderingComposer,
+          $$SyncConflictsTableAnnotationComposer,
+          $$SyncConflictsTableCreateCompanionBuilder,
+          $$SyncConflictsTableUpdateCompanionBuilder,
+          (
+            SyncConflictRow,
+            BaseReferences<_$AppDatabase, $SyncConflictsTable, SyncConflictRow>,
+          ),
+          SyncConflictRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncConflictsTableTableManager(_$AppDatabase db, $SyncConflictsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncConflictsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncConflictsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncConflictsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> entityType = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<DateTime> remoteUpdatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncConflictsCompanion(
+                entityType: entityType,
+                id: id,
+                payload: payload,
+                version: version,
+                deleted: deleted,
+                remoteUpdatedAt: remoteUpdatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String entityType,
+                required String id,
+                required Uint8List payload,
+                required int version,
+                required bool deleted,
+                required DateTime remoteUpdatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncConflictsCompanion.insert(
+                entityType: entityType,
+                id: id,
+                payload: payload,
+                version: version,
+                deleted: deleted,
+                remoteUpdatedAt: remoteUpdatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncConflictsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncConflictsTable,
+      SyncConflictRow,
+      $$SyncConflictsTableFilterComposer,
+      $$SyncConflictsTableOrderingComposer,
+      $$SyncConflictsTableAnnotationComposer,
+      $$SyncConflictsTableCreateCompanionBuilder,
+      $$SyncConflictsTableUpdateCompanionBuilder,
+      (
+        SyncConflictRow,
+        BaseReferences<_$AppDatabase, $SyncConflictsTable, SyncConflictRow>,
+      ),
+      SyncConflictRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncTombstonesTableCreateCompanionBuilder =
+    SyncTombstonesCompanion Function({
+      required String entityType,
+      required String id,
+      required int remoteVersion,
+      required Uint8List payload,
+      Value<int> rowid,
+    });
+typedef $$SyncTombstonesTableUpdateCompanionBuilder =
+    SyncTombstonesCompanion Function({
+      Value<String> entityType,
+      Value<String> id,
+      Value<int> remoteVersion,
+      Value<Uint8List> payload,
+      Value<int> rowid,
+    });
+
+class $$SyncTombstonesTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncTombstonesTable> {
+  $$SyncTombstonesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncTombstonesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncTombstonesTable> {
+  $$SyncTombstonesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncTombstonesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncTombstonesTable> {
+  $$SyncTombstonesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteVersion => $composableBuilder(
+    column: $table.remoteVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+}
+
+class $$SyncTombstonesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncTombstonesTable,
+          SyncTombstoneRow,
+          $$SyncTombstonesTableFilterComposer,
+          $$SyncTombstonesTableOrderingComposer,
+          $$SyncTombstonesTableAnnotationComposer,
+          $$SyncTombstonesTableCreateCompanionBuilder,
+          $$SyncTombstonesTableUpdateCompanionBuilder,
+          (
+            SyncTombstoneRow,
+            BaseReferences<
+              _$AppDatabase,
+              $SyncTombstonesTable,
+              SyncTombstoneRow
+            >,
+          ),
+          SyncTombstoneRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncTombstonesTableTableManager(
+    _$AppDatabase db,
+    $SyncTombstonesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncTombstonesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncTombstonesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncTombstonesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> entityType = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<int> remoteVersion = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncTombstonesCompanion(
+                entityType: entityType,
+                id: id,
+                remoteVersion: remoteVersion,
+                payload: payload,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String entityType,
+                required String id,
+                required int remoteVersion,
+                required Uint8List payload,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncTombstonesCompanion.insert(
+                entityType: entityType,
+                id: id,
+                remoteVersion: remoteVersion,
+                payload: payload,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncTombstonesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncTombstonesTable,
+      SyncTombstoneRow,
+      $$SyncTombstonesTableFilterComposer,
+      $$SyncTombstonesTableOrderingComposer,
+      $$SyncTombstonesTableAnnotationComposer,
+      $$SyncTombstonesTableCreateCompanionBuilder,
+      $$SyncTombstonesTableUpdateCompanionBuilder,
+      (
+        SyncTombstoneRow,
+        BaseReferences<_$AppDatabase, $SyncTombstonesTable, SyncTombstoneRow>,
+      ),
+      SyncTombstoneRow,
       PrefetchHooks Function()
     >;
 
@@ -9624,6 +12380,12 @@ class $AppDatabaseManager {
       $$LinksTableTableManager(_db, _db.links);
   $$FinanceRecordsTableTableManager get financeRecords =>
       $$FinanceRecordsTableTableManager(_db, _db.financeRecords);
+  $$SyncAccountTableTableManager get syncAccount =>
+      $$SyncAccountTableTableManager(_db, _db.syncAccount);
+  $$SyncConflictsTableTableManager get syncConflicts =>
+      $$SyncConflictsTableTableManager(_db, _db.syncConflicts);
+  $$SyncTombstonesTableTableManager get syncTombstones =>
+      $$SyncTombstonesTableTableManager(_db, _db.syncTombstones);
 }
 
 // **************************************************************************

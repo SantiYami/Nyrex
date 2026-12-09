@@ -4,9 +4,11 @@
 /// NxSyncIndicator — Synchronization status pill with live state.
 ///
 /// States:
-///   synced  → teal badge, static.
-///   pending → yellow badge with a repeating pulse animation.
-///   offline → red badge, static.
+///   localOnly → neutral badge (no Account).
+///   synced    → teal badge, static.
+///   pending   → yellow badge with a repeating pulse animation.
+///   offline   → red badge, static.
+///   conflict  → yellow badge, static (D-042).
 ///
 /// Reads from [SyncStatus] provider automatically via [NxSyncIndicator.live].
 /// Also available as a dumb [NxSyncIndicator] if you need to pass state manually.
@@ -39,9 +41,17 @@ class NxSyncIndicator extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     final (String label, NxBadgeVariant variant) = switch (state) {
+      NxSyncState.localOnly => (
+        l10n.syncIndicatorLocalOnly,
+        NxBadgeVariant.normal,
+      ),
       NxSyncState.synced => (l10n.syncIndicatorSynced, NxBadgeVariant.saved),
       NxSyncState.pending => (l10n.syncStatusSyncing, NxBadgeVariant.warning),
       NxSyncState.offline => (l10n.syncIndicatorOffline, NxBadgeVariant.over),
+      NxSyncState.conflict => (
+        l10n.syncIndicatorConflicts,
+        NxBadgeVariant.warning,
+      ),
     };
 
     if (state == NxSyncState.pending) {

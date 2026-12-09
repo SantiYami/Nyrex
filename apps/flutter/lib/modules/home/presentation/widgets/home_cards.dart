@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2026 SantiYami
 
-/// Home cards with real data (D-039): `PENDING OPERATIONS` and `CASH FLOW`
-/// (`screens/dashboard_home.md` §1–2).
+/// Home cards with real data: `PENDING OPERATIONS` and `CASH FLOW` (D-039),
+/// `CREDENTIALS STORE` and `SYSTEM HEALTH` (Phase G)
+/// (`screens/dashboard_home.md` §1–4).
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nyrex/core/modules/enabled_modules_provider.dart';
+import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
+import 'package:nyrex/core/sync/sync_controller.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/molecules/molecules.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
@@ -24,6 +27,8 @@ import 'package:nyrex/modules/tasks/domain/task_views.dart';
 import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/task_card.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
+import 'package:nyrex/modules/home/presentation/providers/storage_usage_provider.dart';
+import 'package:nyrex/modules/vault/presentation/providers/vault_providers.dart';
 
 /// One row of Pending Operations: a task or an unpaid item occurrence.
 typedef _Op = ({DateTime due, int rank, Widget row});
@@ -207,5 +212,100 @@ class CashFlowCard extends ConsumerWidget {
       );
     }
     return BudgetHero(budget: budget, data: data, compact: true);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// CREDENTIALS STORE and SYSTEM HEALTH (`screens/dashboard_home.md` §3–4)
+// ---------------------------------------------------------------------------
+
+/// Vault entry count + lock state (D-009: one vault). Shown only while the
+/// Vault module is enabled (D-015).
+class CredentialsStoreCard extends ConsumerWidget {
+  const CredentialsStoreCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = NxColors.of(context);
+    final entries = ref.watch(vaultEntriesProvider);
+    final count = entries.value?.length;
+    return NxDashCard(
+      title: 'CREDENTIALS STORE',
+      trailing: NxIconButton(
+        icon: Icons.lock_outline,
+        tooltip: 'Lock Workspace (Ctrl/⌘ + L)',
+        onPressed: () => ref.read(workspaceLockStateProvider.notifier).lock(),
+      ),
+      child: InkWell(
+        borderRadius: kRadiusDefault,
+        onTap: () => context.go(AppModule.vault.route),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              count == null ? '—' : '$count',
+              style: nxMonoLg().copyWith(color: c.textHigh, fontSize: 32),
+            ),
+            const SizedBox(height: kSpaceXs),
+            Text(
+              'CREDENTIALS_STORE · UNLOCKED',
+              style: nxMonoCap().copyWith(color: kColorSuccess),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Sync state, last sync and local storage (`architecture/sync.md` §7).
+class SystemHealthCard extends ConsumerWidget {
+  const SystemHealthCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sync = ref.watch(syncControllerProvider);
+    final last = sync.account?.lastSyncAt;
+    final storage = ref.watch(storageUsageProvider).value;
+    return NxDashCard(
+      title: 'SYSTEM HEALTH',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: kSpaceMd),
+            child: NxSyncRow(),
+          ),
+          if (sync.signedIn)
+            NxMetaRow(
+              label: 'Last sync',
+              value: last == null ? 'Never' : _ago(last),
+              bottomSpacing: kSpaceMd,
+            ),
+          NxMetaRow(
+            label: 'Storage',
+            value: storage == null ? '—' : formatBytes(storage),
+            bottomSpacing: kSpaceXl,
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: NxButton(
+              label: 'Lock Workspace',
+              variant: NxButtonVariant.ghost,
+              onPressed: () =>
+                  ref.read(workspaceLockStateProvider.notifier).lock(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _ago(DateTime t) {
+    final d = DateTime.now().difference(t);
+    if (d.inMinutes < 1) return 'just now';
+    if (d.inHours < 1) return '${d.inMinutes}m ago';
+    if (d.inDays < 1) return '${d.inHours}h ago';
+    return '${d.inDays}d ago';
   }
 }

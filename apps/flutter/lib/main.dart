@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nyrex/core/notifications/reminder_notifications.dart';
 import 'package:nyrex/core/router/app_router.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
 import 'package:nyrex/design_system/theme/theme_provider.dart';
@@ -31,6 +32,8 @@ class NyrexApp extends ConsumerWidget {
     // this widget will rebuild automatically.
     final router = ref.watch(appRouterProvider);
     final themeVariant = ref.watch(themeProvider);
+    // D-047: task reminder OS notifications for the whole app lifetime.
+    ref.watch(reminderNotificationsProvider);
 
     // .router allows us to use GoRouter for declarative navigation.
     // Instead of manual navigation stacks, we define routes like in web (/unlock, /home).

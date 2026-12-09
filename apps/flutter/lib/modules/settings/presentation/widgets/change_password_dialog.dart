@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyrex/core/security/data/workspace_key_repository.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/core/security/presentation/widgets/password_strength_meter.dart';
+import 'package:nyrex/core/sync/sync_api.dart';
+import 'package:nyrex/core/sync/sync_controller.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
 
@@ -83,10 +85,25 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
 
     setState(() => _saving = true);
     try {
+      // With an Account the server is updated first (D-046).
       await ref
-          .read(workspaceLockStateProvider.notifier)
-          .changePassword(_current.text, next);
+          .read(syncControllerProvider.notifier)
+          .changeMasterPassword(_current.text, next);
       if (mounted) Navigator.of(context).pop(true);
+    } on AccountOfflineException catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _nextError = e.message;
+        });
+      }
+    } on SessionEndedException catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _nextError = e.toString();
+        });
+      }
     } on InvalidMasterKeyException {
       if (mounted) {
         setState(() {

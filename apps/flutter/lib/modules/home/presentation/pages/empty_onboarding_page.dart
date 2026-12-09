@@ -142,6 +142,12 @@ class EmptyOnboardingPage extends ConsumerWidget {
                             variant: NxButtonVariant.primary,
                           ),
                           const SizedBox(height: kSpaceMd),
+                          NxButton(
+                            label: l10n.onboardingRestore,
+                            onPressed: () => context.go('/restore'),
+                            variant: NxButtonVariant.secondary,
+                          ),
+                          const SizedBox(height: kSpaceMd),
                           // [POST-V1] Import (empty_onboarding.md).
                           Tooltip(
                             message: l10n.onboardingComingLater,

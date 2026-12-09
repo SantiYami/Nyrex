@@ -154,6 +154,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncIndicatorOffline => 'Sin conexión';
 
   @override
+  String get syncIndicatorLocalOnly => 'Solo local';
+
+  @override
+  String get syncIndicatorConflicts => 'Conflictos';
+
+  @override
   String get actionLaunch => 'Abrir';
 
   @override
@@ -330,6 +336,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingRunWizard => 'Run Setup Wizard';
+
+  @override
+  String get onboardingRestore => 'Restore from Account';
 
   @override
   String get onboardingImportData => 'Import Data';

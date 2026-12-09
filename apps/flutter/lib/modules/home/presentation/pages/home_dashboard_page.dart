@@ -7,13 +7,11 @@
 /// Columns:
 ///   1: Pending Operations (real data, D-039)
 ///   2: Cash Flow (real data, D-039)
-///   3: System status (sample data until assigned to a phase)
+///   3: Credentials Store + System Health (real data, Phase G)
 library;
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
-import 'package:nyrex/design_system/atoms/atoms.dart';
-import 'package:nyrex/design_system/molecules/molecules.dart';
 import 'package:nyrex/design_system/layouts/layouts.dart';
 import 'package:nyrex/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +38,17 @@ class HomeDashboardPage extends ConsumerWidget {
               const PendingOperationsCard(),
               if (ref.watch(enabledModulesProvider).contains(AppModule.finance))
                 const CashFlowCard(),
-              _column3(context),
+              Column(
+                children: [
+                  if (ref
+                      .watch(enabledModulesProvider)
+                      .contains(AppModule.vault)) ...const [
+                    CredentialsStoreCard(),
+                    SizedBox(height: kSpaceLg),
+                  ],
+                  const SystemHealthCard(),
+                ],
+              ),
             ],
           ),
         ],
@@ -77,10 +85,7 @@ class HomeDashboardPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: kSpaceSm),
-            Text(
-              '$greeting, devon.',
-              style: nxDisplay().copyWith(color: c.textHigh),
-            ),
+            Text('$greeting.', style: nxDisplay().copyWith(color: c.textHigh)),
           ],
         ),
         IconButton(
@@ -121,75 +126,5 @@ class HomeDashboardPage extends ConsumerWidget {
     final h = d.hour.toString().padLeft(2, '0');
     final m = d.minute.toString().padLeft(2, '0');
     return '${months[d.month - 1]} ${d.day} · $h:$m';
-  }
-
-  // -------------------------------------------------------------------------
-  // Column 3: SYSTEM STATUS
-  // -------------------------------------------------------------------------
-
-  Widget _column3(BuildContext context) {
-    final c = NxColors.of(context);
-    return Column(
-      children: [
-        NxDashCard(
-          title: 'SYSTEM STATUS',
-          child: Column(
-            children: [
-              const NxMetaRow(
-                label: 'Vault',
-                value: '3/3 Secure',
-                valueColor: kColorSuccess,
-                bottomSpacing: kSpaceMd,
-              ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: kSpaceMd),
-                child: NxSyncRow(),
-              ),
-              const NxMetaRow(
-                label: 'Last Backup',
-                value: '2h ago',
-                bottomSpacing: kSpaceMd,
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Storage',
-                        style: nxSecondary().copyWith(color: c.textMedium),
-                      ),
-                      Text(
-                        '1.2GB/5GB',
-                        style: nxMonoCap().copyWith(color: c.textLow),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: kSpaceXs),
-                  const NxProgressBar(value: 0.24, color: kColorPrimary),
-                ],
-              ),
-              const SizedBox(height: kSpaceXl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  NxButton(
-                    label: 'Lock Workspace',
-                    onPressed: () {},
-                    variant: NxButtonVariant.ghost,
-                  ),
-                  NxButton(
-                    label: 'Run Backup',
-                    onPressed: () {},
-                    variant: NxButtonVariant.secondary,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
   }
 }

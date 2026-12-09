@@ -8,6 +8,7 @@ library;
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:nyrex/core/sync/workspace_revision.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/modules/notes/data/repositories/notes_repository_impl.dart';
 import 'package:nyrex/modules/notes/domain/entities/note.dart';
@@ -42,11 +43,20 @@ class NotesState extends _$NotesState {
   @override
   Future<List<Note>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    final revision = ref.watch(workspaceRevisionProvider);
     _lastSnapshot.clear();
     if (key == null) return const [];
     final notes = await ref.read(notesRepositoryProvider).listNotes(key);
+    if (revision != _linkedRevision) {
+      // Notes from another device: rebuild the backlink index (D-030).
+      _linkedRevision = revision;
+      Future.microtask(_rebuildAllLinks);
+    }
     return _sorted(notes);
   }
+
+  /// Revision whose notes were last indexed for backlinks.
+  int _linkedRevision = 0;
 
   NotesRepository get _repo => ref.read(notesRepositoryProvider);
 
@@ -259,6 +269,7 @@ class NoteFolders extends _$NoteFolders {
   @override
   Future<List<NoteFolder>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     final folders = await ref.read(notesRepositoryProvider).listFolders(key);
     folders.sort(
@@ -376,6 +387,7 @@ class NoteTags extends _$NoteTags {
   @override
   Future<List<NoteTag>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     return ref.read(notesRepositoryProvider).listTags(key);
   }
@@ -424,6 +436,7 @@ class NoteAttachments extends _$NoteAttachments {
   @override
   Future<List<NoteAttachment>> build(String noteId) async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     return ref.read(notesRepositoryProvider).listAttachments(noteId, key);
   }

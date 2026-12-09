@@ -36,7 +36,7 @@ final class NotesStateProvider
   NotesState create() => NotesState();
 }
 
-String _$notesStateHash() => r'6a2d78e09d44bead8fb184f207288d789cb9b2f9';
+String _$notesStateHash() => r'8cd251f081d00f1d65a93cc064c27b4b1ae3da0d';
 
 /// Active notes, most recently updated first.
 
@@ -168,7 +168,7 @@ final class NoteFoldersProvider
   NoteFolders create() => NoteFolders();
 }
 
-String _$noteFoldersHash() => r'd777c8f5b7afa9d0cdc0a9f5ab848bb49295cb98';
+String _$noteFoldersHash() => r'cb6246fe5ffded33a56a69d33bc5b11c597e81e8';
 
 abstract class _$NoteFolders extends $AsyncNotifier<List<NoteFolder>> {
   FutureOr<List<NoteFolder>> build();
@@ -213,7 +213,7 @@ final class NoteTagsProvider
   NoteTags create() => NoteTags();
 }
 
-String _$noteTagsHash() => r'eec9e91e83bd7b587b1923d360a0ef1442e9f0d0';
+String _$noteTagsHash() => r'945793909365744730772a58bf5c0c8e1eae20db';
 
 abstract class _$NoteTags extends $AsyncNotifier<List<NoteTag>> {
   FutureOr<List<NoteTag>> build();
@@ -351,7 +351,7 @@ final class NoteAttachmentsProvider
   }
 }
 
-String _$noteAttachmentsHash() => r'cd88b54af4f0f0bcd577701a7a584d604e1baaee';
+String _$noteAttachmentsHash() => r'97c627e0b80aa8a601321bfa474d07a91bf7dcd0';
 
 final class NoteAttachmentsFamily extends $Family
     with

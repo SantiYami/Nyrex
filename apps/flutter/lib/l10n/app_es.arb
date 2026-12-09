@@ -183,6 +183,14 @@
   "@syncIndicatorOffline": {
     "description": "Indicador de sincronización: sin conexión"
   },
+  "syncIndicatorLocalOnly": "Solo local",
+  "@syncIndicatorLocalOnly": {
+    "description": "Indicador de sincronización: sin cuenta vinculada"
+  },
+  "syncIndicatorConflicts": "Conflictos",
+  "@syncIndicatorConflicts": {
+    "description": "Indicador de sincronización: conflictos pendientes"
+  },
   "actionLaunch": "Abrir",
   "@actionLaunch": {
     "description": "Botón de abrir"

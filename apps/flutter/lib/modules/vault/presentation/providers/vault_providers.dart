@@ -6,6 +6,7 @@
 library;
 
 import 'package:cryptography/cryptography.dart';
+import 'package:nyrex/core/sync/workspace_revision.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/modules/vault/data/repositories/vault_repository_impl.dart';
 import 'package:nyrex/modules/vault/domain/entities/vault_entry.dart';
@@ -20,6 +21,7 @@ class VaultEntries extends _$VaultEntries {
   @override
   Future<List<VaultEntryResult>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     final results = await ref.read(vaultRepositoryProvider).listEntries(key);
     results.sort(_byTitle);
@@ -62,6 +64,7 @@ class VaultTags extends _$VaultTags {
   @override
   Future<List<VaultTag>> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const [];
     return ref.read(vaultRepositoryProvider).listTags(key);
   }

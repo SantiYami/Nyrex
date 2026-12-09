@@ -40,6 +40,7 @@ class NxInput extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.maxLines,
+    this.enabled = true,
   });
 
   final TextEditingController? controller;
@@ -55,6 +56,7 @@ class NxInput extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
   final int? maxLines;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +75,7 @@ class NxInput extends StatelessWidget {
 
     Widget textField = TextField(
       controller: controller,
+      enabled: enabled,
       focusNode: focusNode,
       autofocus: autofocus,
       obscureText: obscureText,

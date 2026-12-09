@@ -33,7 +33,7 @@ final class VaultEntriesProvider
   VaultEntries create() => VaultEntries();
 }
 
-String _$vaultEntriesHash() => r'92bcb80a155a9927e176d714b9052ec0c421c6d9';
+String _$vaultEntriesHash() => r'd1d85bef97d9065fe5e490d20163c9bf563fc6bf';
 
 abstract class _$VaultEntries extends $AsyncNotifier<List<VaultEntryResult>> {
   FutureOr<List<VaultEntryResult>> build();
@@ -82,7 +82,7 @@ final class VaultTagsProvider
   VaultTags create() => VaultTags();
 }
 
-String _$vaultTagsHash() => r'b3ef36985c5defafb851935c85aa07c4803571e7';
+String _$vaultTagsHash() => r'760a3a82dd60835c5df222004084bbe2577b09e6';
 
 abstract class _$VaultTags extends $AsyncNotifier<List<VaultTag>> {
   FutureOr<List<VaultTag>> build();

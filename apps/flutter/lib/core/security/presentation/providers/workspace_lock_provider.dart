@@ -70,6 +70,13 @@ class WorkspaceLockState extends _$WorkspaceLockState {
     _open(await repo.unlock(password));
   }
 
+  /// Restore from Account / replace with an Account's Workspace (D-041):
+  /// the key metadata is already stored; this opens it.
+  void openWorkspace(OpenedWorkspace opened) {
+    _open(opened);
+    ref.invalidate(isWorkspaceInitializedProvider);
+  }
+
   /// Manual lock (`⌘L`, D-017) and auto-lock (D-007). Providers that watch
   /// this state drop their decrypted data when it becomes `null`.
   void lock() {
@@ -95,13 +102,6 @@ class WorkspaceLockState extends _$WorkspaceLockState {
     _backgroundGrace = grace;
     ref.invalidate(backgroundGraceSettingProvider);
   }
-
-  /// Settings → Security → Change master password (D-006). Throws
-  /// [InvalidMasterKeyException] if [oldPassword] is wrong. The Workspace
-  /// stays unlocked: the WK does not change.
-  Future<void> changePassword(String oldPassword, String newPassword) => ref
-      .read(workspaceKeyRepositoryProvider)
-      .changePassword(oldPassword, newPassword);
 
   /// User activity: restarts the auto-lock timer.
   void poke() {

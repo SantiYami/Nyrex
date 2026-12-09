@@ -12,6 +12,8 @@ import 'package:nyrex/core/command_palette/app_command_palette.dart';
 import 'package:nyrex/core/modules/enabled_modules_provider.dart';
 import 'package:nyrex/core/providers/focus_mode_provider.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
+import 'package:nyrex/core/sync/conflict_flow.dart';
+import 'package:nyrex/core/sync/sync_controller.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/organisms/organisms.dart';
 import 'package:nyrex/modules/finance/presentation/widgets/finance_actions.dart';
@@ -57,6 +59,16 @@ class AppShellWrapper extends ConsumerWidget {
     // (e.g. "<title> deleted · Undo") live above the routes, so clear them.
     ref.listen(workspaceLockStateProvider, (_, key) {
       if (key == null) ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+    });
+
+    // D-042: a sync that found new conflicts opens NxConflictModal.
+    ref.listen(syncControllerProvider.select((s) => s.conflictPrompt), (
+      previous,
+      next,
+    ) {
+      if (previous != null && next > previous) {
+        resolveSyncConflicts(context, ref);
+      }
     });
 
     // D-033: in-app reminder toast while unlocked, on every platform.
@@ -226,12 +238,7 @@ class AppShellWrapper extends ConsumerWidget {
                     enabled: _hasSampleSidebar(location),
                     child: sidebarContent,
                   ),
-            child: NxSampleData(
-              enabled: _hasSamplePage(location),
-              // Page headers keep their controls top-right.
-              alignment: Alignment.bottomRight,
-              child: child,
-            ),
+            child: child,
           ),
         ),
       ),
@@ -239,11 +246,8 @@ class AppShellWrapper extends ConsumerWidget {
   }
 }
 
-// Screens that still render hardcoded data (debug-only `SAMPLE DATA` tag).
-// Remove a route from these checks when its module is wired to real data.
-// Home: Pending Operations and Cash Flow are real (D-039); the other cards
-// still use sample data.
-bool _hasSamplePage(String location) => location == '/home';
+// Sidebars that still render hardcoded data (debug-only `SAMPLE DATA` tag).
+// Every page reads real data since Phase G; the Home sidebar does not yet.
 
 bool _hasSampleSidebar(String location) => location.startsWith('/home');
 

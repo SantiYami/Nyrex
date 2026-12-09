@@ -7,6 +7,7 @@
 library;
 
 // Navigation
+export 'dialogs/nx_conflict_modal.dart';
 export 'dialogs/nx_name_dialog.dart';
 export 'navigation/nx_app_shell.dart';
 export 'navigation/nx_command_palette.dart';

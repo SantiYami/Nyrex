@@ -84,7 +84,7 @@ final class TasksStateProvider
   TasksState create() => TasksState();
 }
 
-String _$tasksStateHash() => r'74c0ba5cfa56f160c862cbdc0465dbc7b0b14193';
+String _$tasksStateHash() => r'9c0abf7c6f9c14055cd511df469156daf098e3bf';
 
 abstract class _$TasksState extends $AsyncNotifier<List<Task>> {
   FutureOr<List<Task>> build();
@@ -128,7 +128,7 @@ final class TaskTagsProvider
   TaskTags create() => TaskTags();
 }
 
-String _$taskTagsHash() => r'6284981dd21f17fa62f706a4761c20868b8658e0';
+String _$taskTagsHash() => r'68ed8d7635696a8154470c36a9ae8dab607c0f84';
 
 abstract class _$TaskTags extends $AsyncNotifier<List<TaskTag>> {
   FutureOr<List<TaskTag>> build();
@@ -179,7 +179,7 @@ final class TaskLinksProvider
   TaskLinks create() => TaskLinks();
 }
 
-String _$taskLinksHash() => r'fdb3b1850f437ae5e7603d4173f4b152a116c068';
+String _$taskLinksHash() => r'b1da7941a765b07b524565dcee6b6f277b63b2a4';
 
 /// Every entity link. Ids only, so it is cheap to keep in memory; still
 /// dropped on lock with the rest.

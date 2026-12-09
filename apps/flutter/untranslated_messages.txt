@@ -3,6 +3,7 @@
     "onboardingTitle",
     "onboardingSubtitle",
     "onboardingRunWizard",
+    "onboardingRestore",
     "onboardingImportData",
     "onboardingStartBlank",
     "onboardingFooter",

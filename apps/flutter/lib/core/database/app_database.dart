@@ -2,8 +2,11 @@
 // Copyright (c) 2026 SantiYami
 library;
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:nyrex/core/sync/link_ids.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,6 +20,9 @@ class Notes extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()(); // D-029
@@ -32,6 +38,9 @@ class NoteFolders extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -47,6 +56,9 @@ class NoteTags extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -92,6 +104,9 @@ class Attachments extends Table {
   BlobColumn get fileCipher => blob()();
   IntColumn get fileSize => integer()();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
 
@@ -107,6 +122,9 @@ class Tasks extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -122,6 +140,9 @@ class TaskTags extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -139,6 +160,10 @@ class Links extends Table {
   TextColumn get targetType => text()();
   TextColumn get targetId => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column<Object>> get primaryKey => {
@@ -159,6 +184,9 @@ class FinanceRecords extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -201,6 +229,9 @@ class VaultEntries extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()(); // soft delete
@@ -216,9 +247,57 @@ class VaultTags extends Table {
   BlobColumn get payload => blob()();
   IntColumn get version => integer().withDefault(const Constant(1))();
   TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  /// Last version agreed with the sync server (D-045); 0 = never synced.
+  IntColumn get remoteVersion => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// The Account this device syncs with (`architecture/sync.md` §2, D-046).
+/// At most one row; none = `Local only`. Tokens live in secure storage.
+@DataClassName('SyncAccountRow')
+class SyncAccount extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get serverUrl => text()();
+  TextColumn get email => text()();
+  TextColumn get userId => text()();
+  IntColumn get keyVersion => integer().withDefault(const Constant(1))();
+
+  /// Pull cursor: highest server `seq` applied.
+  IntColumn get cursor => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastSyncAt => dateTime().nullable()();
+
+  /// Refresh failed (`Session ended. Sign in again.`); sync is paused.
+  BoolColumn get sessionEnded => boolean().withDefault(const Constant(false))();
+}
+
+/// Server copy of a record in conflict (D-042) until the user picks a side.
+@DataClassName('SyncConflictRow')
+class SyncConflicts extends Table {
+  TextColumn get entityType => text()();
+  TextColumn get id => text()();
+  BlobColumn get payload => blob()();
+  IntColumn get version => integer()();
+  BoolColumn get deleted => boolean()();
+  DateTimeColumn get remoteUpdatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Hard-deleted rows that had reached the server (links): pushed as
+/// `deleted` records, then removed (D-045).
+@DataClassName('SyncTombstoneRow')
+class SyncTombstones extends Table {
+  TextColumn get entityType => text()();
+  TextColumn get id => text()();
+  IntColumn get remoteVersion => integer()();
+  BlobColumn get payload => blob()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -247,6 +326,9 @@ typedef LocalDataCounts = ({
     TaskTags,
     Links,
     FinanceRecords,
+    SyncAccount,
+    SyncConflicts,
+    SyncTombstones,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -258,8 +340,10 @@ class AppDatabase extends _$AppDatabase {
   /// 5 — Notes model of `modules/notes.md` (D-024: pre-v1 notes dropped).
   /// 6 — Tasks (`modules/tasks.md`) and the generic `links` table (D-010).
   /// 7 — Finance (`modules/finance.md`, D-040).
+  /// 8 — Sync (D-045): `remote_version` on synced tables, link sync state,
+  ///     account, conflicts and tombstones; additive, keeps data.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -308,6 +392,22 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) {
         await m.createTable(financeRecords);
+      }
+      if (from < 8) {
+        await m.addColumn(notes, notes.remoteVersion);
+        await m.addColumn(noteFolders, noteFolders.remoteVersion);
+        await m.addColumn(noteTags, noteTags.remoteVersion);
+        await m.addColumn(attachments, attachments.remoteVersion);
+        await m.addColumn(tasks, tasks.remoteVersion);
+        await m.addColumn(taskTags, taskTags.remoteVersion);
+        await m.addColumn(financeRecords, financeRecords.remoteVersion);
+        await m.addColumn(vaultEntries, vaultEntries.remoteVersion);
+        await m.addColumn(vaultTags, vaultTags.remoteVersion);
+        await m.addColumn(links, links.syncStatus);
+        await m.addColumn(links, links.remoteVersion);
+        await m.createTable(syncAccount);
+        await m.createTable(syncConflicts);
+        await m.createTable(syncTombstones);
       }
     },
     beforeOpen: (details) async {
@@ -480,24 +580,72 @@ class AppDatabase extends _$AppDatabase {
                 (t.targetType.equals(type) & t.targetId.equals(id)),
           ))
           .get();
+
+  /// Inserts links. A link deleted and re-created before the deletion was
+  /// pushed keeps its server version (its tombstone is consumed).
   Future<void> insertLinks(Iterable<LinksCompanion> rows) =>
-      batch((b) => b.insertAll(links, rows, mode: InsertMode.insertOrIgnore));
-  Future<int> deleteLink(LinkRow row) =>
-      (delete(links)..where(
-            (t) =>
-                t.sourceType.equals(row.sourceType) &
-                t.sourceId.equals(row.sourceId) &
-                t.targetType.equals(row.targetType) &
-                t.targetId.equals(row.targetId),
-          ))
-          .go();
-  Future<int> deleteLinksOf(String type, String id) =>
-      (delete(links)..where(
-            (t) =>
-                (t.sourceType.equals(type) & t.sourceId.equals(id)) |
-                (t.targetType.equals(type) & t.targetId.equals(id)),
-          ))
-          .go();
+      transaction(() async {
+        for (final row in rows) {
+          final id = linkSyncId(
+            row.sourceType.value,
+            row.sourceId.value,
+            row.targetType.value,
+            row.targetId.value,
+          );
+          final tombstone = await (select(
+            syncTombstones,
+          )..where((t) => t.id.equals(id))).getSingleOrNull();
+          var insert = row.copyWith(syncStatus: const Value('pending'));
+          if (tombstone != null) {
+            await (delete(syncTombstones)..where((t) => t.id.equals(id))).go();
+            insert = insert.copyWith(
+              remoteVersion: Value(tombstone.remoteVersion),
+            );
+          }
+          await into(links).insert(insert, mode: InsertMode.insertOrIgnore);
+        }
+      });
+
+  Future<int> deleteLink(LinkRow row) => _deleteLinks(
+    (t) =>
+        t.sourceType.equals(row.sourceType) &
+        t.sourceId.equals(row.sourceId) &
+        t.targetType.equals(row.targetType) &
+        t.targetId.equals(row.targetId),
+  );
+
+  Future<int> deleteLinksOf(String type, String id) => _deleteLinks(
+    (t) =>
+        (t.sourceType.equals(type) & t.sourceId.equals(id)) |
+        (t.targetType.equals(type) & t.targetId.equals(id)),
+  );
+
+  /// Links are hard-deleted; the ones the server knows leave a tombstone so
+  /// the deletion reaches other devices (D-045).
+  Future<int> _deleteLinks(Expression<bool> Function(Links) where) =>
+      transaction(() async {
+        final rows = await (select(links)..where(where)).get();
+        for (final r in rows.where((r) => r.remoteVersion > 0)) {
+          await into(syncTombstones).insertOnConflictUpdate(
+            SyncTombstonesCompanion.insert(
+              entityType: 'link',
+              id: linkSyncId(
+                r.sourceType,
+                r.sourceId,
+                r.targetType,
+                r.targetId,
+              ),
+              remoteVersion: r.remoteVersion,
+              payload: utf8.encode(
+                jsonEncode(
+                  linkJson(r.sourceType, r.sourceId, r.targetType, r.targetId),
+                ),
+              ),
+            ),
+          );
+        }
+        return (delete(links)..where(where)).go();
+      });
 
   // Finance (deleted rows are kept until purged by sync)
   Future<List<FinanceRecordRow>> getActiveFinanceRecords() =>
@@ -575,6 +723,14 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
+  /// Size of the local database in bytes (Home → System Health). Attachments
+  /// are stored inside it, so this is the whole local footprint.
+  Future<int> databaseSizeBytes() async {
+    final pages = await customSelect('PRAGMA page_count').getSingle();
+    final size = await customSelect('PRAGMA page_size').getSingle();
+    return pages.read<int>('page_count') * size.read<int>('page_size');
+  }
+
   Future<LocalDataCounts> countLocalData() async {
     final noteCount =
         await (selectOnly(notes)
@@ -607,6 +763,28 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// `Replace this device's data` (D-041): every content row and the sync
+  /// state go; the key metadata row stays (it is overwritten next).
+  Future<void> clearWorkspaceContent() async {
+    await transaction(() async {
+      await delete(attachments).go();
+      await delete(noteLinks).go();
+      await delete(noteVersions).go();
+      await delete(notes).go();
+      await delete(noteFolders).go();
+      await delete(noteTags).go();
+      await delete(vaultEntries).go();
+      await delete(vaultTags).go();
+      await delete(links).go();
+      await delete(tasks).go();
+      await delete(taskTags).go();
+      await delete(financeRecords).go();
+      await delete(syncConflicts).go();
+      await delete(syncTombstones).go();
+      await delete(syncAccount).go();
+    });
+  }
+
   /// Reset Workspace: deletes every local row, key material included.
   Future<void> clearAllData() async {
     await transaction(() async {
@@ -622,6 +800,9 @@ class AppDatabase extends _$AppDatabase {
       await delete(tasks).go();
       await delete(taskTags).go();
       await delete(financeRecords).go();
+      await delete(syncConflicts).go();
+      await delete(syncTombstones).go();
+      await delete(syncAccount).go();
       await delete(workspaceKeyMetadata).go();
     });
   }

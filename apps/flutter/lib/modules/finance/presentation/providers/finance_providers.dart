@@ -6,6 +6,7 @@
 library;
 
 import 'package:cryptography/cryptography.dart';
+import 'package:nyrex/core/sync/workspace_revision.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/design_system/tokens/colors.dart';
 import 'package:nyrex/modules/finance/data/finance_repository.dart';
@@ -39,6 +40,7 @@ class FinanceState extends _$FinanceState {
   @override
   Future<FinanceData> build() async {
     final key = ref.watch(workspaceLockStateProvider);
+    ref.watch(workspaceRevisionProvider); // reload after sync
     if (key == null) return const FinanceData();
     final repo = ref.read(financeRepositoryProvider);
     var records = await repo.loadAll(key);

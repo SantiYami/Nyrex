@@ -12,6 +12,7 @@ import 'package:nyrex/core/security/presentation/pages/unlock_page.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/modules/finance/presentation/pages/finance_page.dart';
 import 'package:nyrex/modules/home/presentation/pages/home_dashboard_page.dart';
+import 'package:nyrex/modules/home/presentation/pages/restore_account_page.dart';
 import 'package:nyrex/modules/home/presentation/pages/empty_onboarding_page.dart';
 import 'package:nyrex/modules/home/presentation/pages/setup_wizard_page.dart';
 import 'package:nyrex/modules/home/presentation/providers/setup_progress_provider.dart';
@@ -29,7 +30,7 @@ class RouterListenable extends ChangeNotifier {
 
 const _splashPath = '/splash';
 const _unlockPath = '/unlock';
-const _firstRunPaths = {'/onboarding', '/wizard'};
+const _firstRunPaths = {'/onboarding', '/wizard', '/restore'};
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
@@ -121,6 +122,10 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const EmptyOnboardingPage(),
+      ),
+      GoRoute(
+        path: '/restore',
+        builder: (context, state) => const RestoreAccountPage(),
       ),
       GoRoute(
         path: '/wizard',

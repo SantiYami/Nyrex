@@ -84,7 +84,7 @@ final class FinanceStateProvider
   FinanceState create() => FinanceState();
 }
 
-String _$financeStateHash() => r'85684fa1010346b23aecf584942170ce33307b59';
+String _$financeStateHash() => r'3c4148b50a4cec27ac0e152e70c9a0808ed6206a';
 
 abstract class _$FinanceState extends $AsyncNotifier<FinanceData> {
   FutureOr<FinanceData> build();
