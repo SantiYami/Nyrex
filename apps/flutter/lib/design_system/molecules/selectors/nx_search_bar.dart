@@ -7,6 +7,7 @@
 /// When tapped or focused, it should ideally trigger the command palette.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
@@ -29,6 +30,10 @@ class NxSearchBar extends StatelessWidget {
   /// Shortcut pill to display.
   final String shortcut;
 
+  static bool get _isTouchPlatform =>
+      defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -47,10 +52,12 @@ class NxSearchBar extends StatelessWidget {
                 hint: hintText ?? l10n.hintSearch,
                 leadingIcon: Icons.search,
               ),
-              Positioned(
-                right: kSpaceSm,
-                child: NxKbd(label: shortcut),
-              ),
+              // Touch platforms have no keyboard shortcut to advertise.
+              if (!_isTouchPlatform)
+                Positioned(
+                  right: kSpaceSm,
+                  child: NxKbd(label: shortcut),
+                ),
             ],
           ),
         ),

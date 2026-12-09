@@ -14,7 +14,6 @@ import 'package:nyrex/core/providers/focus_mode_provider.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/core/sync/conflict_flow.dart';
 import 'package:nyrex/core/sync/sync_controller.dart';
-import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/organisms/organisms.dart';
 import 'package:nyrex/modules/finance/presentation/widgets/finance_actions.dart';
 import 'package:nyrex/modules/finance/presentation/widgets/finance_sidebar.dart';
@@ -92,8 +91,7 @@ class AppShellWrapper extends ConsumerWidget {
     if (isActive('/home')) {
       sidebarContent = HomeSidebar(
         onSearchTap: showCommandPalette,
-        onQuickCaptureTap: () => createNote(context, ref),
-        onNavigate: navigate,
+        onNewNoteTap: () => createNote(context, ref),
       );
     } else if (isActive('/notes')) {
       sidebarContent = NotesSidebar(
@@ -206,6 +204,7 @@ class AppShellWrapper extends ConsumerWidget {
             return KeyEventResult.ignored;
           },
           child: NxAppShell(
+            location: state.uri.toString(),
             isFocusMode: isFocusMode,
             onExitFocusMode: () =>
                 ref.read(focusModeProvider.notifier).disable(),
@@ -232,12 +231,7 @@ class AppShellWrapper extends ConsumerWidget {
               onTap: () => navigate('/settings'),
               isActive: isActive('/settings'),
             ),
-            sidebarContent: sidebarContent == null
-                ? null
-                : NxSampleData(
-                    enabled: _hasSampleSidebar(location),
-                    child: sidebarContent,
-                  ),
+            sidebarContent: sidebarContent,
             child: child,
           ),
         ),
@@ -245,11 +239,6 @@ class AppShellWrapper extends ConsumerWidget {
     );
   }
 }
-
-// Sidebars that still render hardcoded data (debug-only `SAMPLE DATA` tag).
-// Every page reads real data since Phase G; the Home sidebar does not yet.
-
-bool _hasSampleSidebar(String location) => location.startsWith('/home');
 
 class CommandPaletteIntent extends Intent {
   const CommandPaletteIntent();

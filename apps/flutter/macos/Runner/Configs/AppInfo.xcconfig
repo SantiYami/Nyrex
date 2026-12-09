@@ -8,7 +8,7 @@
 PRODUCT_NAME = Nyrex
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.nyrex
+PRODUCT_BUNDLE_IDENTIFIER = com.santiyami.nyrex
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 SantiYami

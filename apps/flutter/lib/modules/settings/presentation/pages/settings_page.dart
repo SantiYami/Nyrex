@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyrex/core/app/app_version_provider.dart';
 import 'package:nyrex/core/constants/api_constants.dart';
 import 'package:nyrex/core/modules/enabled_modules_provider.dart';
+import 'package:nyrex/core/security/biometric_unlock.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/core/sync/conflict_flow.dart';
 import 'package:nyrex/core/sync/sync_api.dart';
@@ -110,6 +111,7 @@ class _Row extends StatelessWidget {
     this.subtitle,
     this.icon,
     required this.trailing,
+    this.wideTrailing = false,
   });
 
   final String title;
@@ -117,14 +119,33 @@ class _Row extends StatelessWidget {
   final IconData? icon;
   final Widget trailing;
 
+  /// A wide control (segmented button) moves under the title on phones.
+  final bool wideTrailing;
+
+  static const double _stackBelow = 480;
+
   @override
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
+    const padding = EdgeInsets.symmetric(
+      horizontal: kSpaceLg,
+      vertical: kSpaceMd,
+    );
+    if (wideTrailing && MediaQuery.sizeOf(context).width < _stackBelow) {
+      return Padding(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: nxBody().copyWith(color: c.textHigh)),
+            const SizedBox(height: kSpaceSm),
+            trailing,
+          ],
+        ),
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: kSpaceLg,
-        vertical: kSpaceMd,
-      ),
+      padding: padding,
       child: Row(
         children: [
           if (icon != null) ...[
@@ -169,6 +190,7 @@ class _AppearanceSection extends ConsumerWidget {
       children: [
         _Row(
           title: 'Theme',
+          wideTrailing: true,
           trailing: SegmentedButton<NyrexThemeVariant>(
             showSelectedIcon: false,
             segments: [
@@ -225,6 +247,7 @@ class _SecuritySection extends ConsumerWidget {
           ),
         ),
         if (lockOnBackgroundSupported) const _BackgroundGraceRow(),
+        const _BiometricRow(),
         _Row(
           title: 'Master password',
           subtitle:
@@ -256,6 +279,35 @@ String _graceLabel(Duration d) => d == Duration.zero
     : d.inMinutes == 0
     ? '${d.inSeconds} s'
     : '${d.inMinutes} min';
+
+/// D-048: only on Android/iOS with biometrics enrolled.
+class _BiometricRow extends ConsumerWidget {
+  const _BiometricRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final status = ref.watch(biometricUnlockProvider).value;
+    if (status == null || !status.available) return const SizedBox.shrink();
+    return _Row(
+      title: 'Unlock with biometrics',
+      subtitle: 'Your master password always works too.',
+      trailing: NxToggle(
+        value: status.enabled,
+        onChanged: (on) async {
+          final notifier = ref.read(biometricUnlockProvider.notifier);
+          if (!on) return notifier.disable();
+          if (!await notifier.enable() && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Biometric unlock was not turned on.'),
+              ),
+            );
+          }
+        },
+      ),
+    );
+  }
+}
 
 /// Mobile only (D-026).
 class _BackgroundGraceRow extends ConsumerWidget {

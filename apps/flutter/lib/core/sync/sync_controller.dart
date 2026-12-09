@@ -12,6 +12,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:nyrex/core/database/app_database.dart';
+import 'package:nyrex/core/security/biometric_unlock.dart';
 import 'package:nyrex/core/security/crypto/workspace_crypto.dart';
 import 'package:nyrex/core/security/data/workspace_key_repository.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
@@ -275,6 +276,8 @@ class SyncController extends _$SyncController {
       // Same Workspace; the Account may have a newer password (D-046).
       (await _keys.adopt(result.key, password)).workspaceKey.destroy();
     } else {
+      // D-048: the stored biometric key belongs to the old Workspace.
+      await ref.read(biometricUnlockProvider.notifier).disable();
       await _db.clearWorkspaceContent();
       final opened = await _keys.adopt(result.key, password);
       ref.read(workspaceLockStateProvider.notifier).openWorkspace(opened);
@@ -297,6 +300,7 @@ class SyncController extends _$SyncController {
   }) async {
     final url = normalizeServerUrl(serverUrl);
     final result = await _login(url, email, password);
+    await ref.read(biometricUnlockProvider.notifier).disable(); // D-048
     final opened = await _keys.adopt(result.key, password);
     await _store.saveAccount(
       serverUrl: url,

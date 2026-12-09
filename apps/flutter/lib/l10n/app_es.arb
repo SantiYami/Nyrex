@@ -215,14 +215,6 @@
   "@navHome": {
     "description": "Navegación: Inicio"
   },
-  "navToday": "HOY",
-  "@navToday": {
-    "description": "Navegación: Hoy"
-  },
-  "navPinned": "FIJADAS",
-  "@navPinned": {
-    "description": "Navegación: Fijadas"
-  },
   "navModules": "MÓDULOS",
   "@navModules": {
     "description": "Navegación: Módulos"
@@ -242,18 +234,6 @@
   "navTags": "ETIQUETAS",
   "@navTags": {
     "description": "Navegación: Etiquetas"
-  },
-  "moduleStudio": "Estudio",
-  "@moduleStudio": {
-    "description": "Módulo: Estudio"
-  },
-  "moduleFocusList": "Lista de enfoque",
-  "@moduleFocusList": {
-    "description": "Módulo: Lista de enfoque"
-  },
-  "moduleAgenda": "Agenda",
-  "@moduleAgenda": {
-    "description": "Módulo: Agenda"
   },
   "moduleNotes": "Notas",
   "@moduleNotes": {
@@ -302,10 +282,6 @@
   "catSSO": "SSO",
   "@catSSO": {
     "description": "Categoría: SSO"
-  },
-  "actionQuickCapture": "+ Captura rápida",
-  "@actionQuickCapture": {
-    "description": "Acción: Captura rápida"
   },
   "actionNewEntry": "+ Nueva entrada",
   "@actionNewEntry": {

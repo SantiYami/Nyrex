@@ -176,12 +176,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHome => 'HOME';
 
   @override
-  String get navToday => 'TODAY';
-
-  @override
-  String get navPinned => 'PINNED';
-
-  @override
   String get navModules => 'MODULES';
 
   @override
@@ -195,15 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navTags => 'TAGS';
-
-  @override
-  String get moduleStudio => 'Studio';
-
-  @override
-  String get moduleFocusList => 'Focus list';
-
-  @override
-  String get moduleAgenda => 'Agenda';
 
   @override
   String get moduleNotes => 'Notes';
@@ -240,9 +225,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catSSO => 'SSO';
-
-  @override
-  String get actionQuickCapture => '+ Quick capture';
 
   @override
   String get actionNewEntry => '+ New entry';

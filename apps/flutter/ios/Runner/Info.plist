@@ -15,7 +15,9 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>nyrex</string>
+	<string>Nyrex</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock your Workspace with Face ID.</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

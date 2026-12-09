@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Account sync (D-031). Debug builds get it from src/debug; release needs it here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Task reminders (D-047): reschedule after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application

@@ -48,4 +48,16 @@ void main() {
       throwsA(isA<SecretBoxAuthenticationError>()),
     );
   });
+
+  test('sub-keys match HKDF with no salt (existing Workspaces)', () async {
+    final key = SecretKeyData(List<int>.generate(32, (i) => i));
+    final noSalt = await Hkdf(
+      hmac: Hmac.sha256(),
+      outputLength: 32,
+    ).deriveKey(secretKey: key, nonce: const <int>[], info: utf8.encode('x'));
+
+    final sub = await WorkspaceCrypto.deriveSubkey(key, 'x');
+
+    expect(sub.bytes, await noSalt.extractBytes());
+  });
 }

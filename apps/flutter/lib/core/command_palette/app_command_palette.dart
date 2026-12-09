@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nyrex/core/app/app_version_provider.dart';
 import 'package:nyrex/core/modules/enabled_modules_provider.dart';
 import 'package:nyrex/core/providers/focus_mode_provider.dart';
+import 'package:nyrex/core/recent/recent_context.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/core/security/secret_clipboard.dart';
 import 'package:nyrex/design_system/organisms/organisms.dart';
@@ -50,7 +51,6 @@ final _financeCommand = RegExp(
 
 /// Max matches per module in RESULTS.
 const _kMaxPerModule = 5;
-const _kRecentCount = 3;
 
 /// `⌘N` / `⌘⇧F` on macOS, `Ctrl+N` / `Ctrl+Shift+F` elsewhere.
 String shortcutLabel(String key, {bool shift = false}) {
@@ -508,40 +508,23 @@ class _Commands {
     }
   }
 
-  // ── RECENT CONTEXT ───────────────────────────────────────────
-  List<NxCommandResult> _recent() {
-    final items = <(DateTime, NxCommandResult)>[
-      for (final n in notes)
-        (
-          n.updatedAt,
-          NxCommandResult(
-            title: n.displayTitle,
-            subtitle: _ago(n.updatedAt),
-            icon: AppModule.notes.icon,
-            group: 'RECENT CONTEXT',
-            onSelected: () => _openNote(n),
-          ),
-        ),
-      for (final e in entries)
-        (
-          e.lastUsedAt ?? e.updatedAt,
-          NxCommandResult(
-            title: e.title,
-            subtitle: _ago(e.lastUsedAt ?? e.updatedAt),
-            icon: AppModule.vault.icon,
-            group: 'RECENT CONTEXT',
-            onSelected: () => _openEntry(e),
-          ),
-        ),
-    ]..sort((a, b) => b.$1.compareTo(a.$1));
-    return [for (final (_, r) in items.take(_kRecentCount)) r];
-  }
-
-  static String _ago(DateTime t) {
-    final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'just now';
-    if (d.inHours < 1) return '${d.inMinutes}m ago';
-    if (d.inDays < 1) return '${d.inHours}h ago';
-    return '${d.inDays}d ago';
-  }
+  // ── RECENT CONTEXT (D-049) ───────────────────────────────────
+  List<NxCommandResult> _recent() => [
+    for (final item in recentItems(
+      notes: notes,
+      entries: entries,
+      tasks: tasks,
+    ))
+      NxCommandResult(
+        title: item.title,
+        subtitle: relativeTime(item.at),
+        icon: item.module.icon,
+        group: 'RECENT CONTEXT',
+        onSelected: () => switch (item.module) {
+          AppModule.notes => openNote(shellContext, ref, item.id),
+          AppModule.tasks => openTask(shellContext, ref, item.id),
+          _ => _openEntry(entries.firstWhere((e) => e.id == item.id)),
+        },
+      ),
+  ];
 }

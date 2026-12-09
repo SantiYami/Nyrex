@@ -21,7 +21,7 @@ import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'nx_icon_rail.dart';
 import 'nx_sidebar.dart';
 
-class NxAppShell extends StatelessWidget {
+class NxAppShell extends StatefulWidget {
   const NxAppShell({
     super.key,
     required this.child,
@@ -32,6 +32,7 @@ class NxAppShell extends StatelessWidget {
     this.isFocusMode = false,
     this.onExitFocusMode,
     this.versionLabel = '',
+    this.location,
   });
 
   final Widget child;
@@ -39,9 +40,12 @@ class NxAppShell extends StatelessWidget {
   /// Shown at the bottom of the rail (D-019).
   final String versionLabel;
   final List<NxRailItem> railItems;
+
+  /// Bottom of the rail on desktop; the drawer header on mobile (D-021).
   final NxRailItem? bottomRailItem;
 
   /// Module-specific sidebar content widget. When null, no sidebar is shown.
+  /// On mobile it lives in the slide-out drawer.
   final Widget? sidebarContent;
   final VoidCallback? onCommandPaletteRequested;
   final bool isFocusMode;
@@ -49,79 +53,171 @@ class NxAppShell extends StatelessWidget {
   /// Exit button in the collapsed sidebar strip.
   final VoidCallback? onExitFocusMode;
 
+  /// Current route; a change closes the mobile drawer.
+  final String? location;
+
+  @override
+  State<NxAppShell> createState() => _NxAppShellState();
+}
+
+class _NxAppShellState extends State<NxAppShell> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  static const double _mobileBreakpoint = 600;
+
+  @override
+  void didUpdateWidget(NxAppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.location != oldWidget.location &&
+        (_scaffoldKey.currentState?.isDrawerOpen ?? false)) {
+      _scaffoldKey.currentState?.closeDrawer();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
+    final isMobile = MediaQuery.sizeOf(context).width < _mobileBreakpoint;
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: c.bg0,
-      body: NxFocusModeScope(isFocusMode: isFocusMode, child: _buildLayout(c)),
+      drawer: isMobile ? _buildDrawer(c) : null,
+      body: NxFocusModeScope(
+        isFocusMode: widget.isFocusMode,
+        child: isMobile ? _buildMobile(c) : _buildDesktop(),
+      ),
     );
   }
 
-  Widget _buildLayout(NxColors c) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isMobile = constraints.maxWidth < 600;
-
-        if (isMobile) {
-          return Column(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(kSpaceLg),
-                  // Focus mode is desktop-only (no Esc, no sidebar).
-                  child: NxFocusModeScope(isFocusMode: false, child: child),
-                ),
+  /// Mobile (`design/navigation.md`): hamburger + content + bottom tab bar,
+  /// inside the safe area. The sidebar is a slide-out drawer.
+  Widget _buildMobile(NxColors c) {
+    return SafeArea(
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.only(left: kSpaceXs),
+              child: IconButton(
+                tooltip: 'Menu',
+                icon: Icon(Icons.menu, color: c.textMedium),
+                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-              Container(
-                height: 56,
-                decoration: BoxDecoration(
-                  color: c.bg1,
-                  border: Border(top: BorderSide(color: c.border)),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: railItems.take(5).map((e) {
-                    return IconButton(
-                      icon: Icon(
-                        e.icon,
-                        color: e.isActive ? kColorPrimary : c.textLow,
-                      ),
-                      onPressed: e.onTap,
-                    );
-                  }).toList(),
-                ),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                kSpaceLg,
+                0,
+                kSpaceLg,
+                kSpaceLg,
               ),
-            ],
-          );
-        }
+              // Focus mode is desktop-only (no Esc, no sidebar).
+              child: NxFocusModeScope(isFocusMode: false, child: widget.child),
+            ),
+          ),
+          Container(
+            height: 56,
+            decoration: BoxDecoration(
+              color: c.bg1,
+              border: Border(top: BorderSide(color: c.border)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: widget.railItems.take(5).map((e) {
+                return IconButton(
+                  tooltip: e.label,
+                  icon: Icon(
+                    e.icon,
+                    color: e.isActive ? kColorPrimary : c.textLow,
+                  ),
+                  onPressed: e.onTap,
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-        return Row(
+  /// Full-height `bg-1` drawer; Settings sits in its header (D-021).
+  Widget _buildDrawer(NxColors c) {
+    final settings = widget.bottomRailItem;
+    return Drawer(
+      backgroundColor: c.bg1,
+      shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NxIconRail(
-              items: railItems,
-              bottomItem: bottomRailItem,
-              isFocusMode: isFocusMode,
-              versionLabel: versionLabel,
-            ),
-            // Without a sidebar, focus mode still shows the strip so the
-            // exit button is always reachable.
-            if (sidebarContent != null || isFocusMode)
-              NxSidebar(
-                collapsed: isFocusMode,
-                collapsedChild: _FocusModeStrip(onExit: onExitFocusMode),
-                child: sidebarContent ?? const SizedBox.shrink(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                kSpaceLg,
+                kSpaceSm,
+                kSpaceXs,
+                kSpaceSm,
               ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(kSpace2xl),
-                child: child,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.versionLabel.isEmpty
+                          ? 'Nyrex'
+                          : 'Nyrex ${widget.versionLabel}',
+                      style: TextStyle(color: c.textLow, fontSize: 12),
+                    ),
+                  ),
+                  if (settings != null)
+                    IconButton(
+                      tooltip: settings.label,
+                      icon: Icon(
+                        settings.icon,
+                        color: settings.isActive ? kColorPrimary : c.textMedium,
+                      ),
+                      onPressed: () {
+                        _scaffoldKey.currentState?.closeDrawer();
+                        settings.onTap();
+                      },
+                    ),
+                ],
               ),
             ),
+            Divider(height: 1, color: c.divider),
+            Expanded(child: widget.sidebarContent ?? const SizedBox.shrink()),
           ],
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktop() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NxIconRail(
+          items: widget.railItems,
+          bottomItem: widget.bottomRailItem,
+          isFocusMode: widget.isFocusMode,
+          versionLabel: widget.versionLabel,
+        ),
+        // Without a sidebar, focus mode still shows the strip so the
+        // exit button is always reachable.
+        if (widget.sidebarContent != null || widget.isFocusMode)
+          NxSidebar(
+            collapsed: widget.isFocusMode,
+            collapsedChild: _FocusModeStrip(onExit: widget.onExitFocusMode),
+            child: widget.sidebarContent ?? const SizedBox.shrink(),
+          ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(kSpace2xl),
+            child: widget.child,
+          ),
+        ),
+      ],
     );
   }
 }

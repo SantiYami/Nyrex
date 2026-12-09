@@ -215,14 +215,6 @@
   "@navHome": {
     "description": "Navigation: Home"
   },
-  "navToday": "TODAY",
-  "@navToday": {
-    "description": "Navigation: Today"
-  },
-  "navPinned": "PINNED",
-  "@navPinned": {
-    "description": "Navigation: Pinned"
-  },
   "navModules": "MODULES",
   "@navModules": {
     "description": "Navigation: Modules"
@@ -242,18 +234,6 @@
   "navTags": "TAGS",
   "@navTags": {
     "description": "Navigation: Tags"
-  },
-  "moduleStudio": "Studio",
-  "@moduleStudio": {
-    "description": "Module: Studio"
-  },
-  "moduleFocusList": "Focus list",
-  "@moduleFocusList": {
-    "description": "Module: Focus list"
-  },
-  "moduleAgenda": "Agenda",
-  "@moduleAgenda": {
-    "description": "Module: Agenda"
   },
   "moduleNotes": "Notes",
   "@moduleNotes": {
@@ -302,10 +282,6 @@
   "catSSO": "SSO",
   "@catSSO": {
     "description": "Category: SSO"
-  },
-  "actionQuickCapture": "+ Quick capture",
-  "@actionQuickCapture": {
-    "description": "Action: Quick capture"
   },
   "actionNewEntry": "+ New entry",
   "@actionNewEntry": {

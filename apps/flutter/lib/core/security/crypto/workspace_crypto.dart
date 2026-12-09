@@ -41,6 +41,10 @@ abstract final class WorkspaceCrypto {
   static final _hkdf = Hkdf(hmac: Hmac.sha256(), outputLength: 32);
 
   static const int keyLength = 32;
+  static const List<int> _zeroSalt = <int>[
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  ];
   static const int _nonceLength = 12;
   static const int _macLength = 16;
 
@@ -73,7 +77,10 @@ abstract final class WorkspaceCrypto {
   static Future<SecretKeyData> deriveSubkey(SecretKey key, String info) async {
     final derived = await _hkdf.deriveKey(
       secretKey: key,
-      nonce: const <int>[],
+      // RFC 5869: "no salt" is HashLen zero bytes — same output as an empty
+      // salt, but the native Android HMAC (javax SecretKeySpec) rejects an
+      // empty key, which broke Workspace setup on Android.
+      nonce: _zeroSalt,
       info: utf8.encode(info),
     );
     return derived.extract();

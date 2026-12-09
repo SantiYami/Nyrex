@@ -252,6 +252,26 @@ class WorkspaceKeyRepository {
     }
   }
 
+  /// Biometric unlock (D-048): opens the Workspace with a WK read from the
+  /// OS secure storage. Throws [InvalidMasterKeyException] when it no longer
+  /// matches this device's verifier (e.g. the Workspace was replaced).
+  Future<OpenedWorkspace> openWithKey(List<int> wkBytes) async {
+    final meta = await _requireMetadata();
+    final workspaceKey = SecretKeyData(
+      List<int>.of(wkBytes),
+      overwriteWhenDestroyed: true,
+    );
+    if (!await sharesWorkspaceKey(KeyMaterial.fromRow(meta), workspaceKey)) {
+      workspaceKey.destroy();
+      throw const InvalidMasterKeyException();
+    }
+    return OpenedWorkspace(
+      workspaceKey: workspaceKey,
+      lockTimeout: _lockTimeoutFromSeconds(meta.lockTimeoutSeconds),
+      backgroundGrace: Duration(seconds: meta.backgroundGraceSeconds),
+    );
+  }
+
   /// Auto-lock options offered in Settings (D-007); `null` = never.
   static const List<Duration?> lockTimeoutOptions = [
     Duration(minutes: 1),

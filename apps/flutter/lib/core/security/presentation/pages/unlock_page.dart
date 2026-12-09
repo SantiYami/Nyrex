@@ -18,6 +18,7 @@ import 'package:nyrex/core/app/app_version_provider.dart';
 import 'package:nyrex/core/database/app_database.dart';
 import 'package:nyrex/core/modules/enabled_modules_provider.dart';
 import 'package:nyrex/core/notifications/reminder_notifications.dart';
+import 'package:nyrex/core/security/biometric_unlock.dart';
 import 'package:nyrex/core/security/data/workspace_key_repository.dart';
 import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/core/security/secure_storage.dart';
@@ -148,19 +149,43 @@ class _UnlockPageState extends ConsumerState<UnlockPage>
           .read(workspaceLockStateProvider.notifier)
           .unlock(_passwordController.text);
       _passwordController.clear();
-      if (!mounted) return;
-
-      setState(() {
-        _isLoading = false;
-        _isSuccess = true;
-      });
-      _orbitController.stop();
-
-      // Let the success state cross-fade before leaving.
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      if (mounted) context.go(_safeReturnRoute(widget.from));
+      await _onUnlocked();
     } on InvalidMasterKeyException {
       _onFailure('Invalid master key.', countsAsAttempt: true);
+    } catch (_) {
+      _onFailure('Could not unlock. Try again.', countsAsAttempt: false);
+    }
+  }
+
+  Future<void> _onUnlocked() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _isSuccess = true;
+    });
+    _orbitController.stop();
+
+    // Let the success state cross-fade before leaving.
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (mounted) context.go(_safeReturnRoute(widget.from));
+  }
+
+  /// `Use biometric` (D-048). A dismissed prompt changes nothing.
+  Future<void> _unlockWithBiometrics() async {
+    if (_isLoading) return;
+    setState(() {
+      _isLoading = true;
+      _errorText = null;
+    });
+    _orbitController.repeat();
+    try {
+      await ref.read(biometricUnlockProvider.notifier).unlock();
+      await _onUnlocked();
+    } on BiometricCancelledException {
+      if (mounted) setState(() => _isLoading = false);
+      _orbitController.stop();
+    } on BiometricInvalidatedException catch (e) {
+      _onFailure(e.toString(), countsAsAttempt: false);
     } catch (_) {
       _onFailure('Could not unlock. Try again.', countsAsAttempt: false);
     }
@@ -280,6 +305,8 @@ class _UnlockPageState extends ConsumerState<UnlockPage>
 
   Future<void> _resetWorkspace() async {
     ref.read(workspaceLockStateProvider.notifier).lock();
+    // D-048: the biometric copy of the WK goes first (own storage area).
+    await ref.read(biometricUnlockProvider.notifier).disable();
     await ref.read(appDatabaseProvider).clearAllData();
     // security.md §4: secure-storage entries (Account session) go too.
     await ref.read(secureStorageProvider).deleteAll();
@@ -335,6 +362,8 @@ class _UnlockPageState extends ConsumerState<UnlockPage>
 
     // Disable interactions during background computation
     final bool inputsDisabled = _isLoading || _isSuccess;
+    final biometricEnabled =
+        ref.watch(biometricUnlockProvider).value?.enabled ?? false;
     final bool isUnlockEnabled =
         _passwordController.text.length >= 8 && !inputsDisabled;
 
@@ -485,6 +514,19 @@ class _UnlockPageState extends ConsumerState<UnlockPage>
                               ),
                               const SizedBox(height: kSpace2xl),
 
+                              // Biometric (mobile only, D-007/D-048).
+                              if (biometricEnabled) ...[
+                                NxButton(
+                                  label: 'Use biometric',
+                                  icon: Icons.fingerprint,
+                                  variant: NxButtonVariant.secondary,
+                                  onPressed: inputsDisabled
+                                      ? null
+                                      : _unlockWithBiometrics,
+                                ),
+                                const SizedBox(height: kSpaceMd),
+                              ],
+
                               // Actions
                               NxButton(
                                 label: _isLoading
@@ -492,8 +534,6 @@ class _UnlockPageState extends ConsumerState<UnlockPage>
                                     : l10n.actionUnlock,
                                 onPressed: isUnlockEnabled ? _unlock : null,
                               ),
-                              // Biometric unlock (mobile only, D-007) is not
-                              // implemented yet; the button stays hidden.
                               if (_failedAttempts >= 3) ...[
                                 const SizedBox(height: kSpaceMd),
                                 Row(

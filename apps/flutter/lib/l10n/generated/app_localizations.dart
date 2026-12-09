@@ -428,18 +428,6 @@ abstract class AppLocalizations {
   /// **'HOME'**
   String get navHome;
 
-  /// Navigation: Today
-  ///
-  /// In en, this message translates to:
-  /// **'TODAY'**
-  String get navToday;
-
-  /// Navigation: Pinned
-  ///
-  /// In en, this message translates to:
-  /// **'PINNED'**
-  String get navPinned;
-
   /// Navigation: Modules
   ///
   /// In en, this message translates to:
@@ -469,24 +457,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TAGS'**
   String get navTags;
-
-  /// Module: Studio
-  ///
-  /// In en, this message translates to:
-  /// **'Studio'**
-  String get moduleStudio;
-
-  /// Module: Focus list
-  ///
-  /// In en, this message translates to:
-  /// **'Focus list'**
-  String get moduleFocusList;
-
-  /// Module: Agenda
-  ///
-  /// In en, this message translates to:
-  /// **'Agenda'**
-  String get moduleAgenda;
 
   /// Module: Notes
   ///
@@ -559,12 +529,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'SSO'**
   String get catSSO;
-
-  /// Action: Quick capture
-  ///
-  /// In en, this message translates to:
-  /// **'+ Quick capture'**
-  String get actionQuickCapture;
 
   /// Action: New entry
   ///
