@@ -23,6 +23,7 @@ import 'package:nyrex/modules/finance/presentation/providers/finance_providers.d
 import 'package:nyrex/modules/finance/presentation/widgets/finance_ui.dart';
 import 'package:nyrex/modules/tasks/domain/entities/recurrence_rule.dart'
     show dateOnly;
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// What opened the quick entry.
 class QuickEntryRequest {
@@ -704,22 +705,26 @@ class _QuickEntryState extends ConsumerState<_QuickEntry> {
           ),
         ],
         const SizedBox(height: kSpaceMd),
-        InkWell(
-          onTap: () => setState(() => _advanced = !_advanced),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: kSpaceXs),
-            child: Row(
-              children: [
-                Icon(
-                  _advanced ? Icons.expand_more : Icons.chevron_right,
-                  size: 16,
-                  color: c.textMedium,
-                ),
-                Text(
-                  'Advanced',
-                  style: nxSecondary().copyWith(color: c.textMedium),
-                ),
-              ],
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            mouseCursor: kNxClickable,
+            onTap: () => setState(() => _advanced = !_advanced),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: kSpaceXs),
+              child: Row(
+                children: [
+                  Icon(
+                    _advanced ? Icons.expand_more : Icons.chevron_right,
+                    size: 16,
+                    color: c.textMedium,
+                  ),
+                  Text(
+                    'Advanced',
+                    style: nxSecondary().copyWith(color: c.textMedium),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

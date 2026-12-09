@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// `[[title]]` was activated.
 typedef WikiLinkTap = void Function(String title);
@@ -337,7 +338,14 @@ class _CalloutState extends State<_Callout> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (b.foldable)
-            InkWell(onTap: () => setState(() => _open = !_open), child: header)
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                mouseCursor: kNxClickable,
+                onTap: () => setState(() => _open = !_open),
+                child: header,
+              ),
+            )
           else
             header,
           if (_open && b.body.trim().isNotEmpty) ...[

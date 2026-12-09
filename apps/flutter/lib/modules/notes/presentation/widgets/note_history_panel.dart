@@ -13,6 +13,7 @@ import 'package:nyrex/modules/notes/domain/entities/note.dart';
 import 'package:nyrex/modules/notes/domain/entities/note_version.dart';
 import 'package:nyrex/modules/notes/domain/line_diff.dart';
 import 'package:nyrex/modules/notes/presentation/providers/notes_provider.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// "just now", "5m ago", "3h ago", "2d ago", then the date.
 String relativeTime(DateTime t, {DateTime? now}) {
@@ -123,35 +124,41 @@ class _NoteHistoryPanelState extends ConsumerState<NoteHistoryPanel> {
                           ? kColorPrimaryMuted
                           : Colors.transparent,
                       borderRadius: kRadiusDefault,
-                      child: InkWell(
-                        borderRadius: kRadiusDefault,
-                        onTap: () => setState(() => _selectedId = v.id),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: kSpaceMd,
-                            vertical: kSpaceSm,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.history, size: 14, color: c.textLow),
-                              const SizedBox(width: kSpaceSm),
-                              Expanded(
-                                child: Text(
-                                  v.title.trim().isEmpty ? 'Untitled' : v.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: nxSecondary().copyWith(
-                                    color: v.id == _selectedId
-                                        ? kColorAccentText
-                                        : c.textMedium,
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          mouseCursor: kNxClickable,
+                          borderRadius: kRadiusDefault,
+                          onTap: () => setState(() => _selectedId = v.id),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: kSpaceMd,
+                              vertical: kSpaceSm,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.history, size: 14, color: c.textLow),
+                                const SizedBox(width: kSpaceSm),
+                                Expanded(
+                                  child: Text(
+                                    v.title.trim().isEmpty
+                                        ? 'Untitled'
+                                        : v.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: nxSecondary().copyWith(
+                                      color: v.id == _selectedId
+                                          ? kColorAccentText
+                                          : c.textMedium,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              Text(
-                                relativeTime(v.createdAt),
-                                style: nxMonoSm().copyWith(color: c.textLow),
-                              ),
-                            ],
+                                Text(
+                                  relativeTime(v.createdAt),
+                                  style: nxMonoSm().copyWith(color: c.textLow),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

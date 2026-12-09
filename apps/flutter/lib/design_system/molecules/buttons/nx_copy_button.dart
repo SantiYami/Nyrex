@@ -10,6 +10,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 class NxCopyButton extends StatefulWidget {
   const NxCopyButton({
@@ -58,32 +59,38 @@ class _NxCopyButtonState extends State<NxCopyButton> {
     final button = Semantics(
       button: true,
       label: _copied ? 'Copied' : widget.label,
-      child: InkWell(
-        onTap: _press,
-        borderRadius: kRadiusDefault,
-        child: AnimatedContainer(
-          duration: kDurationFast,
-          height: 28,
-          padding: const EdgeInsets.symmetric(horizontal: kSpaceSm),
-          decoration: BoxDecoration(
-            color: c.bg2,
-            borderRadius: kRadiusDefault,
-            border: Border.all(color: _copied ? kColorConfirmation : c.border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                _copied ? Icons.check_rounded : widget.icon,
-                size: 14,
-                color: color,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          onTap: _press,
+          borderRadius: kRadiusDefault,
+          child: AnimatedContainer(
+            duration: kDurationFast,
+            height: 28,
+            padding: const EdgeInsets.symmetric(horizontal: kSpaceSm),
+            decoration: BoxDecoration(
+              color: c.bg2,
+              borderRadius: kRadiusDefault,
+              border: Border.all(
+                color: _copied ? kColorConfirmation : c.border,
               ),
-              const SizedBox(width: kSpaceXs),
-              Text(
-                _copied ? 'Copied' : widget.label,
-                style: nxCaption().copyWith(color: color),
-              ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _copied ? Icons.check_rounded : widget.icon,
+                  size: 14,
+                  color: color,
+                ),
+                const SizedBox(width: kSpaceXs),
+                Text(
+                  _copied ? 'Copied' : widget.label,
+                  style: nxCaption().copyWith(color: color),
+                ),
+              ],
+            ),
           ),
         ),
       ),

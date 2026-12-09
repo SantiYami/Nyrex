@@ -15,6 +15,7 @@ import 'package:nyrex/modules/finance/domain/finance_calc.dart';
 import 'package:nyrex/modules/finance/domain/money.dart';
 import 'package:nyrex/modules/finance/presentation/providers/finance_providers.dart';
 import 'package:nyrex/modules/tasks/domain/task_dates.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// Stroke icons for category keys (D-018: no emojis).
 IconData categoryIcon(String key) => switch (key) {
@@ -339,6 +340,8 @@ class FinanceDropdown<T> extends StatelessWidget {
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<T>(
+              mouseCursor: kNxClickable,
+              dropdownMenuItemMouseCursor: kNxClickable,
               value: value,
               isExpanded: true,
               isDense: true,
@@ -386,37 +389,41 @@ class FinanceDateField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (label != null) FieldLabel(label!),
-        InkWell(
-          borderRadius: kRadiusDefault,
-          onTap: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: value,
-              firstDate: DateTime(2000),
-              lastDate: DateTime(2100),
-            );
-            if (picked != null) onChanged(picked);
-          },
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(kSpaceMd),
-            decoration: BoxDecoration(
-              color: c.bg0,
-              borderRadius: kRadiusDefault,
-              border: Border.all(color: c.border),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.event_outlined, size: 14, color: c.textMedium),
-                const SizedBox(width: kSpaceSm),
-                Expanded(
-                  child: Text(
-                    formatAbsolute(value, null),
-                    style: nxBody().copyWith(color: c.textHigh, fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            mouseCursor: kNxClickable,
+            borderRadius: kRadiusDefault,
+            onTap: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: value,
+                firstDate: DateTime(2000),
+                lastDate: DateTime(2100),
+              );
+              if (picked != null) onChanged(picked);
+            },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(kSpaceMd),
+              decoration: BoxDecoration(
+                color: c.bg0,
+                borderRadius: kRadiusDefault,
+                border: Border.all(color: c.border),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.event_outlined, size: 14, color: c.textMedium),
+                  const SizedBox(width: kSpaceSm),
+                  Expanded(
+                    child: Text(
+                      formatAbsolute(value, null),
+                      style: nxBody().copyWith(color: c.textHigh, fontSize: 13),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -446,38 +453,42 @@ class FinanceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
-    return InkWell(
-      borderRadius: kRadiusFull,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: kDurationFast,
-        padding: const EdgeInsets.symmetric(
-          horizontal: kSpaceMd,
-          vertical: kSpaceSm,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? kColorPrimaryMuted : c.bg2,
-          borderRadius: kRadiusFull,
-          border: Border.all(color: selected ? kColorConfirmation : c.border),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(
-                icon,
-                size: 14,
-                color: selected ? kColorAccentText : c.textMedium,
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        mouseCursor: kNxClickable,
+        borderRadius: kRadiusFull,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: kDurationFast,
+          padding: const EdgeInsets.symmetric(
+            horizontal: kSpaceMd,
+            vertical: kSpaceSm,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? kColorPrimaryMuted : c.bg2,
+            borderRadius: kRadiusFull,
+            border: Border.all(color: selected ? kColorConfirmation : c.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected ? kColorAccentText : c.textMedium,
+                ),
+                const SizedBox(width: kSpaceXs),
+              ],
+              Text(
+                label,
+                style: (mono ? nxMonoSm() : nxSecondary()).copyWith(
+                  color: selected ? kColorAccentText : c.textHigh,
+                ),
               ),
-              const SizedBox(width: kSpaceXs),
             ],
-            Text(
-              label,
-              style: (mono ? nxMonoSm() : nxSecondary()).copyWith(
-                color: selected ? kColorAccentText : c.textHigh,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -519,28 +530,32 @@ class _FinanceCollapsibleState extends State<FinanceCollapsible> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          InkWell(
-            onTap: () => setState(() => _open = !_open),
-            child: Row(
-              children: [
-                Icon(
-                  _open ? Icons.expand_more : Icons.chevron_right,
-                  size: 16,
-                  color: c.textLow,
-                ),
-                const SizedBox(width: kSpaceXs),
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: nxMonoSm().copyWith(
-                      color: c.textLow,
-                      fontWeight: kWeightSemiBold,
-                      letterSpacing: 0.8,
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              mouseCursor: kNxClickable,
+              onTap: () => setState(() => _open = !_open),
+              child: Row(
+                children: [
+                  Icon(
+                    _open ? Icons.expand_more : Icons.chevron_right,
+                    size: 16,
+                    color: c.textLow,
+                  ),
+                  const SizedBox(width: kSpaceXs),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      style: nxMonoSm().copyWith(
+                        color: c.textLow,
+                        fontWeight: kWeightSemiBold,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ),
-                ),
-                ?widget.trailing,
-              ],
+                  ?widget.trailing,
+                ],
+              ),
             ),
           ),
           AnimatedSize(

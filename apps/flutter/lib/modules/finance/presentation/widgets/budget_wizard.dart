@@ -22,6 +22,7 @@ import 'package:nyrex/modules/finance/presentation/widgets/quick_entry.dart';
 import 'package:nyrex/modules/tasks/domain/entities/recurrence_rule.dart'
     show dateOnly;
 import 'package:nyrex/modules/tasks/domain/task_dates.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 Future<Budget?> showBudgetWizard(BuildContext context) =>
     showFinanceOverlay<Budget>(
@@ -532,51 +533,55 @@ class _BudgetWizardState extends ConsumerState<_BudgetWizard> {
     final selected = _src == value;
     return Opacity(
       opacity: enabled ? 1 : 0.4,
-      child: InkWell(
-        key: Key('wiz-source-${value.name}'),
-        borderRadius: kRadiusMd,
-        onTap: enabled ? () => setState(() => _src = value) : null,
-        child: AnimatedContainer(
-          duration: kDurationFast,
-          margin: const EdgeInsets.only(bottom: kSpaceMd),
-          padding: const EdgeInsets.all(kSpaceLg),
-          decoration: BoxDecoration(
-            color: selected
-                ? kColorPrimaryMuted.withValues(alpha: 0.35)
-                : c.bg2,
-            borderRadius: kRadiusMd,
-            border: Border.all(color: selected ? kColorPrimary : c.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    selected
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_unchecked,
-                    size: 18,
-                    color: selected ? kColorPrimary : c.textLow,
-                  ),
-                  const SizedBox(width: kSpaceSm),
-                  Text(title, style: nxH3().copyWith(color: c.textHigh)),
-                ],
-              ),
-              const SizedBox(height: kSpaceXs),
-              Padding(
-                padding: const EdgeInsets.only(left: 26),
-                child: Text(
-                  subtitle,
-                  style: nxSecondary().copyWith(color: c.textMedium),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          key: Key('wiz-source-${value.name}'),
+          borderRadius: kRadiusMd,
+          onTap: enabled ? () => setState(() => _src = value) : null,
+          child: AnimatedContainer(
+            duration: kDurationFast,
+            margin: const EdgeInsets.only(bottom: kSpaceMd),
+            padding: const EdgeInsets.all(kSpaceLg),
+            decoration: BoxDecoration(
+              color: selected
+                  ? kColorPrimaryMuted.withValues(alpha: 0.35)
+                  : c.bg2,
+              borderRadius: kRadiusMd,
+              border: Border.all(color: selected ? kColorPrimary : c.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      selected
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      size: 18,
+                      color: selected ? kColorPrimary : c.textLow,
+                    ),
+                    const SizedBox(width: kSpaceSm),
+                    Text(title, style: nxH3().copyWith(color: c.textHigh)),
+                  ],
                 ),
-              ),
-              if (selected && child != null)
+                const SizedBox(height: kSpaceXs),
                 Padding(
-                  padding: const EdgeInsets.only(left: 26, top: kSpaceMd),
-                  child: child,
+                  padding: const EdgeInsets.only(left: 26),
+                  child: Text(
+                    subtitle,
+                    style: nxSecondary().copyWith(color: c.textMedium),
+                  ),
                 ),
-            ],
+                if (selected && child != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 26, top: kSpaceMd),
+                    child: child,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1051,20 +1056,24 @@ class _BudgetWizardState extends ConsumerState<_BudgetWizard> {
             ),
           ),
         const SizedBox(height: kSpaceLg),
-        InkWell(
-          onTap: () => setState(() => _allocOpen = !_allocOpen),
-          child: Row(
-            children: [
-              Icon(
-                _allocOpen ? Icons.expand_more : Icons.chevron_right,
-                size: 16,
-                color: c.textMedium,
-              ),
-              Text(
-                'Allocation by category',
-                style: nxSecondary().copyWith(color: c.textMedium),
-              ),
-            ],
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            mouseCursor: kNxClickable,
+            onTap: () => setState(() => _allocOpen = !_allocOpen),
+            child: Row(
+              children: [
+                Icon(
+                  _allocOpen ? Icons.expand_more : Icons.chevron_right,
+                  size: 16,
+                  color: c.textMedium,
+                ),
+                Text(
+                  'Allocation by category',
+                  style: nxSecondary().copyWith(color: c.textMedium),
+                ),
+              ],
+            ),
           ),
         ),
         if (_allocOpen)

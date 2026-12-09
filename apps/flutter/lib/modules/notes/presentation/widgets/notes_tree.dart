@@ -15,6 +15,7 @@ import 'package:nyrex/modules/notes/domain/entities/note.dart';
 import 'package:nyrex/modules/notes/domain/entities/note_folder.dart';
 import 'package:nyrex/modules/notes/presentation/providers/notes_provider.dart';
 import 'package:nyrex/modules/notes/presentation/widgets/notes_actions.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// What is being dragged: a note or a folder id.
 typedef _Drag = ({String id, bool isFolder});
@@ -192,29 +193,33 @@ class _TreeRow extends StatelessWidget {
             ? kColorPrimarySoft
             : Colors.transparent,
         borderRadius: kRadiusDefault,
-        child: InkWell(
-          borderRadius: kRadiusDefault,
-          onTap: onTap,
-          child: SizedBox(
-            height: 30,
-            child: Padding(
-              padding: EdgeInsets.only(left: 4 + depth * 12.0, right: 4),
-              child: Row(
-                children: [
-                  leading,
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: nxSecondary().copyWith(
-                        color: selected ? kColorAccentText : c.textMedium,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            mouseCursor: kNxClickable,
+            borderRadius: kRadiusDefault,
+            onTap: onTap,
+            child: SizedBox(
+              height: 30,
+              child: Padding(
+                padding: EdgeInsets.only(left: 4 + depth * 12.0, right: 4),
+                child: Row(
+                  children: [
+                    leading,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: nxSecondary().copyWith(
+                          color: selected ? kColorAccentText : c.textMedium,
+                        ),
                       ),
                     ),
-                  ),
-                  ?trailing,
-                ],
+                    ?trailing,
+                  ],
+                ),
               ),
             ),
           ),

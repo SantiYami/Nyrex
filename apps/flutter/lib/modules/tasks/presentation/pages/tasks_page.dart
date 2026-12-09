@@ -18,6 +18,7 @@ import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart'
 import 'package:nyrex/modules/tasks/presentation/widgets/task_detail_panel.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/task_view_widgets.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 class TasksPage extends ConsumerWidget {
   const TasksPage({super.key});
@@ -316,11 +317,15 @@ class _RemovableChip extends StatelessWidget {
           if (leading != null) ...[leading!, const SizedBox(width: 6)],
           Text(label, style: nxCaption().copyWith(color: kColorAccentText)),
           const SizedBox(width: 2),
-          InkWell(
-            onTap: onRemove,
-            child: const Padding(
-              padding: EdgeInsets.all(2),
-              child: Icon(Icons.close, size: 12, color: kColorAccentText),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              mouseCursor: kNxClickable,
+              onTap: onRemove,
+              child: const Padding(
+                padding: EdgeInsets.all(2),
+                child: Icon(Icons.close, size: 12, color: kColorAccentText),
+              ),
             ),
           ),
         ],

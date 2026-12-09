@@ -17,6 +17,7 @@ import 'package:nyrex/modules/vault/domain/password_generator.dart';
 import 'package:nyrex/modules/vault/domain/repositories/vault_repository.dart';
 import 'package:nyrex/modules/vault/presentation/providers/vault_providers.dart';
 import 'package:nyrex/modules/vault/presentation/widgets/vault_tag_selector.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// Opens the form. Returns the saved entry, or null if cancelled.
 Future<VaultEntry?> showVaultEntryForm(
@@ -263,6 +264,8 @@ class _VaultEntryFormState extends ConsumerState<VaultEntryForm> {
             Padding(
               padding: const EdgeInsets.only(bottom: kSpaceMd),
               child: DropdownButtonFormField<SsoProvider>(
+                mouseCursor: kNxClickable,
+                dropdownMenuItemMouseCursor: kNxClickable,
                 initialValue: _provider,
                 decoration: InputDecoration(
                   labelText: 'Provider',

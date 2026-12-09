@@ -16,6 +16,7 @@ import 'package:nyrex/modules/tasks/domain/task_dates.dart';
 import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/task_links.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 Color priorityColor(TaskPriority p, NxColors c) => switch (p) {
   TaskPriority.high => kColorError,
@@ -104,79 +105,83 @@ class TaskCard extends ConsumerWidget {
     return Material(
       color: selected ? kColorPrimarySoft : c.bg1,
       borderRadius: kRadiusDefault,
-      child: InkWell(
-        borderRadius: kRadiusDefault,
-        onTap: () {
-          ref.read(taskDraftStateProvider.notifier).close();
-          ref.read(selectedTaskProvider.notifier).open(task.id);
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: kSpaceMd,
-            vertical: kSpaceSm,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: kRadiusDefault,
-            border: Border.all(
-              color: selected ? kColorPrimary : c.border,
-              width: 1,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          borderRadius: kRadiusDefault,
+          onTap: () {
+            ref.read(taskDraftStateProvider.notifier).close();
+            ref.read(selectedTaskProvider.notifier).open(task.id);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: kSpaceMd,
+              vertical: kSpaceSm,
             ),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TaskCheckbox(
-                done: task.isDone,
-                onChanged: () => toggleTaskDone(context, ref, task),
+            decoration: BoxDecoration(
+              borderRadius: kRadiusDefault,
+              border: Border.all(
+                color: selected ? kColorPrimary : c.border,
+                width: 1,
               ),
-              const SizedBox(width: kSpaceSm),
-              Padding(
-                padding: const EdgeInsets.only(top: 7),
-                child: Tooltip(
-                  message: 'Priority: ${task.priority.label}',
-                  child: Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: priorityColor(task.priority, c),
-                      shape: BoxShape.circle,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TaskCheckbox(
+                  done: task.isDone,
+                  onChanged: () => toggleTaskDone(context, ref, task),
+                ),
+                const SizedBox(width: kSpaceSm),
+                Padding(
+                  padding: const EdgeInsets.only(top: 7),
+                  child: Tooltip(
+                    message: 'Priority: ${task.priority.label}',
+                    child: Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: priorityColor(task.priority, c),
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: kSpaceSm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 200),
-                      style: nxBody().copyWith(
-                        color: task.isDone ? c.textLow : c.textHigh,
-                        decoration: task.isDone
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
+                const SizedBox(width: kSpaceSm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        style: nxBody().copyWith(
+                          color: task.isDone ? c.textLow : c.textHigh,
+                          decoration: task.isDone
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                        child: Text(
+                          task.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      child: Text(
-                        task.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (meta.isNotEmpty) ...[
-                      const SizedBox(height: kSpaceXs),
-                      Wrap(
-                        spacing: kSpaceSm,
-                        runSpacing: 2,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: meta,
-                      ),
+                      if (meta.isNotEmpty) ...[
+                        const SizedBox(height: kSpaceXs),
+                        Wrap(
+                          spacing: kSpaceSm,
+                          runSpacing: 2,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: meta,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              ?trailing,
-            ],
+                ?trailing,
+              ],
+            ),
           ),
         ),
       ),
@@ -250,30 +255,34 @@ class _TaskCheckboxState extends State<TaskCheckbox> {
       checked: checked,
       button: true,
       label: checked ? 'Mark as not done' : 'Complete',
-      child: InkResponse(
-        onTap: _tap,
-        radius: widget.size,
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              color: checked ? kColorConfirmation : Colors.transparent,
-              borderRadius: kRadiusSm,
-              border: Border.all(
-                color: checked ? kColorConfirmation : c.textLow,
-                width: 1.5,
-              ),
-            ),
-            child: AnimatedOpacity(
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkResponse(
+          mouseCursor: kNxClickable,
+          onTap: _tap,
+          radius: widget.size,
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              opacity: checked ? 1 : 0,
-              child: Icon(
-                Icons.check,
-                size: widget.size - 4,
-                color: kColorDarkBg0,
+              width: widget.size,
+              height: widget.size,
+              decoration: BoxDecoration(
+                color: checked ? kColorConfirmation : Colors.transparent,
+                borderRadius: kRadiusSm,
+                border: Border.all(
+                  color: checked ? kColorConfirmation : c.textLow,
+                  width: 1.5,
+                ),
+              ),
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: checked ? 1 : 0,
+                child: Icon(
+                  Icons.check,
+                  size: widget.size - 4,
+                  color: kColorDarkBg0,
+                ),
               ),
             ),
           ),

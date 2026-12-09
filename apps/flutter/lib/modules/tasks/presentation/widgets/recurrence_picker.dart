@@ -14,6 +14,7 @@ import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/modules/tasks/domain/entities/recurrence_rule.dart';
 import 'package:nyrex/modules/tasks/domain/recurrence.dart';
 import 'package:nyrex/modules/tasks/domain/task_dates.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// Result of the picker: a rule, or `remove` to clear it.
 typedef RecurrenceChoice = ({RecurrenceRule? rule});
@@ -143,6 +144,8 @@ class _RecurrencePickerState extends ConsumerState<_RecurrencePicker> {
                   ),
                   const SizedBox(width: kSpaceSm),
                   DropdownButton<RecurrenceFreq>(
+                    mouseCursor: kNxClickable,
+                    dropdownMenuItemMouseCursor: kNxClickable,
                     value: _rule.freq,
                     isDense: true,
                     items: [

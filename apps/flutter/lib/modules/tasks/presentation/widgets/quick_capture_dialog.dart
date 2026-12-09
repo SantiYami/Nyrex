@@ -22,6 +22,7 @@ import 'package:nyrex/modules/tasks/domain/task_dates.dart';
 import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/recurrence_picker.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/task_links.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// Reminder offsets offered everywhere (minutes).
 const kReminderOffsets = [5, 10, 15, 30, 60, 120, 1440];
@@ -582,34 +583,41 @@ class _PlainBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: kRadiusSm,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: kSpaceSm, vertical: 3),
-        decoration: BoxDecoration(
-          color: kColorAccentText.withAlpha(28),
-          borderRadius: kRadiusSm,
-          border: Border.all(color: kColorAccentText.withAlpha(90)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 12, color: kColorAccentText),
-            const SizedBox(width: 4),
-            Text(label, style: nxCaption().copyWith(color: kColorAccentText)),
-            if (onRemove != null) ...[
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        mouseCursor: kNxClickable,
+        borderRadius: kRadiusSm,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: kSpaceSm,
+            vertical: 3,
+          ),
+          decoration: BoxDecoration(
+            color: kColorAccentText.withAlpha(28),
+            borderRadius: kRadiusSm,
+            border: Border.all(color: kColorAccentText.withAlpha(90)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 12, color: kColorAccentText),
               const SizedBox(width: 4),
-              InkWell(
-                onTap: onRemove,
-                child: const Icon(
-                  Icons.close,
-                  size: 11,
-                  color: kColorAccentText,
+              Text(label, style: nxCaption().copyWith(color: kColorAccentText)),
+              if (onRemove != null) ...[
+                const SizedBox(width: 4),
+                InkWell(
+                  onTap: onRemove,
+                  child: const Icon(
+                    Icons.close,
+                    size: 11,
+                    color: kColorAccentText,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -42,6 +42,7 @@ import 'package:nyrex/modules/tasks/presentation/widgets/task_links.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
 import 'package:nyrex/modules/vault/domain/entities/vault_entry.dart';
 import 'package:nyrex/modules/vault/presentation/vault_actions.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// Width of the slide-over.
 const kTaskPanelWidth = 400.0;
@@ -766,6 +767,8 @@ class _PanelState extends ConsumerState<_Panel> {
                       ),
                       const SizedBox(width: kSpaceSm),
                       DropdownButton<int>(
+                        mouseCursor: kNxClickable,
+                        dropdownMenuItemMouseCursor: kNxClickable,
                         isDense: true,
                         value: t.reminderOffsetMin ?? 30,
                         items: [
@@ -902,9 +905,13 @@ class _Chip extends StatelessWidget {
           Text(label, style: nxCaption().copyWith(color: c.textHigh)),
           if (onRemove != null) ...[
             const SizedBox(width: 4),
-            InkWell(
-              onTap: onRemove,
-              child: Icon(Icons.close, size: 12, color: c.textLow),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                mouseCursor: kNxClickable,
+                onTap: onRemove,
+                child: Icon(Icons.close, size: 12, color: c.textLow),
+              ),
             ),
           ],
         ],

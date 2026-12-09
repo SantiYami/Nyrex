@@ -29,6 +29,7 @@ import 'package:nyrex/modules/tasks/presentation/widgets/task_card.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
 import 'package:nyrex/modules/home/presentation/providers/storage_usage_provider.dart';
 import 'package:nyrex/modules/vault/presentation/providers/vault_providers.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// One row of Pending Operations: a task or an unpaid item occurrence.
 typedef _Op = ({DateTime due, int rank, Widget row});
@@ -123,12 +124,16 @@ class _TaskOp extends ConsumerWidget {
           ),
           const SizedBox(width: kSpaceMd),
           Expanded(
-            child: InkWell(
-              onTap: () => openTask(context, ref, task.id),
-              child: Text(
-                task.title,
-                overflow: TextOverflow.ellipsis,
-                style: nxSecondary().copyWith(color: c.textHigh),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                mouseCursor: kNxClickable,
+                onTap: () => openTask(context, ref, task.id),
+                child: Text(
+                  task.title,
+                  overflow: TextOverflow.ellipsis,
+                  style: nxSecondary().copyWith(color: c.textHigh),
+                ),
               ),
             ),
           ),
@@ -161,22 +166,26 @@ class _ItemOp extends ConsumerWidget {
         : ('Due in ${days}d', NxBadgeVariant.normal);
     return Padding(
       padding: const EdgeInsets.only(bottom: kSpaceMd),
-      child: InkWell(
-        key: Key('pending-$name'),
-        onTap: () => recordFromItem(context, ref, itemId),
-        child: Row(
-          children: [
-            Icon(Icons.schedule, size: 18, color: c.textLow),
-            const SizedBox(width: kSpaceMd),
-            Expanded(
-              child: Text(
-                'Pay $name',
-                overflow: TextOverflow.ellipsis,
-                style: nxSecondary().copyWith(color: c.textHigh),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          key: Key('pending-$name'),
+          onTap: () => recordFromItem(context, ref, itemId),
+          child: Row(
+            children: [
+              Icon(Icons.schedule, size: 18, color: c.textLow),
+              const SizedBox(width: kSpaceMd),
+              Expanded(
+                child: Text(
+                  'Pay $name',
+                  overflow: TextOverflow.ellipsis,
+                  style: nxSecondary().copyWith(color: c.textHigh),
+                ),
               ),
-            ),
-            NxBadge(label: label, variant: variant),
-          ],
+              NxBadge(label: label, variant: variant),
+            ],
+          ),
         ),
       ),
     );
@@ -236,22 +245,26 @@ class CredentialsStoreCard extends ConsumerWidget {
         tooltip: 'Lock Workspace (Ctrl/⌘ + L)',
         onPressed: () => ref.read(workspaceLockStateProvider.notifier).lock(),
       ),
-      child: InkWell(
-        borderRadius: kRadiusDefault,
-        onTap: () => context.go(AppModule.vault.route),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              count == null ? '—' : '$count',
-              style: nxMonoLg().copyWith(color: c.textHigh, fontSize: 32),
-            ),
-            const SizedBox(height: kSpaceXs),
-            Text(
-              'CREDENTIALS_STORE · UNLOCKED',
-              style: nxMonoCap().copyWith(color: kColorSuccess),
-            ),
-          ],
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          borderRadius: kRadiusDefault,
+          onTap: () => context.go(AppModule.vault.route),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                count == null ? '—' : '$count',
+                style: nxMonoLg().copyWith(color: c.textHigh, fontSize: 32),
+              ),
+              const SizedBox(height: kSpaceXs),
+              Text(
+                'CREDENTIALS_STORE · UNLOCKED',
+                style: nxMonoCap().copyWith(color: kColorSuccess),
+              ),
+            ],
+          ),
         ),
       ),
     );

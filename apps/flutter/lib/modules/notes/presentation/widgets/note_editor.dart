@@ -38,6 +38,7 @@ import 'package:nyrex/modules/notes/presentation/widgets/notes_tree.dart';
 import 'package:nyrex/modules/tasks/domain/entities/entity_link.dart';
 import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 /// Debounce of auto-save (S3.1).
 const kNoteAutosaveDelay = Duration(milliseconds: 500);
@@ -747,38 +748,42 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < rows.length; i++)
-              InkWell(
-                borderRadius: kRadiusDefault,
-                onTap: () => _pickMenu(i),
-                child: Container(
-                  height: 30,
-                  padding: const EdgeInsets.symmetric(horizontal: kSpaceSm),
-                  decoration: BoxDecoration(
-                    color: i == _menuIndex ? kColorPrimaryMuted : null,
-                    borderRadius: kRadiusDefault,
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(rows[i].$1, size: 14, color: c.textMedium),
-                      const SizedBox(width: kSpaceSm),
-                      Expanded(
-                        child: Text(
-                          rows[i].$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: nxSecondary().copyWith(
-                            color: i == _menuIndex
-                                ? kColorAccentText
-                                : c.textHigh,
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  mouseCursor: kNxClickable,
+                  borderRadius: kRadiusDefault,
+                  onTap: () => _pickMenu(i),
+                  child: Container(
+                    height: 30,
+                    padding: const EdgeInsets.symmetric(horizontal: kSpaceSm),
+                    decoration: BoxDecoration(
+                      color: i == _menuIndex ? kColorPrimaryMuted : null,
+                      borderRadius: kRadiusDefault,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(rows[i].$1, size: 14, color: c.textMedium),
+                        const SizedBox(width: kSpaceSm),
+                        Expanded(
+                          child: Text(
+                            rows[i].$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: nxSecondary().copyWith(
+                              color: i == _menuIndex
+                                  ? kColorAccentText
+                                  : c.textHigh,
+                            ),
                           ),
                         ),
-                      ),
-                      if (rows[i].$3 case final hint?)
-                        Text(
-                          hint,
-                          style: nxMonoSm().copyWith(color: c.textLow),
-                        ),
-                    ],
+                        if (rows[i].$3 case final hint?)
+                          Text(
+                            hint,
+                            style: nxMonoSm().copyWith(color: c.textLow),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

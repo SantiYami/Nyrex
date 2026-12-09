@@ -16,6 +16,7 @@ import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/molecules/molecules.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/l10n/generated/app_localizations.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 class NxCommandResult {
   const NxCommandResult({
@@ -355,61 +356,65 @@ class _ResultRow extends StatelessWidget {
     );
     return MouseRegion(
       onEnter: (_) => onHover(),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: kRadiusDefault,
-        child: AnimatedContainer(
-          duration: kDurationFast,
-          padding: const EdgeInsets.symmetric(
-            horizontal: kSpaceSm,
-            vertical: 6,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? kColorPrimaryMuted : Colors.transparent,
-            borderRadius: kRadiusDefault,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: c.bg2,
-                  borderRadius: kRadiusSm,
-                ),
-                child: Icon(
-                  result.icon,
-                  size: 13,
-                  color: selected ? kColorAccentText : c.textMedium,
-                ),
-              ),
-              const SizedBox(width: kSpaceMd),
-              Expanded(
-                child: Text.rich(
-                  _highlight(result.title, query, titleStyle),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (result.subtitle != null) ...[
-                const SizedBox(width: kSpaceMd),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 180),
-                  child: Text(
-                    result.subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: nxMonoSm().copyWith(
-                      color: selected ? kColorAccentText : c.textLow,
-                    ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          onTap: onTap,
+          borderRadius: kRadiusDefault,
+          child: AnimatedContainer(
+            duration: kDurationFast,
+            padding: const EdgeInsets.symmetric(
+              horizontal: kSpaceSm,
+              vertical: 6,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? kColorPrimaryMuted : Colors.transparent,
+              borderRadius: kRadiusDefault,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: c.bg2,
+                    borderRadius: kRadiusSm,
+                  ),
+                  child: Icon(
+                    result.icon,
+                    size: 13,
+                    color: selected ? kColorAccentText : c.textMedium,
                   ),
                 ),
-              ],
-              if (result.shortcut != null) ...[
                 const SizedBox(width: kSpaceMd),
-                NxKbd(label: result.shortcut!),
+                Expanded(
+                  child: Text.rich(
+                    _highlight(result.title, query, titleStyle),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (result.subtitle != null) ...[
+                  const SizedBox(width: kSpaceMd),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: Text(
+                      result.subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: nxMonoSm().copyWith(
+                        color: selected ? kColorAccentText : c.textLow,
+                      ),
+                    ),
+                  ),
+                ],
+                if (result.shortcut != null) ...[
+                  const SizedBox(width: kSpaceMd),
+                  NxKbd(label: result.shortcut!),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

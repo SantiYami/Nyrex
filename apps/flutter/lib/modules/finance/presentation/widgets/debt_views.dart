@@ -28,6 +28,7 @@ import 'package:nyrex/modules/vault/domain/entities/vault_entry.dart';
 import 'package:nyrex/modules/vault/domain/repositories/vault_repository.dart';
 import 'package:nyrex/modules/vault/presentation/providers/vault_providers.dart';
 import 'package:nyrex/modules/vault/presentation/vault_actions.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 class FinanceDebtsView extends ConsumerWidget {
   const FinanceDebtsView({super.key});
@@ -126,55 +127,59 @@ class _DebtCard extends ConsumerWidget {
         kColorConfirmation,
       ),
     };
-    return InkWell(
-      key: Key('debt-card-${debt.name}'),
-      borderRadius: kRadiusMd,
-      onTap: () => ref.read(selectedDebtProvider.notifier).open(debt.id),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: kSpaceSm),
-        padding: const EdgeInsets.all(kSpaceLg),
-        decoration: BoxDecoration(
-          color: c.bg2,
-          borderRadius: kRadiusMd,
-          border: Border.all(color: c.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(debtIcon(debt.kind), size: 18, color: c.textMedium),
-                const SizedBox(width: kSpaceMd),
-                Expanded(
-                  child: Text(
-                    debt.name,
-                    overflow: TextOverflow.ellipsis,
-                    style: nxBody().copyWith(
-                      color: c.textHigh,
-                      fontWeight: kWeightMedium,
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        mouseCursor: kNxClickable,
+        key: Key('debt-card-${debt.name}'),
+        borderRadius: kRadiusMd,
+        onTap: () => ref.read(selectedDebtProvider.notifier).open(debt.id),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: kSpaceSm),
+          padding: const EdgeInsets.all(kSpaceLg),
+          decoration: BoxDecoration(
+            color: c.bg2,
+            borderRadius: kRadiusMd,
+            border: Border.all(color: c.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(debtIcon(debt.kind), size: 18, color: c.textMedium),
+                  const SizedBox(width: kSpaceMd),
+                  Expanded(
+                    child: Text(
+                      debt.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: nxBody().copyWith(
+                        color: c.textHigh,
+                        fontWeight: kWeightMedium,
+                      ),
                     ),
                   ),
-                ),
-                NxBadge(label: debt.kind.label),
-                const SizedBox(width: kSpaceMd),
-                FinanceFlashBox(
-                  ids: {debt.id},
-                  child: NxMoneyDisplay(
-                    minor: balance,
-                    currency: debt.currency,
-                    fontSize: 14,
+                  NxBadge(label: debt.kind.label),
+                  const SizedBox(width: kSpaceMd),
+                  FinanceFlashBox(
+                    ids: {debt.id},
+                    child: NxMoneyDisplay(
+                      minor: balance,
+                      currency: debt.currency,
+                      fontSize: 14,
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: kSpaceSm),
-            LevelBar(value: value, total: total, color: color),
-            const SizedBox(height: kSpaceXs),
-            Text(
-              debt.status == DebtStatus.active ? sub : debt.status.name,
-              style: nxCaption().copyWith(color: c.textLow),
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: kSpaceSm),
+              LevelBar(value: value, total: total, color: color),
+              const SizedBox(height: kSpaceXs),
+              Text(
+                debt.status == DebtStatus.active ? sub : debt.status.name,
+                style: nxCaption().copyWith(color: c.textLow),
+              ),
+            ],
+          ),
         ),
       ),
     );

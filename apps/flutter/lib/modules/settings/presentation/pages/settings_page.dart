@@ -227,6 +227,8 @@ class _SecuritySection extends ConsumerWidget {
             // Seconds, 0 = never: DropdownButton treats a null value as
             // "nothing selected".
             data: (value) => DropdownButton<int>(
+              mouseCursor: kNxClickable,
+              dropdownMenuItemMouseCursor: kNxClickable,
               value: value?.inSeconds ?? 0,
               underline: const SizedBox.shrink(),
               items: [
@@ -323,6 +325,8 @@ class _BackgroundGraceRow extends ConsumerWidget {
         loading: () => const SizedBox.shrink(),
         error: (_, _) => const Text('—'),
         data: (value) => DropdownButton<int>(
+          mouseCursor: kNxClickable,
+          dropdownMenuItemMouseCursor: kNxClickable,
           value: value.inSeconds,
           underline: const SizedBox.shrink(),
           items: [

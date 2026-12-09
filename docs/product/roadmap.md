@@ -25,7 +25,7 @@ Legend: ✅ done · 🟡 partial / works with known bugs · 🎭 UI mock only (h
 | Backend sync | ✅ | One `records` table of opaque AES-GCM blobs with a version per record and a global `seq` (D-045); `/sync/push` (accepted/conflict/rejected), `/sync/pull?after=`. |
 | Account & client sync | ✅ | Settings → Sync (Server, Create Account, Sign in, replace, Sync now, conflicts, Sign out); every entity syncs (D-045); `NxConflictModal` per record (D-042); multi-device unlock via the Account's key material. |
 | Desktop & release | 🟡 | App ID `com.santiyami.nyrex` everywhere (D-050). Windows and Android release builds verified (Android on an API 36 emulator). macOS/Linux/iOS configured, not built here (D-044). Checklist: `architecture/release.md`. |
-| Tooling | ✅ | Rust: `fmt`, `clippy -D warnings`, `test` pass. Flutter (fvm 3.41.9): `analyze` clean, `test` passes (181 unit/widget tests); Windows integration driver (`integration_test/app_flow_test.dart`) runs the real app end to end. |
+| Tooling | ✅ | Rust: `fmt`, `clippy -D warnings`, `test` pass. Flutter (fvm 3.41.9): `analyze` clean, `test` passes (188 unit/widget tests); Windows integration driver (`integration_test/app_flow_test.dart`) runs the real app end to end. |
 
 Full findings: see the code review of 2026-12-07 (summarized in Phase A below).
 
@@ -163,7 +163,8 @@ Account in Settings (Auth Key, D-004), generic encrypted push/pull for all entit
 
 - [x] D-051: Inter and JetBrains Mono bundled as assets (OFL licenses in the app's license page); `google_fonts` removed, no font request at runtime.
 - [x] D-052: `NxPressable` gives every custom control the click cursor and an immediate press state (scale + dim, ≤100 ms, visible even on a quick click; dimming only with reduced motion). Used by buttons, icon buttons, toggles, chips, cards, rows, rail, view toggle, search bar, quick capture, the setup theme cards and the `Reset local data` link. Hover transitions 200 → 100 ms.
-- [x] Tests: `nx_pressable_test.dart` (tap, minimum press time, cursor, disabled). 181 tests; Windows driver passes.
+- [x] Material controls get the click cursor from the theme (Flutter 3.41 keeps the arrow on desktop by default); every `InkWell` (sidebar rows, notes tree, Vault filters, palette, cards) and dropdown sets it, and paints hover/press on its own transparent `Material` so the feedback is visible over the sidebar background.
+- [x] Tests: `nx_pressable_test.dart` (tap, minimum press time, cursor, disabled), `clickable_cursor_test.dart` (sidebar item, icon button, popup menu, text button, list tile, checkbox, disabled). 188 tests; Windows driver passes.
 
 Post-v1 items (SSO, S3 backup, search service) follow.
 

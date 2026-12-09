@@ -28,6 +28,10 @@ extension NyrexThemeVariantLabel on NyrexThemeVariant {
   bool get isDark => this != NyrexThemeVariant.light;
 }
 
+/// Pointer cursor for every enabled Material control (D-052). Flutter's
+/// default (`adaptiveClickable`) keeps the arrow on native desktop.
+const WidgetStateMouseCursor kNxClickable = WidgetStateMouseCursor.clickable;
+
 /// Factory that produces a [ThemeData] from a [NyrexThemeVariant].
 abstract final class AppTheme {
   AppTheme._();
@@ -106,6 +110,12 @@ abstract final class AppTheme {
       ),
       scaffoldBackgroundColor: bg0,
       cardColor: bg2,
+      // Press/hover feedback (D-052): a plain ripple plus an immediate
+      // highlight, visible on every background.
+      splashFactory: InkRipple.splashFactory,
+      hoverColor: onSurface.withAlpha(14),
+      highlightColor: kColorPrimary.withAlpha(28),
+      splashColor: kColorPrimary.withAlpha(36),
       dividerColor: divider,
       textTheme: textTheme,
       // -------------------------------------------------------------------
@@ -179,13 +189,25 @@ abstract final class AppTheme {
           ),
           shape: const RoundedRectangleBorder(borderRadius: kRadiusDefault),
           textStyle: nxH3(),
-        ),
+        ).copyWith(mouseCursor: kNxClickable),
+      ),
+      filledButtonTheme: const FilledButtonThemeData(
+        style: ButtonStyle(mouseCursor: kNxClickable),
+      ),
+      iconButtonTheme: const IconButtonThemeData(
+        style: ButtonStyle(mouseCursor: kNxClickable),
+      ),
+      segmentedButtonTheme: const SegmentedButtonThemeData(
+        style: ButtonStyle(mouseCursor: kNxClickable),
+      ),
+      menuButtonTheme: const MenuButtonThemeData(
+        style: ButtonStyle(mouseCursor: kNxClickable),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: kColorPrimary,
           textStyle: nxSecondary().copyWith(fontWeight: kWeightMedium),
-        ),
+        ).copyWith(mouseCursor: kNxClickable),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -197,7 +219,7 @@ abstract final class AppTheme {
             vertical: kSpaceMd,
             horizontal: kSpace2xl,
           ),
-        ),
+        ).copyWith(mouseCursor: kNxClickable),
       ),
       // -------------------------------------------------------------------
       // Misc
@@ -206,6 +228,7 @@ abstract final class AppTheme {
       listTileTheme: ListTileThemeData(
         tileColor: bg2,
         shape: RoundedRectangleBorder(borderRadius: kRadiusMd),
+        mouseCursor: kNxClickable,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: bg2,
@@ -255,6 +278,7 @@ abstract final class AppTheme {
       // Switch — primary track when on
       // -------------------------------------------------------------------
       switchTheme: SwitchThemeData(
+        mouseCursor: kNxClickable,
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return kColorPrimary;
           return onSurfaceVariant;
@@ -270,6 +294,7 @@ abstract final class AppTheme {
       // Checkbox — primary fill when checked
       // -------------------------------------------------------------------
       checkboxTheme: CheckboxThemeData(
+        mouseCursor: kNxClickable,
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return kColorPrimary;
           return Colors.transparent;
@@ -282,6 +307,7 @@ abstract final class AppTheme {
       // Popup Menu — bg-1, r12, elevation-3
       // -------------------------------------------------------------------
       popupMenuTheme: PopupMenuThemeData(
+        mouseCursor: kNxClickable,
         color: bg1,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(

@@ -222,5 +222,6 @@ Inter (UI) and JetBrains Mono (mono) ship as app assets (`apps/flutter/assets/fo
 - Every tap gets immediate feedback, with no long animation: custom controls (buttons, icon buttons, chips, toggles, rail, rows, cards) scale to 0.97 (cards and rows 0.98–0.99) and dim to 80% on pointer down, back within 100 ms (`kDurationFast`), held at least 100 ms so a quick click is visible. Reduced motion keeps only the dimming. Material rows with `InkWell` keep their ripple.
 - Hover transitions use 100 ms (was 200 ms).
 - Implemented once in `NxPressable` (`design_system/atoms/buttons/nx_pressable.dart`).
+- Material controls: Flutter's default cursor (`adaptiveClickable`) keeps the arrow on native desktop, so the theme sets `kNxClickable` (`WidgetStateMouseCursor.clickable`) on buttons, icon buttons, popup menus, menus, segmented buttons, list tiles, checkboxes and switches. `InkWell`s and dropdowns set it explicitly, and each `InkWell` sits on its own transparent `Material` so hover and press paint above opaque sidebar/card backgrounds. Ripple: `InkRipple` plus an immediate primary-tinted press highlight.
 
 *Last updated: 2026-12-09*

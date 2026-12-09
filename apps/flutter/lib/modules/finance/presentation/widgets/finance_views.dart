@@ -22,6 +22,7 @@ import 'package:nyrex/modules/finance/presentation/widgets/finance_ui.dart';
 import 'package:nyrex/modules/finance/presentation/widgets/quick_entry.dart';
 import 'package:nyrex/modules/tasks/domain/entities/entity_link.dart';
 import 'package:nyrex/modules/tasks/domain/task_dates.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 bool _match(String q, Iterable<String?> fields) {
   if (q.isEmpty) return true;
@@ -500,31 +501,37 @@ class DebtsSummary extends ConsumerWidget {
                     ),
                 const Divider(height: kSpaceLg),
                 for (final d in active)
-                  InkWell(
-                    onTap: () => openFinance(
-                      context,
-                      ref,
-                      section: FinanceSection.debts,
-                      debtId: d.id,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          Icon(debtIcon(d.kind), size: 14, color: c.textLow),
-                          const SizedBox(width: kSpaceSm),
-                          Expanded(
-                            child: Text(
-                              d.name,
-                              overflow: TextOverflow.ellipsis,
-                              style: nxSecondary().copyWith(color: c.textHigh),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      mouseCursor: kNxClickable,
+                      onTap: () => openFinance(
+                        context,
+                        ref,
+                        section: FinanceSection.debts,
+                        debtId: d.id,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Icon(debtIcon(d.kind), size: 14, color: c.textLow),
+                            const SizedBox(width: kSpaceSm),
+                            Expanded(
+                              child: Text(
+                                d.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: nxSecondary().copyWith(
+                                  color: c.textHigh,
+                                ),
+                              ),
                             ),
-                          ),
-                          Text(
-                            _nextDueLabel(data, d, now) ?? '',
-                            style: nxCaption().copyWith(color: c.textLow),
-                          ),
-                        ],
+                            Text(
+                              _nextDueLabel(data, d, now) ?? '',
+                              style: nxCaption().copyWith(color: c.textLow),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -852,79 +859,86 @@ class TransactionRow extends ConsumerWidget {
     ];
     return FinanceFlashBox(
       ids: {tx.id},
-      child: InkWell(
-        borderRadius: kRadiusSm,
-        onTap: () => openQuickEntry(
-          context,
-          ref,
-          request: QuickEntryRequest(editing: tx),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: kSpaceSm,
-            horizontal: kSpaceXs,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          borderRadius: kRadiusSm,
+          onTap: () => openQuickEntry(
+            context,
+            ref,
+            request: QuickEntryRequest(editing: tx),
           ),
-          child: Row(
-            children: [
-              Icon(
-                categoryIcon(cat?.icon ?? 'other'),
-                size: 16,
-                color: c.textMedium,
-              ),
-              const SizedBox(width: kSpaceMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      cat?.name ?? 'Uncategorized',
-                      style: nxBody().copyWith(color: c.textHigh),
-                    ),
-                    if (meta.isNotEmpty)
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: kSpaceSm,
+              horizontal: kSpaceXs,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  categoryIcon(cat?.icon ?? 'other'),
+                  size: 16,
+                  color: c.textMedium,
+                ),
+                const SizedBox(width: kSpaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        meta.join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: nxCaption().copyWith(color: c.textLow),
+                        cat?.name ?? 'Uncategorized',
+                        style: nxBody().copyWith(color: c.textHigh),
                       ),
+                      if (meta.isNotEmpty)
+                        Text(
+                          meta.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: nxCaption().copyWith(color: c.textLow),
+                        ),
+                    ],
+                  ),
+                ),
+                NxMoneyDisplay(
+                  minor: tx.amount,
+                  currency: tx.currency,
+                  signed: true,
+                  state: tx.amount > 0
+                      ? NxMoneyState.positive
+                      : NxMoneyState.normal,
+                  fontSize: 13,
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'Transaction actions',
+                  icon: Icon(Icons.more_horiz, size: 16, color: c.textMedium),
+                  onSelected: (v) async {
+                    if (v == 'note') {
+                      await addNoteFor(
+                        context,
+                        ref,
+                        LinkType.financeTransaction,
+                        tx.id,
+                        '${cat?.name ?? 'Transaction'} · '
+                        '${shortDate(tx.date, now)}',
+                      );
+                    } else {
+                      await deleteFinanceWithUndo(context, ref, [
+                        tx.id,
+                      ], 'Transaction');
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    if (enabled.contains(AppModule.notes))
+                      const PopupMenuItem(
+                        value: 'note',
+                        child: Text('Add note'),
+                      ),
+                    const PopupMenuItem(value: 'delete', child: Text('Delete')),
                   ],
                 ),
-              ),
-              NxMoneyDisplay(
-                minor: tx.amount,
-                currency: tx.currency,
-                signed: true,
-                state: tx.amount > 0
-                    ? NxMoneyState.positive
-                    : NxMoneyState.normal,
-                fontSize: 13,
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Transaction actions',
-                icon: Icon(Icons.more_horiz, size: 16, color: c.textMedium),
-                onSelected: (v) async {
-                  if (v == 'note') {
-                    await addNoteFor(
-                      context,
-                      ref,
-                      LinkType.financeTransaction,
-                      tx.id,
-                      '${cat?.name ?? 'Transaction'} · '
-                      '${shortDate(tx.date, now)}',
-                    );
-                  } else {
-                    await deleteFinanceWithUndo(context, ref, [
-                      tx.id,
-                    ], 'Transaction');
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (enabled.contains(AppModule.notes))
-                    const PopupMenuItem(value: 'note', child: Text('Add note')),
-                  const PopupMenuItem(value: 'delete', child: Text('Delete')),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

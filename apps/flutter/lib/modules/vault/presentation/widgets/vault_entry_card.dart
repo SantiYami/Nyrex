@@ -11,6 +11,7 @@ import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/modules/vault/domain/entities/vault_entry.dart';
 import 'package:nyrex/modules/vault/presentation/vault_actions.dart';
 import 'package:nyrex/modules/vault/presentation/widgets/vault_avatar.dart';
+import 'package:nyrex/design_system/theme/app_theme.dart';
 
 class VaultEntryCard extends ConsumerWidget {
   const VaultEntryCard({
@@ -30,49 +31,53 @@ class VaultEntryCard extends ConsumerWidget {
     final secondary = entry.secondaryLine;
     return Material(
       color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: AnimatedContainer(
-          duration: kDurationFast,
-          padding: const EdgeInsets.all(kSpaceMd),
-          decoration: BoxDecoration(
-            color: isSelected ? kColorPrimarySoft : c.bg2,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? kColorPrimary.withAlpha(80) : c.border,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          mouseCursor: kNxClickable,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: AnimatedContainer(
+            duration: kDurationFast,
+            padding: const EdgeInsets.all(kSpaceMd),
+            decoration: BoxDecoration(
+              color: isSelected ? kColorPrimarySoft : c.bg2,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSelected ? kColorPrimary.withAlpha(80) : c.border,
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              VaultAvatar(letter: entry.avatarLetter),
-              const SizedBox(width: kSpaceMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entry.title,
-                      style: nxH3().copyWith(color: c.textHigh),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    if (secondary != null)
+            child: Row(
+              children: [
+                VaultAvatar(letter: entry.avatarLetter),
+                const SizedBox(width: kSpaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        secondary,
-                        style: nxCaption().copyWith(color: c.textMedium),
+                        entry.title,
+                        style: nxH3().copyWith(color: c.textHigh),
                         overflow: TextOverflow.ellipsis,
                       ),
-                    if (entry.type == VaultEntryType.standard)
-                      Text(
-                        '••••••••',
-                        style: nxMonoSm().copyWith(color: c.textLow),
-                      ),
-                  ],
+                      if (secondary != null)
+                        Text(
+                          secondary,
+                          style: nxCaption().copyWith(color: c.textMedium),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      if (entry.type == VaultEntryType.standard)
+                        Text(
+                          '••••••••',
+                          style: nxMonoSm().copyWith(color: c.textLow),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: kSpaceSm),
-              _PrimaryAction(entry: entry),
-            ],
+                const SizedBox(width: kSpaceSm),
+                _PrimaryAction(entry: entry),
+              ],
+            ),
           ),
         ),
       ),
