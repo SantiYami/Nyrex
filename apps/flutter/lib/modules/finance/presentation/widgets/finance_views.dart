@@ -192,22 +192,16 @@ class FinanceItemCard extends ConsumerWidget {
                   },
                   itemBuilder: (_) => [
                     if (editable)
-                      const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                      const NxMenuItem(value: 'edit', child: Text('Edit')),
                     if (enabled.contains(AppModule.tasks))
-                      const PopupMenuItem(
+                      const NxMenuItem(
                         value: 'task',
                         child: Text('Create task'),
                       ),
                     if (enabled.contains(AppModule.notes))
-                      const PopupMenuItem(
-                        value: 'note',
-                        child: Text('Add note'),
-                      ),
+                      const NxMenuItem(value: 'note', child: Text('Add note')),
                     if (editable)
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Text('Delete'),
-                      ),
+                      const NxMenuItem(value: 'delete', child: Text('Delete')),
                   ],
                 ),
               ],
@@ -687,8 +681,12 @@ class SavingsRow extends ConsumerWidget {
                     }
                   },
                   itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
+                    NxMenuItem(value: 'edit', child: Text('Edit')),
+                    NxMenuItem(
+                      value: 'delete',
+                      destructive: true,
+                      child: Text('Delete'),
+                    ),
                   ],
                 ),
               ],
@@ -930,11 +928,12 @@ class TransactionRow extends ConsumerWidget {
                   },
                   itemBuilder: (_) => [
                     if (enabled.contains(AppModule.notes))
-                      const PopupMenuItem(
-                        value: 'note',
-                        child: Text('Add note'),
-                      ),
-                    const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      const NxMenuItem(value: 'note', child: Text('Add note')),
+                    const NxMenuItem(
+                      value: 'delete',
+                      destructive: true,
+                      child: Text('Delete'),
+                    ),
                   ],
                 ),
               ],

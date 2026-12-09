@@ -16,6 +16,7 @@ import 'package:nyrex/modules/notes/domain/entities/note_folder.dart';
 import 'package:nyrex/modules/notes/presentation/providers/notes_provider.dart';
 import 'package:nyrex/modules/notes/presentation/widgets/notes_actions.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
+import 'package:nyrex/design_system/molecules/molecules.dart';
 
 /// What is being dragged: a note or a folder id.
 typedef _Drag = ({String id, bool isFolder});
@@ -293,22 +294,26 @@ class _FolderRow extends ConsumerWidget {
       context: context,
       position: RelativeRect.fromLTRB(pos.dx, pos.dy, pos.dx, pos.dy),
       items: [
-        const PopupMenuItem(
+        const NxMenuItem(
           value: _FolderAction.newNote,
           child: Text('New note here'),
         ),
         if (ref.read(noteFoldersProvider.notifier).depthOf(folder.id) <
             NoteFolder.maxDepth)
-          const PopupMenuItem(
+          const NxMenuItem(
             value: _FolderAction.newFolder,
             child: Text('New subfolder'),
           ),
-        const PopupMenuItem(value: _FolderAction.rename, child: Text('Rename')),
-        const PopupMenuItem(
+        const NxMenuItem(value: _FolderAction.rename, child: Text('Rename')),
+        const NxMenuItem(
           value: _FolderAction.move,
           child: Text('Move to folder'),
         ),
-        const PopupMenuItem(value: _FolderAction.delete, child: Text('Delete')),
+        const NxMenuItem(
+          value: _FolderAction.delete,
+          destructive: true,
+          child: Text('Delete'),
+        ),
       ],
     );
     if (action == null || !context.mounted) return;
@@ -400,9 +405,13 @@ class _NoteRow extends ConsumerWidget {
       context: context,
       position: RelativeRect.fromLTRB(pos.dx, pos.dy, pos.dx, pos.dy),
       items: const [
-        PopupMenuItem(value: _NoteAction.move, child: Text('Move to folder')),
-        PopupMenuItem(value: _NoteAction.duplicate, child: Text('Duplicate')),
-        PopupMenuItem(value: _NoteAction.delete, child: Text('Delete')),
+        NxMenuItem(value: _NoteAction.move, child: Text('Move to folder')),
+        NxMenuItem(value: _NoteAction.duplicate, child: Text('Duplicate')),
+        NxMenuItem(
+          value: _NoteAction.delete,
+          destructive: true,
+          child: Text('Delete'),
+        ),
       ],
     );
     if (action == null || !context.mounted) return;

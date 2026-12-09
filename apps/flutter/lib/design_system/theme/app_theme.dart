@@ -308,6 +308,7 @@ abstract final class AppTheme {
       // -------------------------------------------------------------------
       popupMenuTheme: PopupMenuThemeData(
         mouseCursor: kNxClickable,
+        menuPadding: const EdgeInsets.symmetric(vertical: kSpaceXs),
         color: bg1,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(

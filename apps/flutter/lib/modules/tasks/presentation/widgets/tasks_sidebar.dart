@@ -188,9 +188,13 @@ class _TagMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (_) => const [
-        PopupMenuItem(value: _TagAction.rename, child: Text('Rename')),
-        PopupMenuItem(value: _TagAction.recolor, child: Text('Next color')),
-        PopupMenuItem(value: _TagAction.delete, child: Text('Delete')),
+        NxMenuItem(value: _TagAction.rename, child: Text('Rename')),
+        NxMenuItem(value: _TagAction.recolor, child: Text('Next color')),
+        NxMenuItem(
+          value: _TagAction.delete,
+          destructive: true,
+          child: Text('Delete'),
+        ),
       ],
     );
   }

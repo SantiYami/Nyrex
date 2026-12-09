@@ -156,11 +156,15 @@ class VaultEntryDetail extends ConsumerWidget {
                 _MoreAction.delete => onDelete(),
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(
+                NxMenuItem(
                   value: _MoreAction.duplicate,
                   child: Text('Duplicate'),
                 ),
-                PopupMenuItem(value: _MoreAction.delete, child: Text('Delete')),
+                NxMenuItem(
+                  value: _MoreAction.delete,
+                  destructive: true,
+                  child: Text('Delete'),
+                ),
               ],
             ),
           ],

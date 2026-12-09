@@ -158,37 +158,34 @@ class _FilterButton extends ConsumerWidget {
       tooltip: 'Filter',
       onSelected: (apply) => apply(),
       itemBuilder: (_) => [
-        const PopupMenuItem(enabled: false, child: Text('PRIORITY')),
+        const NxMenuHeader('PRIORITY'),
         for (final p in TaskPriority.values)
-          CheckedPopupMenuItem(
+          NxMenuItem(
             checked: filter.priorities.contains(p),
             value: () => notifier.togglePriority(p),
             child: Text(p.label),
           ),
         if (tags.isNotEmpty) ...[
           const PopupMenuDivider(),
-          const PopupMenuItem(enabled: false, child: Text('TAGS')),
+          const NxMenuHeader('TAGS'),
           for (final t in tags)
-            CheckedPopupMenuItem(
+            NxMenuItem(
               checked: filter.tagIds.contains(t.id),
               value: () => notifier.toggleTag(t.id),
               child: Text('#${t.name}'),
             ),
         ],
         const PopupMenuDivider(),
-        const PopupMenuItem(enabled: false, child: Text('LINKED')),
+        const NxMenuHeader('LINKED'),
         for (final l in LinkedFilter.values)
-          CheckedPopupMenuItem(
+          NxMenuItem(
             checked: filter.linked.contains(l),
             value: () => notifier.toggleLinked(l),
             child: Text(l.label),
           ),
         if (!filter.isEmpty) ...[
           const PopupMenuDivider(),
-          PopupMenuItem(
-            value: notifier.clear,
-            child: const Text('Clear filters'),
-          ),
+          NxMenuItem(value: notifier.clear, child: const Text('Clear filters')),
         ],
       ],
       child: _HeaderButton(
@@ -212,11 +209,7 @@ class _SortButton extends ConsumerWidget {
       onSelected: (s) => ref.read(tasksSortProvider.notifier).set(s),
       itemBuilder: (_) => [
         for (final s in TaskSort.values)
-          CheckedPopupMenuItem(
-            value: s,
-            checked: s == sort,
-            child: Text(s.label),
-          ),
+          NxMenuItem(value: s, checked: s == sort, child: Text(s.label)),
       ],
       child: _HeaderButton(
         icon: Icons.sort,

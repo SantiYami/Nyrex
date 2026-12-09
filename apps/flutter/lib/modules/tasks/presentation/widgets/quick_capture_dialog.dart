@@ -23,6 +23,7 @@ import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart'
 import 'package:nyrex/modules/tasks/presentation/widgets/recurrence_picker.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/task_links.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
+import 'package:nyrex/design_system/molecules/molecules.dart';
 
 /// Reminder offsets offered everywhere (minutes).
 const kReminderOffsets = [5, 10, 15, 30, 60, 120, 1440];
@@ -534,10 +535,9 @@ class _Badge extends StatelessWidget {
         _ => onRemove(),
       },
       itemBuilder: (_) => [
-        if (editable)
-          const PopupMenuItem(value: 'change', child: Text('Change…')),
-        const PopupMenuItem(value: 'keep', child: Text('Keep as text')),
-        const PopupMenuItem(value: 'remove', child: Text('Remove')),
+        if (editable) const NxMenuItem(value: 'change', child: Text('Change…')),
+        const NxMenuItem(value: 'keep', child: Text('Keep as text')),
+        const NxMenuItem(value: 'remove', child: Text('Remove')),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: kSpaceSm, vertical: 3),

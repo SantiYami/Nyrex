@@ -12,6 +12,8 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/gestures.dart'
+    show PointerDeviceKind, kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -389,6 +391,68 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
     return true;
   }
 
+  void _selectWordOnSecondaryClick(PointerDownEvent event) {
+    if (event.kind != PointerDeviceKind.mouse ||
+        event.buttons != kSecondaryMouseButton) {
+      return;
+    }
+    final editable = _editable();
+    if (editable == null) return;
+    final ro = editable.renderEditable;
+    final position = ro.getPositionForPoint(event.position);
+    final selection = _body.selection;
+    final insideSelection =
+        selection.isValid &&
+        !selection.isCollapsed &&
+        position.offset >= selection.start &&
+        position.offset <= selection.end;
+    if (insideSelection) return;
+    final word = ro.getWordBoundary(position);
+    if (word.isCollapsed ||
+        _body.text.substring(word.start, word.end).trim().isEmpty) {
+      return;
+    }
+    _body.selection = TextSelection(
+      baseOffset: word.start,
+      extentOffset: word.end,
+    );
+  }
+
+  /// System actions plus the format toolbar's actions on a selection.
+  Widget _bodyContextMenu(BuildContext context, EditableTextState state) {
+    final hasSelection =
+        _body.selection.isValid && !_body.selection.isCollapsed;
+    void apply(TextEditingValue Function() edit) {
+      state.hideToolbar();
+      _format(edit);
+    }
+
+    return AdaptiveTextSelectionToolbar.buttonItems(
+      anchors: state.contextMenuAnchors,
+      buttonItems: [
+        ...state.contextMenuButtonItems,
+        if (hasSelection) ...[
+          ContextMenuButtonItem(
+            label: 'Bold',
+            onPressed: () => apply(() => wrapSelection(_body.value, '**')),
+          ),
+          ContextMenuButtonItem(
+            label: 'Italic',
+            onPressed: () => apply(() => wrapSelection(_body.value, '*')),
+          ),
+          ContextMenuButtonItem(
+            label: 'Code',
+            onPressed: () => apply(() => wrapSelection(_body.value, '`')),
+          ),
+          ContextMenuButtonItem(
+            label: 'Link',
+            onPressed: () => apply(() => insertLink(_body.value)),
+          ),
+        ],
+      ],
+    );
+  }
+
   void _format(TextEditingValue Function() edit) {
     _body.value = edit();
     _changed();
@@ -544,31 +608,28 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
                       if (ref
                           .read(enabledModulesProvider)
                           .contains(AppModule.tasks))
-                        const PopupMenuItem(
+                        const NxMenuItem(
                           value: 'task',
                           child: Text('Create task'),
                         ),
-                      const PopupMenuItem(
+                      const NxMenuItem(
                         value: 'attach',
                         child: Text('Attach file'),
                       ),
-                      const PopupMenuItem(
+                      const NxMenuItem(
                         value: 'export',
                         child: Text('Export Markdown'),
                       ),
                       const PopupMenuDivider(),
-                      const PopupMenuItem(
+                      const NxMenuItem(
                         value: 'move',
                         child: Text('Move to folder'),
                       ),
-                      const PopupMenuItem(
+                      const NxMenuItem(
                         value: 'duplicate',
                         child: Text('Duplicate'),
                       ),
-                      const PopupMenuItem(
-                        value: 'delete',
-                        child: Text('Delete'),
-                      ),
+                      const NxMenuItem(value: 'delete', child: Text('Delete')),
                     ],
                   ),
                 ],
@@ -644,26 +705,32 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
             isResolved: (t) => resolveWikiLink(t, notes) != null,
           )
         else
-          TextField(
-            key: _bodyKey,
-            controller: _body,
-            focusNode: _bodyFocus,
-            autofocus: !_startOnTitle,
-            onChanged: (_) => _changed(),
-            maxLines: null,
-            minLines: 12,
-            keyboardType: TextInputType.multiline,
-            cursorColor: kColorPrimary,
-            style: nxBody().copyWith(color: c.textHigh, height: 1.7),
-            decoration: InputDecoration(
-              hintText: 'Start writing… type / for blocks, [[ to link a note',
-              hintStyle: nxBody().copyWith(color: c.textLow, height: 1.7),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              filled: false,
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
+          Listener(
+            // Right-click on a word with no selection selects the word, so
+            // the context menu can copy or format it.
+            onPointerDown: _selectWordOnSecondaryClick,
+            child: TextField(
+              key: _bodyKey,
+              controller: _body,
+              focusNode: _bodyFocus,
+              autofocus: !_startOnTitle,
+              contextMenuBuilder: _bodyContextMenu,
+              onChanged: (_) => _changed(),
+              maxLines: null,
+              minLines: 12,
+              keyboardType: TextInputType.multiline,
+              cursorColor: kColorPrimary,
+              style: nxBody().copyWith(color: c.textHigh, height: 1.7),
+              decoration: InputDecoration(
+                hintText: 'Start writing… type / for blocks, [[ to link a note',
+                hintStyle: nxBody().copyWith(color: c.textLow, height: 1.7),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
             ),
           ),
         if (backlinks.isNotEmpty) ...[

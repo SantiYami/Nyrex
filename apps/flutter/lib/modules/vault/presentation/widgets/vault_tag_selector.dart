@@ -11,6 +11,7 @@ import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/modules/vault/domain/entities/vault_tag.dart';
 import 'package:nyrex/modules/vault/presentation/providers/vault_providers.dart';
+import 'package:nyrex/design_system/molecules/molecules.dart';
 
 /// Tag pill: bg-1, border, `text-2`, color dot.
 class VaultTagPill extends StatelessWidget {
@@ -199,7 +200,7 @@ class TagColorButton extends ConsumerWidget {
       onSelected: (i) => ref.read(vaultTagsProvider.notifier).recolor(tag, i),
       itemBuilder: (_) => [
         for (var i = 0; i < kTagPalette.length; i++)
-          PopupMenuItem(
+          NxMenuItem(
             value: i,
             child: NxTagDot(colorIndex: i, size: 16),
           ),

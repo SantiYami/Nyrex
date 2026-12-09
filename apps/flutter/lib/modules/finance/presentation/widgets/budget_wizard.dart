@@ -823,8 +823,8 @@ class _BudgetWizardState extends ConsumerState<_BudgetWizard> {
                 if (spec != null) setState(() => item.spec = spec);
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Edit')),
-                PopupMenuItem(value: 'remove', child: Text('Remove')),
+                NxMenuItem(value: 'edit', child: Text('Edit')),
+                NxMenuItem(value: 'remove', child: Text('Remove')),
               ],
             ),
           ],

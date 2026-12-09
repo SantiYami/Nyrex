@@ -184,7 +184,7 @@ class _BudgetSelector extends ConsumerWidget {
       },
       itemBuilder: (_) => [
         for (final b in ordered)
-          PopupMenuItem(
+          NxMenuItem(
             value: b.id,
             child: Row(
               children: [
@@ -203,7 +203,7 @@ class _BudgetSelector extends ConsumerWidget {
             ),
           ),
         if (ordered.isNotEmpty) const PopupMenuDivider(),
-        const PopupMenuItem(value: '+new', child: Text('+ New Budget')),
+        const NxMenuItem(value: '+new', child: Text('+ New Budget')),
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(

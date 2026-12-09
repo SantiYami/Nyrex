@@ -260,6 +260,21 @@ class _MarkdownState extends State<_Markdown> {
           border: Border.all(color: c.border),
         ),
         codeblockPadding: const EdgeInsets.all(kSpaceMd),
+        // GitHub-flavored tables.
+        tableHead: body.copyWith(
+          color: c.textHigh,
+          fontWeight: kWeightSemiBold,
+        ),
+        tableBody: body,
+        tableHeadAlign: TextAlign.left,
+        tableBorder: TableBorder.all(color: c.border),
+        tableColumnWidth: const IntrinsicColumnWidth(),
+        tableCellsPadding: const EdgeInsets.symmetric(
+          horizontal: kSpaceMd,
+          vertical: kSpaceXs,
+        ),
+        tableHeadCellsDecoration: BoxDecoration(color: c.bg2),
+        tableVerticalAlignment: TableCellVerticalAlignment.middle,
         blockquote: body.copyWith(fontStyle: FontStyle.italic),
         blockquoteDecoration: const BoxDecoration(
           border: Border(left: BorderSide(color: kColorPrimary, width: 2)),

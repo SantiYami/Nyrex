@@ -9,3 +9,4 @@ library;
 // Scaffolds
 export 'scaffolds/nx_auth_layout.dart';
 export 'scaffolds/nx_dashboard_layout.dart';
+export 'scaffolds/nx_page_layout.dart';

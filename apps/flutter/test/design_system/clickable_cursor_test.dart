@@ -9,6 +9,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyrex/design_system/molecules/menus/nx_menu.dart';
 import 'package:nyrex/design_system/molecules/navigation/nx_nav_group.dart';
 import 'package:nyrex/design_system/organisms/navigation/nx_sidebar.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
@@ -58,7 +59,7 @@ void main() {
     'popup menu': (
       PopupMenuButton<int>(
         icon: const Icon(Icons.more_horiz),
-        itemBuilder: (_) => const [PopupMenuItem(value: 1, child: Text('A'))],
+        itemBuilder: (_) => const [NxMenuItem(value: 1, child: Text('A'))],
       ),
       find.byIcon(Icons.more_horiz),
     ),

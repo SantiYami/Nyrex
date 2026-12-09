@@ -29,6 +29,8 @@ class MarkdownEditingController extends TextEditingController {
   static final _callout = RegExp(r'^(\s*>\s*)(\[![A-Za-z]+\][+-]?)(.*)$');
   static final _divider = RegExp(r'^\s*([-*_])(\s*\1){2,}\s*$');
   static final _fence = RegExp(r'^\s*(```|~~~)');
+  static final _tableRow = RegExp(r'^\s*\|.*\|\s*$');
+  static final _tableRule = RegExp(r'^\s*\|?[\s:|-]+\|?\s*$');
 
   /// Inline tokens, in priority order (alternation picks the first match).
   static final _inline = RegExp(
@@ -71,6 +73,8 @@ class MarkdownEditingController extends TextEditingController {
         inFence = !inFence;
       } else if (inFence) {
         children.add(TextSpan(text: line, style: _code(base)));
+      } else if (_tableRow.hasMatch(line)) {
+        children.addAll(_table(line, base));
       } else {
         children.addAll(_line(line, base));
       }
@@ -81,11 +85,33 @@ class MarkdownEditingController extends TextEditingController {
 
   TextStyle _dim(TextStyle s) => s.copyWith(color: colors.textLow);
 
+  /// Table rows: monospace so columns line up, pipes dimmed; the `|---|`
+  /// rule is dimmed entirely.
+  List<InlineSpan> _table(String line, TextStyle base) {
+    final mono = nxMono().copyWith(
+      fontSize: (base.fontSize ?? 15) - 1,
+      height: base.height,
+      color: colors.textHigh,
+    );
+    if (_tableRule.hasMatch(line)) {
+      return [TextSpan(text: line, style: _dim(mono))];
+    }
+    final spans = <InlineSpan>[];
+    final cells = line.split('|');
+    for (var i = 0; i < cells.length; i++) {
+      if (i > 0) spans.add(TextSpan(text: '|', style: _dim(mono)));
+      spans.addAll(_inlineSpans(cells[i], mono));
+    }
+    return spans;
+  }
+
+  /// Code is monospace and tinted. No background color: on Windows/Linux/
+  /// Android the caret is painted below the text, so a text background
+  /// would hide it.
   TextStyle _code(TextStyle s) => nxMono().copyWith(
     fontSize: (s.fontSize ?? 15) - 1,
     height: s.height,
-    color: colors.textHigh,
-    backgroundColor: colors.bg2,
+    color: kColorAccentText,
   );
 
   List<InlineSpan> _line(String line, TextStyle base) {

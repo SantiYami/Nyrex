@@ -17,6 +17,7 @@ import 'package:nyrex/core/sync/conflict_flow.dart';
 import 'package:nyrex/core/sync/sync_api.dart';
 import 'package:nyrex/core/sync/sync_controller.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
+import 'package:nyrex/design_system/layouts/layouts.dart';
 import 'package:nyrex/design_system/molecules/molecules.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
 import 'package:nyrex/design_system/theme/theme_provider.dart';
@@ -31,33 +32,21 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = NxColors.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(kSpace2xl),
+    return NxPageLayout(
       children: [
         const NxSectionHeader(breadcrumb: 'SETTINGS'),
         const SizedBox(height: kSpaceLg),
         Text('Settings', style: nxH1().copyWith(color: c.textHigh)),
         const SizedBox(height: kSpace2xl),
-        Align(
-          alignment: Alignment.topLeft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _AppearanceSection(),
-                SizedBox(height: kSpace2xl),
-                _SecuritySection(),
-                SizedBox(height: kSpace2xl),
-                _SyncSection(),
-                SizedBox(height: kSpace2xl),
-                _ModulesSection(),
-                SizedBox(height: kSpace2xl),
-                _AboutSection(),
-              ],
-            ),
-          ),
-        ),
+        const _AppearanceSection(),
+        const SizedBox(height: kSpace2xl),
+        const _SecuritySection(),
+        const SizedBox(height: kSpace2xl),
+        const _SyncSection(),
+        const SizedBox(height: kSpace2xl),
+        const _ModulesSection(),
+        const SizedBox(height: kSpace2xl),
+        const _AboutSection(),
       ],
     );
   }

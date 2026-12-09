@@ -112,25 +112,30 @@ GoRouter appRouter(Ref ref) {
     routes: [
       GoRoute(
         path: _splashPath,
-        builder: (context, state) => const _SplashPage(),
+        pageBuilder: (context, state) => _instant(state, const _SplashPage()),
       ),
       GoRoute(
         path: _unlockPath,
-        builder: (context, state) =>
-            UnlockPage(from: state.uri.queryParameters['from']),
+        pageBuilder: (context, state) => _instant(
+          state,
+          UnlockPage(from: state.uri.queryParameters['from']),
+        ),
       ),
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const EmptyOnboardingPage(),
+        pageBuilder: (context, state) =>
+            _instant(state, const EmptyOnboardingPage()),
       ),
       GoRoute(
         path: '/restore',
-        builder: (context, state) => const RestoreAccountPage(),
+        pageBuilder: (context, state) =>
+            _instant(state, const RestoreAccountPage()),
       ),
       GoRoute(
         path: '/wizard',
-        builder: (context, state) => SetupWizardPage(
-          blank: state.uri.queryParameters['mode'] == 'blank',
+        pageBuilder: (context, state) => _instant(
+          state,
+          SetupWizardPage(blank: state.uri.queryParameters['mode'] == 'blank'),
         ),
       ),
       // Shell — wraps all module content
@@ -140,33 +145,42 @@ GoRouter appRouter(Ref ref) {
         routes: [
           GoRoute(
             path: '/home',
-            builder: (context, state) => const HomeDashboardPage(),
+            pageBuilder: (context, state) =>
+                _instant(state, const HomeDashboardPage()),
           ),
           GoRoute(
             path: '/notes',
-            builder: (context, state) => const NotesPage(),
+            pageBuilder: (context, state) => _instant(state, const NotesPage()),
           ),
           GoRoute(
             path: '/settings',
-            builder: (context, state) => const SettingsPage(),
+            pageBuilder: (context, state) =>
+                _instant(state, const SettingsPage()),
           ),
           GoRoute(
             path: '/vault',
-            builder: (context, state) => const VaultPage(),
+            pageBuilder: (context, state) => _instant(state, const VaultPage()),
           ),
           GoRoute(
             path: '/tasks',
-            builder: (context, state) => const TasksPage(),
+            pageBuilder: (context, state) => _instant(state, const TasksPage()),
           ),
           GoRoute(
             path: '/finance',
-            builder: (context, state) => const FinancePage(),
+            pageBuilder: (context, state) =>
+                _instant(state, const FinancePage()),
           ),
         ],
       ),
     ],
   );
 }
+
+/// Route pages switch instantly: the default Material transition (zoom +
+/// fade, ~300 ms on desktop) briefly shows the old and new screens at once.
+/// See D-053.
+Page<void> _instant(GoRouterState state, Widget child) =>
+    NoTransitionPage<void>(key: state.pageKey, child: child);
 
 /// Shown for the few milliseconds it takes to open the local database.
 class _SplashPage extends StatelessWidget {

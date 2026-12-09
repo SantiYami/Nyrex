@@ -37,3 +37,4 @@ export 'feedback/nx_empty_state.dart';
 export 'feedback/nx_sync_badge.dart';
 export 'feedback/nx_sync_indicator.dart';
 export 'feedback/nx_wizard_stepper.dart';
+export 'menus/nx_menu.dart';

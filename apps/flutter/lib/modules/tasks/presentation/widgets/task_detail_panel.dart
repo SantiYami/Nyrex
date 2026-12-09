@@ -43,6 +43,7 @@ import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
 import 'package:nyrex/modules/vault/domain/entities/vault_entry.dart';
 import 'package:nyrex/modules/vault/presentation/vault_actions.dart';
 import 'package:nyrex/design_system/theme/app_theme.dart';
+import 'package:nyrex/design_system/molecules/molecules.dart';
 
 /// Width of the slide-over.
 const kTaskPanelWidth = 400.0;
@@ -478,7 +479,7 @@ class _PanelState extends ConsumerState<_Panel> {
                           _update((t) => t.copyWith(priority: p)),
                       itemBuilder: (_) => [
                         for (final p in TaskPriority.values)
-                          PopupMenuItem(value: p, child: Text(p.label)),
+                          NxMenuItem(value: p, child: Text(p.label)),
                       ],
                       child: _Chip(
                         leading: Container(
@@ -512,21 +513,21 @@ class _PanelState extends ConsumerState<_Panel> {
                         ),
                       },
                       itemBuilder: (_) => [
-                        const PopupMenuItem(
+                        const NxMenuItem(
                           value: 'date',
                           child: Text('Pick date…'),
                         ),
-                        const PopupMenuItem(
+                        const NxMenuItem(
                           value: 'time',
                           child: Text('Set time…'),
                         ),
                         if (t.dueMinutes != null)
-                          const PopupMenuItem(
+                          const NxMenuItem(
                             value: 'clear-time',
                             child: Text('Clear time'),
                           ),
                         if (t.dueDate != null)
-                          const PopupMenuItem(
+                          const NxMenuItem(
                             value: 'clear',
                             child: Text('Clear date'),
                           ),
@@ -861,15 +862,16 @@ class _PanelState extends ConsumerState<_Panel> {
                         icon: Icon(Icons.more_horiz, color: c.textMedium),
                         onSelected: _menu,
                         itemBuilder: (_) => const [
-                          PopupMenuItem(
+                          NxMenuItem(
                             value: 'duplicate',
                             child: Text('Duplicate'),
                           ),
-                          PopupMenuItem(
-                            value: 'archive',
-                            child: Text('Archive'),
+                          NxMenuItem(value: 'archive', child: Text('Archive')),
+                          NxMenuItem(
+                            value: 'delete',
+                            destructive: true,
+                            child: Text('Delete'),
                           ),
-                          PopupMenuItem(value: 'delete', child: Text('Delete')),
                         ],
                       ),
                     ],
