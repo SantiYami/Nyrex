@@ -28,6 +28,11 @@ const FontWeight kWeightBold = FontWeight.w700;
 // Base TextStyle factories
 // ---------------------------------------------------------------------------
 
+/// Tests have no network: set to `false` to use plain [TextStyle]s with the
+/// same metrics instead of fetching fonts through `google_fonts`.
+@visibleForTesting
+bool nxUseGoogleFonts = true;
+
 /// Returns the Inter [TextStyle] base with Google Fonts applied.
 TextStyle _inter({
   required double fontSize,
@@ -35,6 +40,15 @@ TextStyle _inter({
   double? letterSpacing,
   double? height,
 }) {
+  if (!nxUseGoogleFonts) {
+    return TextStyle(
+      fontFamily: 'Inter',
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+  }
   return GoogleFonts.inter(
     fontSize: fontSize,
     fontWeight: fontWeight,
@@ -49,6 +63,15 @@ TextStyle _mono({
   FontWeight fontWeight = kWeightRegular,
   double? height,
 }) {
+  if (!nxUseGoogleFonts) {
+    return TextStyle(
+      fontFamily: 'JetBrains Mono',
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      height: height,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+  }
   return GoogleFonts.jetBrainsMono(
     fontSize: fontSize,
     fontWeight: fontWeight,

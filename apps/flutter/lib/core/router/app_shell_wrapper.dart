@@ -7,13 +7,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nyrex/core/data/mock_data.dart';
+import 'package:nyrex/core/app/app_version_provider.dart';
+import 'package:nyrex/core/command_palette/app_command_palette.dart';
+import 'package:nyrex/core/modules/enabled_modules_provider.dart';
 import 'package:nyrex/core/providers/focus_mode_provider.dart';
+import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
+import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/organisms/organisms.dart';
+import 'package:nyrex/modules/finance/presentation/widgets/finance_actions.dart';
+import 'package:nyrex/modules/finance/presentation/widgets/finance_sidebar.dart';
 import 'package:nyrex/modules/home/presentation/widgets/home_sidebar.dart';
+import 'package:nyrex/modules/notes/presentation/widgets/notes_actions.dart';
 import 'package:nyrex/modules/notes/presentation/widgets/notes_sidebar.dart';
 import 'package:nyrex/modules/vault/presentation/widgets/vault_sidebar.dart';
+import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart';
+import 'package:nyrex/modules/tasks/presentation/widgets/tasks_actions.dart';
 import 'package:nyrex/modules/tasks/presentation/widgets/tasks_sidebar.dart';
+import 'package:nyrex/modules/vault/presentation/pages/vault_page.dart';
 
 class AppShellWrapper extends ConsumerWidget {
   const AppShellWrapper({super.key, required this.child, required this.state});
@@ -29,61 +39,66 @@ class AppShellWrapper extends ConsumerWidget {
 
     void navigate(String path) => context.go(path);
 
-    void showCommandPalette() {
-      NxCommandPalette.show(
-        context,
-        results: kMockCommandIndex.map((c) {
-          return NxCommandResult(
-            title: c.title,
-            subtitle: c.subtitle,
-            icon: c.icon,
-            group: c.group,
-            shortcut: c.shortcut,
-            onSelected: () {
-              if (c.route != null) {
-                context.go(c.route!);
-              } else if (c.title == 'Toggle Focus Mode') {
-                ref.read(focusModeProvider.notifier).toggle();
-              }
-            },
-          );
-        }).toList(),
-      );
-    }
+    void showCommandPalette() =>
+        showAppCommandPalette(context, location: location);
 
     final isFocusMode = ref.watch(focusModeProvider);
+
+    // D-015: only enabled modules appear in the rail, in rail order.
+    final enabled = ref.watch(enabledModulesProvider);
+    final modules = [
+      for (final m in AppModule.values)
+        if (enabled.contains(m)) m,
+    ];
+    // Digits 1–n follow the visible rail: Home, then enabled modules.
+    final railRoutes = ['/home', for (final m in modules) m.route];
+
+    // security.md §4: nothing decrypted stays on screen after a lock — toasts
+    // (e.g. "<title> deleted · Undo") live above the routes, so clear them.
+    ref.listen(workspaceLockStateProvider, (_, key) {
+      if (key == null) ScaffoldMessenger.maybeOf(context)?.clearSnackBars();
+    });
+
+    // D-033: in-app reminder toast while unlocked, on every platform.
+    if (enabled.contains(AppModule.tasks)) {
+      ref.listen(taskRemindersProvider, (_, fired) {
+        if (fired == null) return;
+        ref.read(taskRemindersProvider.notifier).dismiss();
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        if (messenger == null) return;
+        showTasksMessage(
+          messenger,
+          'Due in ${fired.minutesLeft} min · ${fired.title}',
+          duration: const Duration(seconds: 10),
+          actions: [('Open', () => openTask(context, ref, fired.taskId))],
+        );
+      });
+    }
 
     // Build module-specific sidebar content
     Widget? sidebarContent;
     if (isActive('/home')) {
       sidebarContent = HomeSidebar(
         onSearchTap: showCommandPalette,
-        onQuickCaptureTap: () => navigate('/notes/edit'),
+        onQuickCaptureTap: () => createNote(context, ref),
         onNavigate: navigate,
       );
     } else if (isActive('/notes')) {
       sidebarContent = NotesSidebar(
         onSearchTap: showCommandPalette,
-        onNewNoteTap: () => navigate('/notes/edit'),
+        onNewNoteTap: () => createNote(context, ref),
       );
     } else if (isActive('/vault')) {
       sidebarContent = VaultSidebar(
-        onSearchTap: showCommandPalette,
-        onNewEntryTap: () {},
+        onNewEntryTap: () => createVaultEntry(context, ref),
       );
     } else if (isActive('/tasks')) {
       sidebarContent = TasksSidebar(
         onSearchTap: showCommandPalette,
-        onQuickCaptureTap: () {},
+        onNewTaskTap: () => newTask(context, ref),
       );
     } else if (isActive('/finance')) {
-      sidebarContent = const Center(
-        child: Text(
-          'Finance sidebar\nComing soon',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Color(0xFF555568), fontSize: 12),
-        ),
-      );
+      sidebarContent = const FinanceSidebar();
     }
 
     final isMac = defaultTargetPlatform == TargetPlatform.macOS;
@@ -101,6 +116,8 @@ class AppShellWrapper extends ConsumerWidget {
         LogicalKeySet(modKey, LogicalKeyboardKey.keyN): const NewNoteIntent(),
         LogicalKeySet(modKey, LogicalKeyboardKey.keyE):
             const LogExpenseIntent(),
+        LogicalKeySet(modKey, LogicalKeyboardKey.keyL):
+            const LockWorkspaceIntent(),
       },
       child: Actions(
         actions: {
@@ -110,39 +127,67 @@ class AppShellWrapper extends ConsumerWidget {
           FocusModeIntent: CallbackAction<FocusModeIntent>(
             onInvoke: (_) => ref.read(focusModeProvider.notifier).toggle(),
           ),
+          // D-016: ⌘N is contextual — a Vault entry in the Vault, a task in
+          // Tasks, a transaction in Finance, else a note.
           NewNoteIntent: CallbackAction<NewNoteIntent>(
-            onInvoke: (_) => navigate('/notes/edit'),
+            onInvoke: (_) {
+              if (isActive('/vault')) return createVaultEntry(context, ref);
+              if (isActive('/tasks')) return newTask(context, ref);
+              if (isActive('/finance')) return logExpense(context, ref);
+              if (enabled.contains(AppModule.notes)) createNote(context, ref);
+              return null;
+            },
           ),
+          // D-017: ⌘E logs an expense from anywhere (free quick entry).
           LogExpenseIntent: CallbackAction<LogExpenseIntent>(
-            onInvoke: (_) => navigate('/finance'),
+            onInvoke: (_) {
+              if (enabled.contains(AppModule.finance)) {
+                return logExpense(context, ref);
+              }
+              return null;
+            },
+          ),
+          LockWorkspaceIntent: CallbackAction<LockWorkspaceIntent>(
+            onInvoke: (_) =>
+                ref.read(workspaceLockStateProvider.notifier).lock(),
           ),
         },
         child: Focus(
           autofocus: true,
           onKeyEvent: (node, event) {
+            // Focus mode exits with Esc (design/navigation.md). Overlays
+            // (palette, dialogs) are separate routes and consume their own Esc.
+            if (event is KeyDownEvent &&
+                event.logicalKey == LogicalKeyboardKey.escape &&
+                ref.read(focusModeProvider)) {
+              ref.read(focusModeProvider.notifier).disable();
+              return KeyEventResult.handled;
+            }
             // Numeric shortcuts 1-5 for module switching
             if (event is KeyDownEvent &&
                 !HardwareKeyboard.instance.isControlPressed &&
                 !HardwareKeyboard.instance.isMetaPressed) {
-              final key = event.logicalKey;
-              if (key == LogicalKeyboardKey.digit1) {
-                navigate('/home');
-                return KeyEventResult.handled;
+              final primaryFocus = FocusManager.instance.primaryFocus;
+              final isInputFocused =
+                  primaryFocus != null &&
+                  (primaryFocus.context?.widget is EditableText ||
+                      primaryFocus.context
+                              ?.findAncestorWidgetOfExactType<EditableText>() !=
+                          null);
+              if (isInputFocused) {
+                return KeyEventResult.ignored;
               }
-              if (key == LogicalKeyboardKey.digit2) {
-                navigate('/notes');
-                return KeyEventResult.handled;
-              }
-              if (key == LogicalKeyboardKey.digit3) {
-                navigate('/vault');
-                return KeyEventResult.handled;
-              }
-              if (key == LogicalKeyboardKey.digit4) {
-                navigate('/tasks');
-                return KeyEventResult.handled;
-              }
-              if (key == LogicalKeyboardKey.digit5) {
-                navigate('/finance');
+
+              final digits = [
+                LogicalKeyboardKey.digit1,
+                LogicalKeyboardKey.digit2,
+                LogicalKeyboardKey.digit3,
+                LogicalKeyboardKey.digit4,
+                LogicalKeyboardKey.digit5,
+              ];
+              final slot = digits.indexOf(event.logicalKey);
+              if (slot >= 0 && slot < railRoutes.length) {
+                navigate(railRoutes[slot]);
                 return KeyEventResult.handled;
               }
             }
@@ -150,6 +195,9 @@ class AppShellWrapper extends ConsumerWidget {
           },
           child: NxAppShell(
             isFocusMode: isFocusMode,
+            onExitFocusMode: () =>
+                ref.read(focusModeProvider.notifier).disable(),
+            versionLabel: ref.watch(appVersionProvider).value ?? '',
             onCommandPaletteRequested: showCommandPalette,
             railItems: [
               NxRailItem(
@@ -158,45 +206,46 @@ class AppShellWrapper extends ConsumerWidget {
                 onTap: () => navigate('/home'),
                 isActive: isActive('/home'),
               ),
-              NxRailItem(
-                icon: Icons.edit_note_outlined,
-                label: 'Notes',
-                onTap: () => navigate('/notes'),
-                isActive: isActive('/notes'),
-              ),
-              NxRailItem(
-                icon: Icons.lock_outlined,
-                label: 'Vault',
-                onTap: () => navigate('/vault'),
-                isActive: isActive('/vault'),
-              ),
-              NxRailItem(
-                icon: Icons.check_circle_outline,
-                label: 'Tasks',
-                onTap: () => navigate('/tasks'),
-                isActive: isActive('/tasks'),
-              ),
-              NxRailItem(
-                icon: Icons.account_balance_wallet_outlined,
-                label: 'Finance',
-                onTap: () => navigate('/finance'),
-                isActive: isActive('/finance'),
-              ),
+              for (final m in modules)
+                NxRailItem(
+                  icon: m.icon,
+                  label: m.label,
+                  onTap: () => navigate(m.route),
+                  isActive: isActive(m.route),
+                ),
             ],
             bottomRailItem: NxRailItem(
               icon: Icons.settings_outlined,
               label: 'Settings',
-              onTap: () {},
+              onTap: () => navigate('/settings'),
               isActive: isActive('/settings'),
             ),
-            sidebarContent: sidebarContent,
-            child: child,
+            sidebarContent: sidebarContent == null
+                ? null
+                : NxSampleData(
+                    enabled: _hasSampleSidebar(location),
+                    child: sidebarContent,
+                  ),
+            child: NxSampleData(
+              enabled: _hasSamplePage(location),
+              // Page headers keep their controls top-right.
+              alignment: Alignment.bottomRight,
+              child: child,
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+// Screens that still render hardcoded data (debug-only `SAMPLE DATA` tag).
+// Remove a route from these checks when its module is wired to real data.
+// Home: Pending Operations and Cash Flow are real (D-039); the other cards
+// still use sample data.
+bool _hasSamplePage(String location) => location == '/home';
+
+bool _hasSampleSidebar(String location) => location.startsWith('/home');
 
 class CommandPaletteIntent extends Intent {
   const CommandPaletteIntent();
@@ -212,4 +261,9 @@ class NewNoteIntent extends Intent {
 
 class LogExpenseIntent extends Intent {
   const LogExpenseIntent();
+}
+
+/// `⌘L` / `Ctrl+L` — Lock Workspace (D-017).
+class LockWorkspaceIntent extends Intent {
+  const LockWorkspaceIntent();
 }

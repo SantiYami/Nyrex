@@ -1,40 +1,67 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2026 SantiYami
 
-/// VaultSidebar — sidebar content for the Vault module.
-///
-/// Shows: VAULT 08 header, SYNCED badge, + New entry button,
-/// Categories (Logins, Cards, Secure notes, SSO),
-/// Tags (#critical, #infra, #finance, #work, #code),
-/// Footer: AES-256 · LOCAL ONLY, AUTO-LOCK 5m.
+/// VaultSidebar (`docs/modules/vault.md` §3.1): search, `+ New Entry`, type
+/// filters, tags (with management menu), security footer.
 library;
 
 import 'package:flutter/material.dart';
-import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nyrex/core/security/presentation/providers/workspace_lock_provider.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/molecules/molecules.dart';
+import 'package:nyrex/design_system/organisms/organisms.dart';
+import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/l10n/generated/app_localizations.dart';
+import 'package:nyrex/modules/vault/domain/entities/vault_entry.dart';
+import 'package:nyrex/modules/vault/domain/entities/vault_tag.dart';
+import 'package:nyrex/modules/vault/presentation/providers/vault_providers.dart';
 
-class VaultSidebar extends StatelessWidget {
-  const VaultSidebar({
-    super.key,
-    this.onSearchTap,
-    this.onNewEntryTap,
-    this.activeCategory,
-  });
+class VaultSidebar extends ConsumerStatefulWidget {
+  const VaultSidebar({super.key, this.onNewEntryTap});
 
-  final VoidCallback? onSearchTap;
   final VoidCallback? onNewEntryTap;
-  final String? activeCategory;
+
+  @override
+  ConsumerState<VaultSidebar> createState() => _VaultSidebarState();
+}
+
+class _VaultSidebarState extends ConsumerState<VaultSidebar> {
+  late final _search = TextEditingController(
+    text: ref.read(vaultFilterProvider).query,
+  );
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = NxColors.of(context);
     final l10n = AppLocalizations.of(context);
+    final filter = ref.watch(vaultFilterProvider);
+    final notifier = ref.read(vaultFilterProvider.notifier);
+    final entries = [
+      for (final r in ref.watch(vaultEntriesProvider).value ?? const [])
+        if (r.entry != null) r.entry!,
+    ];
+    final tags = ref.watch(vaultTagsProvider).value ?? const <VaultTag>[];
+    // Settings → Security → Auto-lock (D-007); updates when it changes.
+    final autoLockSetting = ref.watch(lockTimeoutSettingProvider);
+    final autoLock = autoLockSetting.hasValue
+        ? (autoLockSetting.value == null
+              ? 'OFF'
+              : '${autoLockSetting.value!.inMinutes}m')
+        : null;
+
+    Widget count(int n) =>
+        Text('$n', style: nxMonoCap().copyWith(color: c.textLow));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header
         Padding(
           padding: const EdgeInsets.all(kSpaceLg),
           child: Column(
@@ -50,77 +77,102 @@ class VaultSidebar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: kSpaceSm),
-                  Text('08', style: nxMonoCap().copyWith(color: c.textLow)),
-                  const Spacer(),
-                  const NxSyncBadge(isSynced: true),
+                  Text(
+                    entries.length.toString().padLeft(2, '0'),
+                    style: nxMonoCap().copyWith(color: c.textLow),
+                  ),
                 ],
               ),
               const SizedBox(height: kSpaceLg),
-              NxSearchBar(onTap: onSearchTap),
+              // In-memory search over decrypted entries (vault.md §3.1).
+              TextField(
+                controller: _search,
+                onChanged: notifier.search,
+                style: nxBody().copyWith(color: c.textHigh),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: 'Search entries',
+                  prefixIcon: const Icon(Icons.search, size: 18),
+                  suffixIcon: filter.query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.close, size: 16),
+                          onPressed: () {
+                            _search.clear();
+                            notifier.search('');
+                          },
+                        ),
+                  border: const OutlineInputBorder(
+                    borderRadius: kRadiusDefault,
+                  ),
+                ),
+              ),
               const SizedBox(height: kSpaceMd),
               NxButton(
                 label: l10n.actionNewEntry,
                 variant: NxButtonVariant.secondary,
-                onPressed: onNewEntryTap,
+                onPressed: widget.onNewEntryTap,
               ),
             ],
           ),
         ),
-
-        // Categories & Tags
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: kSpaceSm),
             children: [
               NxNavGroup(
-                title: l10n.navCategories,
+                title: 'FILTERS',
                 items: [
                   NxNavItem(
-                    label: l10n.catLogins,
-                    isActive: activeCategory == 'Logins',
-                    onTap: () {},
-                    trailing: _countBadge('6'),
+                    label: 'All',
+                    isActive: filter.type == null && filter.tagId == null,
+                    onTap: notifier.showAll,
+                    trailing: count(entries.length),
                   ),
-                  NxNavItem(
-                    label: l10n.catCards,
-                    isActive: activeCategory == 'Cards',
-                    onTap: () {},
-                    trailing: _countBadge('1'),
-                  ),
-                  NxNavItem(
-                    label: l10n.catSecureNotes,
-                    isActive: activeCategory == 'Secure notes',
-                    onTap: () {},
-                    trailing: _countBadge('1'),
-                  ),
-                  NxNavItem(
-                    label: l10n.catSSO,
-                    isActive: activeCategory == 'SSO',
-                    onTap: () {},
-                    trailing: _countBadge('2'),
-                  ),
+                  for (final type in VaultEntryType.values)
+                    NxNavItem(
+                      label: type.label,
+                      isActive: filter.type == type,
+                      onTap: () => notifier.byType(type),
+                      trailing: count(
+                        entries.where((e) => e.type == type).length,
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: kSpaceMd),
               NxNavGroup(
                 title: l10n.navTags,
                 items: [
-                  NxNavItem(label: '#critical', onTap: () {}),
-                  NxNavItem(label: '#infra', onTap: () {}),
-                  NxNavItem(label: '#finance', onTap: () {}),
-                  NxNavItem(label: '#work', onTap: () {}),
-                  NxNavItem(label: '#code', onTap: () {}),
+                  for (final tag in tags)
+                    NxNavItem(
+                      label: tag.name,
+                      leading: NxTagDot(colorIndex: tag.colorIndex),
+                      isActive: filter.tagId == tag.id,
+                      onTap: () => notifier.byTag(tag.id),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          count(
+                            entries
+                                .where((e) => e.tagIds.contains(tag.id))
+                                .length,
+                          ),
+                          _TagMenu(tag: tag),
+                        ],
+                      ),
+                    ),
+                  NxNavItem(label: '+ New tag', onTap: () => _newTag(context)),
                 ],
               ),
             ],
           ),
         ),
-
-        // Security footer
         Container(
           padding: const EdgeInsets.all(kSpaceMd),
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: c.divider, width: 1)),
+            border: Border(top: BorderSide(color: c.divider)),
           ),
           child: Column(
             children: [
@@ -141,20 +193,22 @@ class VaultSidebar extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: kSpaceXs),
-              Row(
-                children: [
-                  Icon(Icons.timer_outlined, size: 10, color: c.textLow),
-                  const SizedBox(width: kSpaceXs),
-                  Text(
-                    'AUTO-LOCK 5m',
-                    style: nxMonoSm().copyWith(
-                      color: c.textLow,
-                      fontWeight: kWeightSemiBold,
+              if (autoLock != null) ...[
+                const SizedBox(height: kSpaceXs),
+                Row(
+                  children: [
+                    Icon(Icons.timer_outlined, size: 10, color: c.textLow),
+                    const SizedBox(width: kSpaceXs),
+                    Text(
+                      'AUTO-LOCK $autoLock',
+                      style: nxMonoSm().copyWith(
+                        color: c.textLow,
+                        fontWeight: kWeightSemiBold,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -162,13 +216,58 @@ class VaultSidebar extends StatelessWidget {
     );
   }
 
-  static Widget _countBadge(String count) {
-    // Note: If c is needed here, we'd need context, but since it's a static method, let's remove static and pass context or refactor. Wait, in NxNavItem we can just use c.textLow if we pass it, or just use Builder.
-    return Builder(
-      builder: (context) {
-        final c = NxColors.of(context);
-        return Text(count, style: nxMonoCap().copyWith(color: c.textLow));
+  Future<void> _newTag(BuildContext context) async {
+    final name = await _askName(context, title: 'New tag');
+    if (name != null) await ref.read(vaultTagsProvider.notifier).create(name);
+  }
+}
+
+enum _TagAction { rename, recolor, delete }
+
+/// Sidebar context menu: rename, recolor, delete (`vault.md` §3.4).
+class _TagMenu extends ConsumerWidget {
+  const _TagMenu({required this.tag});
+
+  final VaultTag tag;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = NxColors.of(context);
+    return PopupMenuButton<_TagAction>(
+      tooltip: 'Tag options',
+      iconSize: 14,
+      icon: Icon(Icons.more_vert, size: 14, color: c.textLow),
+      onSelected: (action) async {
+        final tags = ref.read(vaultTagsProvider.notifier);
+        switch (action) {
+          case _TagAction.rename:
+            final name = await _askName(
+              context,
+              title: 'Rename tag',
+              initial: tag.name,
+            );
+            if (name != null) await tags.rename(tag, name);
+          case _TagAction.recolor:
+            final next = (tag.colorIndex + 1) % kTagPalette.length;
+            await tags.recolor(tag, next);
+          case _TagAction.delete:
+            await tags.delete(tag.id);
+            if (ref.read(vaultFilterProvider).tagId == tag.id) {
+              ref.read(vaultFilterProvider.notifier).showAll();
+            }
+        }
       },
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: _TagAction.rename, child: Text('Rename')),
+        PopupMenuItem(value: _TagAction.recolor, child: Text('Next color')),
+        PopupMenuItem(value: _TagAction.delete, child: Text('Delete')),
+      ],
     );
   }
 }
+
+Future<String?> _askName(
+  BuildContext context, {
+  required String title,
+  String initial = '',
+}) => showNxNameDialog(context, title: title, initial: initial);

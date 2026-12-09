@@ -46,13 +46,13 @@ class NxViewToggle extends StatelessWidget {
                 vertical: 6,
               ),
               decoration: BoxDecoration(
-                color: isActive ? c.bg2 : Colors.transparent,
+                color: isActive ? kColorPrimaryMuted : Colors.transparent,
                 borderRadius: kRadiusDefault,
               ),
               child: Text(
                 options[i],
                 style: nxCaption().copyWith(
-                  color: isActive ? c.textHigh : c.textLow,
+                  color: isActive ? kColorAccentText : c.textLow,
                   fontWeight: isActive ? kWeightSemiBold : kWeightRegular,
                 ),
               ),

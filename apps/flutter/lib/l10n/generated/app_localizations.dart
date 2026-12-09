@@ -110,6 +110,18 @@ abstract class AppLocalizations {
   /// **'Your personal toolkit'**
   String get tagline;
 
+  /// No description provided for @actionUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get actionUnlock;
+
+  /// No description provided for @labelMasterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password'**
+  String get labelMasterPassword;
+
   /// Primary login button label
   ///
   /// In en, this message translates to:
@@ -703,6 +715,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version'**
   String get dashVersion;
+
+  /// Title for empty onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace Initialized'**
+  String get onboardingTitle;
+
+  /// Subtitle for empty onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'No operations pending. Configure your environment to begin.'**
+  String get onboardingSubtitle;
+
+  /// Primary action to start setup wizard
+  ///
+  /// In en, this message translates to:
+  /// **'Run Setup Wizard'**
+  String get onboardingRunWizard;
+
+  /// Secondary action to import data
+  ///
+  /// In en, this message translates to:
+  /// **'Import Data'**
+  String get onboardingImportData;
+
+  /// Action to start with a blank workspace
+  ///
+  /// In en, this message translates to:
+  /// **'Start Blank'**
+  String get onboardingStartBlank;
+
+  /// Footer for the empty onboarding screen
+  ///
+  /// In en, this message translates to:
+  /// **'{version} · Local Encryption Active · Offline Ready'**
+  String onboardingFooter(String version);
+
+  /// Empty state title for Notes module
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet. Start writing.'**
+  String get emptyNotesTitle;
+
+  /// Empty state action for Notes module
+  ///
+  /// In en, this message translates to:
+  /// **'+ New Note'**
+  String get emptyNotesAction;
+
+  /// Empty state title for Vault module
+  ///
+  /// In en, this message translates to:
+  /// **'Vault is empty. Add your first credential.'**
+  String get emptyVaultTitle;
+
+  /// Empty state action for Vault module
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add Entry'**
+  String get emptyVaultAction;
+
+  /// Empty state title for Tasks module
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing pending. Capture a task.'**
+  String get emptyTasksTitle;
+
+  /// Empty state action for Tasks module
+  ///
+  /// In en, this message translates to:
+  /// **'+ New Task'**
+  String get emptyTasksAction;
+
+  /// Empty state title for Finance module
+  ///
+  /// In en, this message translates to:
+  /// **'No budget configured. Set up your finances.'**
+  String get emptyFinanceTitle;
+
+  /// Empty state action for Finance module
+  ///
+  /// In en, this message translates to:
+  /// **'Start Budget Wizard'**
+  String get emptyFinanceAction;
+
+  /// Wizard step 1 label
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get wizardStepTheme;
+
+  /// Wizard step 2 label
+  ///
+  /// In en, this message translates to:
+  /// **'Master Password'**
+  String get wizardStepPassword;
+
+  /// Wizard step 3 label
+  ///
+  /// In en, this message translates to:
+  /// **'First Note'**
+  String get wizardStepNote;
+
+  /// Wizard modules step label
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get wizardStepModules;
+
+  /// Wizard theme selection title
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Theme'**
+  String get wizardThemeTitle;
+
+  /// Wizard theme selection subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Select your preferred visual style'**
+  String get wizardThemeSubtitle;
+
+  /// Wizard dark theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get wizardThemeDark;
+
+  /// Wizard light theme option
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get wizardThemeLight;
+
+  /// Wizard amoled theme option
+  ///
+  /// In en, this message translates to:
+  /// **'AMOLED'**
+  String get wizardThemeAmoled;
+
+  /// Wizard master password step title
+  ///
+  /// In en, this message translates to:
+  /// **'Set Master Password'**
+  String get wizardPasswordTitle;
+
+  /// Wizard master password step subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'This password encrypts your Workspace on this device.'**
+  String get wizardPasswordSubtitle;
+
+  /// Wizard note creation title
+  ///
+  /// In en, this message translates to:
+  /// **'Create First Note'**
+  String get wizardNoteTitle;
+
+  /// Wizard note creation subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Jot down your initial thoughts or skip for later.'**
+  String get wizardNoteSubtitle;
+
+  /// Wizard modules step title
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Modules'**
+  String get wizardModulesTitle;
+
+  /// Wizard modules step subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what appears in your Workspace. You can change this later in Settings.'**
+  String get wizardModulesSubtitle;
+
+  /// Irrecoverable master password warning
+  ///
+  /// In en, this message translates to:
+  /// **'If you forget it, your data cannot be recovered.'**
+  String get wizardPasswordWarning;
+
+  /// Tooltip for features not yet available
+  ///
+  /// In en, this message translates to:
+  /// **'Coming later'**
+  String get onboardingComingLater;
+
+  /// Wizard next step action
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get wizardActionNext;
+
+  /// Wizard previous step action
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get wizardActionBack;
+
+  /// Wizard skip step action
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get wizardActionSkip;
+
+  /// Wizard finish action
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get wizardActionFinish;
 }
 
 class _AppLocalizationsDelegate

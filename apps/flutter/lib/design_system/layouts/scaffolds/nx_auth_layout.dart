@@ -35,45 +35,62 @@ class NxAuthLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Builder(
-        builder: (context) {
-          final l10n = AppLocalizations.of(context);
-          final c = NxColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final c = NxColors.of(context);
 
-          return Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(kSpace2xl),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Branding
-                    Text(
-                      title ?? l10n.appName,
-                      style: nxDisplay().copyWith(
-                        color: kColorPrimary,
-                        letterSpacing: 4,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: kSpaceSm),
-                      Text(
-                        subtitle!,
-                        style: nxSecondary().copyWith(color: c.textMedium),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                    const SizedBox(height: kSpace4xl),
-                    // Content
-                    child,
-                  ],
-                ),
-              ),
+    return Scaffold(
+      backgroundColor: c.bg0, // Equivalent to #0F0F14
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(kSpace2xl),
+          child: Container(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            padding: const EdgeInsets.all(kSpace3xl),
+            decoration: BoxDecoration(
+              color: c.bg1, // Equivalent to #1A1A24
+              borderRadius: kRadiusXl,
+              border: Border.all(color: c.divider),
             ),
-          );
-        },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Shield Icon
+                Icon(
+                  Icons.shield_outlined,
+                  size: 48,
+                  color: kColorPrimary, // #7C6AF7
+                ),
+                const SizedBox(height: kSpaceLg),
+                // Branding
+                Text(
+                  title ?? l10n.appName,
+                  style: nxDisplay().copyWith(
+                    color: c.textHigh,
+                    letterSpacing: 4,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: kSpaceSm),
+                  Text(
+                    subtitle!,
+                    style: nxSecondary().copyWith(color: c.textMedium),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                const SizedBox(height: kSpace3xl),
+                // Content
+                child,
+                const SizedBox(height: kSpace3xl),
+                // Footer
+                Text(
+                  'v1.0 · Offline Ready · Zero Telemetry',
+                  style: nxMonoSm().copyWith(color: c.textLow),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

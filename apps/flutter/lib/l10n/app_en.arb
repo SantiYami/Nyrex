@@ -9,6 +9,8 @@
   "@tagline": {
     "description": "App tagline shown on the welcome screen"
   },
+  "actionUnlock": "Unlock",
+  "labelMasterPassword": "Master password",
   "actionLogin": "Log in",
   "@actionLogin": {
     "description": "Primary login button label"
@@ -404,5 +406,151 @@
   "dashVersion": "Version",
   "@dashVersion": {
     "description": "Dashboard widget label: Version"
+  },
+  "onboardingTitle": "Workspace Initialized",
+  "@onboardingTitle": {
+    "description": "Title for empty onboarding screen"
+  },
+  "onboardingSubtitle": "No operations pending. Configure your environment to begin.",
+  "@onboardingSubtitle": {
+    "description": "Subtitle for empty onboarding screen"
+  },
+  "onboardingRunWizard": "Run Setup Wizard",
+  "@onboardingRunWizard": {
+    "description": "Primary action to start setup wizard"
+  },
+  "onboardingImportData": "Import Data",
+  "@onboardingImportData": {
+    "description": "Secondary action to import data"
+  },
+  "onboardingStartBlank": "Start Blank",
+  "@onboardingStartBlank": {
+    "description": "Action to start with a blank workspace"
+  },
+  "onboardingFooter": "{version} · Local Encryption Active · Offline Ready",
+  "@onboardingFooter": {
+    "description": "Footer for the empty onboarding screen",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "v1.0.0"
+      }
+    }
+  },
+  "emptyNotesTitle": "No notes yet. Start writing.",
+  "@emptyNotesTitle": {
+    "description": "Empty state title for Notes module"
+  },
+  "emptyNotesAction": "+ New Note",
+  "@emptyNotesAction": {
+    "description": "Empty state action for Notes module"
+  },
+  "emptyVaultTitle": "Vault is empty. Add your first credential.",
+  "@emptyVaultTitle": {
+    "description": "Empty state title for Vault module"
+  },
+  "emptyVaultAction": "+ Add Entry",
+  "@emptyVaultAction": {
+    "description": "Empty state action for Vault module"
+  },
+  "emptyTasksTitle": "Nothing pending. Capture a task.",
+  "@emptyTasksTitle": {
+    "description": "Empty state title for Tasks module"
+  },
+  "emptyTasksAction": "+ New Task",
+  "@emptyTasksAction": {
+    "description": "Empty state action for Tasks module"
+  },
+  "emptyFinanceTitle": "No budget configured. Set up your finances.",
+  "@emptyFinanceTitle": {
+    "description": "Empty state title for Finance module"
+  },
+  "emptyFinanceAction": "Start Budget Wizard",
+  "@emptyFinanceAction": {
+    "description": "Empty state action for Finance module"
+  },
+  "wizardStepTheme": "Theme",
+  "@wizardStepTheme": {
+    "description": "Wizard step 1 label"
+  },
+  "wizardStepPassword": "Master Password",
+  "@wizardStepPassword": {
+    "description": "Wizard step 2 label"
+  },
+  "wizardStepNote": "First Note",
+  "@wizardStepNote": {
+    "description": "Wizard step 3 label"
+  },
+  "wizardStepModules": "Modules",
+  "@wizardStepModules": {
+    "description": "Wizard modules step label"
+  },
+  "wizardThemeTitle": "Choose Theme",
+  "@wizardThemeTitle": {
+    "description": "Wizard theme selection title"
+  },
+  "wizardThemeSubtitle": "Select your preferred visual style",
+  "@wizardThemeSubtitle": {
+    "description": "Wizard theme selection subtitle"
+  },
+  "wizardThemeDark": "Dark",
+  "@wizardThemeDark": {
+    "description": "Wizard dark theme option"
+  },
+  "wizardThemeLight": "Light",
+  "@wizardThemeLight": {
+    "description": "Wizard light theme option"
+  },
+  "wizardThemeAmoled": "AMOLED",
+  "@wizardThemeAmoled": {
+    "description": "Wizard amoled theme option"
+  },
+  "wizardPasswordTitle": "Set Master Password",
+  "@wizardPasswordTitle": {
+    "description": "Wizard master password step title"
+  },
+  "wizardPasswordSubtitle": "This password encrypts your Workspace on this device.",
+  "@wizardPasswordSubtitle": {
+    "description": "Wizard master password step subtitle"
+  },
+  "wizardNoteTitle": "Create First Note",
+  "@wizardNoteTitle": {
+    "description": "Wizard note creation title"
+  },
+  "wizardNoteSubtitle": "Jot down your initial thoughts or skip for later.",
+  "@wizardNoteSubtitle": {
+    "description": "Wizard note creation subtitle"
+  },
+  "wizardModulesTitle": "Enable Modules",
+  "@wizardModulesTitle": {
+    "description": "Wizard modules step title"
+  },
+  "wizardModulesSubtitle": "Choose what appears in your Workspace. You can change this later in Settings.",
+  "@wizardModulesSubtitle": {
+    "description": "Wizard modules step subtitle"
+  },
+  "wizardPasswordWarning": "If you forget it, your data cannot be recovered.",
+  "@wizardPasswordWarning": {
+    "description": "Irrecoverable master password warning"
+  },
+  "onboardingComingLater": "Coming later",
+  "@onboardingComingLater": {
+    "description": "Tooltip for features not yet available"
+  },
+  "wizardActionNext": "Next",
+  "@wizardActionNext": {
+    "description": "Wizard next step action"
+  },
+  "wizardActionBack": "Back",
+  "@wizardActionBack": {
+    "description": "Wizard previous step action"
+  },
+  "wizardActionSkip": "Skip",
+  "@wizardActionSkip": {
+    "description": "Wizard skip step action"
+  },
+  "wizardActionFinish": "Finish",
+  "@wizardActionFinish": {
+    "description": "Wizard finish action"
   }
 }

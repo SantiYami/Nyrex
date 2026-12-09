@@ -32,11 +32,14 @@ class NxWizardStepper extends StatelessWidget {
     final c = NxColors.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: List.generate(steps.length * 2 - 1, (index) {
         if (index.isOdd) {
-          // Separator line
-          return _buildSeparator(c);
+          final stepIndexBefore = index ~/ 2;
+          final isCompletedBefore =
+              steps[stepIndexBefore].isCompleted ||
+              stepIndexBefore < currentStepIndex;
+          return _buildSeparator(c, isCompletedBefore);
         }
 
         final stepIndex = index ~/ 2;
@@ -69,7 +72,16 @@ class NxWizardStepper extends StatelessWidget {
             shape: BoxShape.circle,
             border: isCompleted || isActive
                 ? null
-                : Border.all(color: c.border, width: 1),
+                : Border.all(color: c.border, width: 1.5),
+            boxShadow: isActive
+                ? [
+                    BoxShadow(
+                      color: kColorPrimary.withValues(alpha: 0.4),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
           ),
           child: Center(
             child: isCompleted
@@ -102,12 +114,18 @@ class NxWizardStepper extends StatelessWidget {
     );
   }
 
-  Widget _buildSeparator(NxColors c) {
-    return Expanded(
-      child: Container(
-        height: 1,
-        margin: const EdgeInsets.symmetric(horizontal: kSpaceSm),
-        color: c.border,
+  Widget _buildSeparator(NxColors c, bool isFinished) {
+    return Container(
+      width: 48,
+      height: 2,
+      margin: const EdgeInsets.only(
+        top: 11, // Centered perfectly relative to the 24px indicator (y=12)
+        left: kSpaceXs,
+        right: kSpaceXs,
+      ),
+      decoration: BoxDecoration(
+        color: isFinished ? kColorConfirmation : c.border,
+        borderRadius: BorderRadius.circular(1),
       ),
     );
   }

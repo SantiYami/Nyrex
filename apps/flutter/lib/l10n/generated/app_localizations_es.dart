@@ -15,6 +15,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tagline => 'Tu caja de herramientas personal';
 
   @override
+  String get actionUnlock => 'Desbloquear';
+
+  @override
+  String get labelMasterPassword => 'Contraseña maestra';
+
+  @override
   String get actionLogin => 'Iniciar sesión';
 
   @override
@@ -314,4 +320,116 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashVersion => 'Versión';
+
+  @override
+  String get onboardingTitle => 'Workspace Initialized';
+
+  @override
+  String get onboardingSubtitle =>
+      'No operations pending. Configure your environment to begin.';
+
+  @override
+  String get onboardingRunWizard => 'Run Setup Wizard';
+
+  @override
+  String get onboardingImportData => 'Import Data';
+
+  @override
+  String get onboardingStartBlank => 'Start Blank';
+
+  @override
+  String onboardingFooter(String version) {
+    return '$version · Local Encryption Active · Offline Ready';
+  }
+
+  @override
+  String get emptyNotesTitle => 'No notes yet. Start writing.';
+
+  @override
+  String get emptyNotesAction => '+ New Note';
+
+  @override
+  String get emptyVaultTitle => 'Vault is empty. Add your first credential.';
+
+  @override
+  String get emptyVaultAction => '+ Add Entry';
+
+  @override
+  String get emptyTasksTitle => 'Nothing pending. Capture a task.';
+
+  @override
+  String get emptyTasksAction => '+ New Task';
+
+  @override
+  String get emptyFinanceTitle => 'No budget configured. Set up your finances.';
+
+  @override
+  String get emptyFinanceAction => 'Start Budget Wizard';
+
+  @override
+  String get wizardStepTheme => 'Theme';
+
+  @override
+  String get wizardStepPassword => 'Master Password';
+
+  @override
+  String get wizardStepNote => 'First Note';
+
+  @override
+  String get wizardStepModules => 'Modules';
+
+  @override
+  String get wizardThemeTitle => 'Choose Theme';
+
+  @override
+  String get wizardThemeSubtitle => 'Select your preferred visual style';
+
+  @override
+  String get wizardThemeDark => 'Dark';
+
+  @override
+  String get wizardThemeLight => 'Light';
+
+  @override
+  String get wizardThemeAmoled => 'AMOLED';
+
+  @override
+  String get wizardPasswordTitle => 'Set Master Password';
+
+  @override
+  String get wizardPasswordSubtitle =>
+      'This password encrypts your Workspace on this device.';
+
+  @override
+  String get wizardNoteTitle => 'Create First Note';
+
+  @override
+  String get wizardNoteSubtitle =>
+      'Jot down your initial thoughts or skip for later.';
+
+  @override
+  String get wizardModulesTitle => 'Enable Modules';
+
+  @override
+  String get wizardModulesSubtitle =>
+      'Choose what appears in your Workspace. You can change this later in Settings.';
+
+  @override
+  String get wizardPasswordWarning =>
+      'If you forget it, your data cannot be recovered.';
+
+  @override
+  String get onboardingComingLater => 'Coming later';
+
+  @override
+  String get wizardActionNext => 'Next';
+
+  @override
+  String get wizardActionBack => 'Back';
+
+  @override
+  String get wizardActionSkip => 'Skip';
+
+  @override
+  String get wizardActionFinish => 'Finish';
 }

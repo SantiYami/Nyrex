@@ -50,6 +50,9 @@ const double kRailWidth = 52;
 /// Sidebar width (JSX: --side-w: 200px).
 const double kSidebarWidth = 200;
 
+/// Sidebar width in focus mode (`design/navigation.md`).
+const double kSidebarCollapsedWidth = 48;
+
 /// Standard row height for nav items, list entries.
 const double kRowHeight = 36;
 

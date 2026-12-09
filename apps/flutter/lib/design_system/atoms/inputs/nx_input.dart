@@ -39,6 +39,7 @@ class NxInput extends StatelessWidget {
     this.keyboardType,
     this.focusNode,
     this.autofocus = false,
+    this.maxLines,
   });
 
   final TextEditingController? controller;
@@ -53,6 +54,7 @@ class NxInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final FocusNode? focusNode;
   final bool autofocus;
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,50 @@ class NxInput extends StatelessWidget {
       NxInputState.normal => c.textMedium,
     };
 
+    Widget textField = TextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      obscureText: obscureText,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      keyboardType: keyboardType,
+      maxLines: maxLines ?? 1,
+      style: nxBody().copyWith(color: c.textHigh),
+      cursorColor: kColorPrimary,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: nxBody().copyWith(color: c.textLow),
+        filled: true,
+        fillColor: c.bg0,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: kSpaceMd,
+          vertical: kSpaceMd,
+        ),
+        prefixIcon: leadingIcon != null
+            ? Icon(leadingIcon, size: 18, color: c.textMedium)
+            : null,
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 36,
+          minHeight: 36,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: kRadiusDefault,
+          borderSide: BorderSide(color: borderColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: kRadiusDefault,
+          borderSide: BorderSide(color: borderColor),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: kRadiusDefault,
+          borderSide: BorderSide(color: kColorPrimary, width: 1),
+        ),
+        // Focus glow ring is applied via the theme's
+        // input decoration or via a custom overlay in molecules.
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -77,48 +123,10 @@ class NxInput extends StatelessWidget {
           Text(label!, style: nxH3().copyWith(color: c.textHigh)),
           const SizedBox(height: kSpaceXs),
         ],
-        SizedBox(
-          height: 36,
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            autofocus: autofocus,
-            obscureText: obscureText,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            keyboardType: keyboardType,
-            style: nxBody().copyWith(color: c.textHigh),
-            cursorColor: kColorPrimary,
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: nxBody().copyWith(color: c.textLow),
-              filled: true,
-              fillColor: c.bg0,
-              contentPadding: const EdgeInsets.symmetric(horizontal: kSpaceMd),
-              prefixIcon: leadingIcon != null
-                  ? Icon(leadingIcon, size: 18, color: c.textMedium)
-                  : null,
-              prefixIconConstraints: const BoxConstraints(
-                minWidth: 36,
-                minHeight: 36,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: kRadiusDefault,
-                borderSide: BorderSide(color: borderColor),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: kRadiusDefault,
-                borderSide: BorderSide(color: borderColor),
-              ),
-              focusedBorder: const OutlineInputBorder(
-                borderRadius: kRadiusDefault,
-                borderSide: BorderSide(color: kColorPrimary, width: 1),
-              ),
-              // Focus glow ring is applied via the theme's
-              // input decoration or via a custom overlay in molecules.
-            ),
-          ),
-        ),
+        if (maxLines == 1 || maxLines == null)
+          SizedBox(height: 36, child: textField)
+        else
+          textField,
         if (helperText != null) ...[
           const SizedBox(height: kSpaceXs),
           Text(helperText!, style: nxCaption().copyWith(color: helperColor)),

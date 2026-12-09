@@ -38,12 +38,18 @@ dependencies:
   cryptography: ^2.9.0
   cryptography_flutter: ^2.3.4
   flutter_markdown_plus: ^1.0.7
+  markdown: ^7.3.1
   file_picker: ^11.0.2
   logger: ^2.7.0
   google_fonts: ^8.1.0
   fl_chart: ^1.2.0
+  flutter_secure_storage: ^10.3.4
+  url_launcher: ^6.3.3
+  package_info_plus: ^9.0.1
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
 

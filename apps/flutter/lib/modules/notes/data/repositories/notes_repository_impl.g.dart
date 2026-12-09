@@ -22,7 +22,7 @@ final class NotesRepositoryProvider
         argument: null,
         retry: null,
         name: r'notesRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -49,4 +49,4 @@ final class NotesRepositoryProvider
   }
 }
 
-String _$notesRepositoryHash() => r'bc18254aa51436df2db4eef631c0a80876e45991';
+String _$notesRepositoryHash() => r'6fbb7b0e6bbaa14542806655d1da4bbd2787e1d6';

@@ -1,120 +1,136 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2026 SantiYami
 
-/// NotesPage — Note viewer with mock content.
+/// NotesPage — the open note's editor, with the version history panel on the
+/// right (D-031). On mobile (no sidebar) it shows the tree until a note is
+/// opened.
 library;
 
 import 'package:flutter/material.dart';
-import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/molecules/molecules.dart';
+import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:nyrex/l10n/generated/app_localizations.dart';
+import 'package:nyrex/modules/notes/domain/entities/note.dart';
+import 'package:nyrex/modules/notes/presentation/providers/notes_provider.dart';
+import 'package:nyrex/modules/notes/presentation/widgets/note_editor.dart';
+import 'package:nyrex/modules/notes/presentation/widgets/note_history_panel.dart';
+import 'package:nyrex/modules/notes/presentation/widgets/notes_actions.dart';
+import 'package:nyrex/modules/notes/presentation/widgets/notes_tree.dart';
 
-class NotesPage extends StatelessWidget {
+class NotesPage extends ConsumerStatefulWidget {
   const NotesPage({super.key});
 
   @override
+  ConsumerState<NotesPage> createState() => _NotesPageState();
+}
+
+class _NotesPageState extends ConsumerState<NotesPage> {
+  /// A key per note: switching notes builds a new editor, and the previous
+  /// one flushes its pending auto-save in `dispose`.
+  final _editorKeys = <String, GlobalKey<NoteEditorState>>{};
+  bool _history = false;
+
+  @override
   Widget build(BuildContext context) {
+    final notes = ref.watch(notesStateProvider);
+    final selectedId = ref.watch(selectedNoteProvider);
+    ref.listen(selectedNoteProvider, (_, _) {
+      if (_history) setState(() => _history = false);
+    });
+    final mobile = MediaQuery.sizeOf(context).width < 600;
+
+    return notes.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(
+        child: Text(
+          'Could not decrypt your notes.',
+          style: nxBody().copyWith(color: kColorError),
+        ),
+      ),
+      data: (list) {
+        final note = list.where((n) => n.id == selectedId).firstOrNull;
+        if (note == null) {
+          return mobile
+              ? const _MobileTree()
+              : _Empty(hasNotes: list.isNotEmpty);
+        }
+        final key = _editorKeys.putIfAbsent(note.id, GlobalKey.new);
+        final editor = NoteEditor(
+          key: key,
+          note: note,
+          onToggleHistory: () => setState(() => _history = !_history),
+          onBack: mobile
+              ? () => ref.read(selectedNoteProvider.notifier).select(null)
+              : null,
+        );
+        if (!_history) return editor;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: editor),
+            const SizedBox(width: kSpaceLg),
+            NoteHistoryPanel(
+              note: note,
+              onRestored: (n) => key.currentState?.reload(n),
+              onClose: () => setState(() => _history = false),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Empty extends ConsumerWidget {
+  const _Empty({required this.hasNotes});
+
+  final bool hasNotes;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return NxEmptyState(
+      icon: Icons.description_outlined,
+      title: hasNotes ? 'Pick a note from the sidebar.' : 'No notes yet.',
+      description: hasNotes
+          ? 'Or start a new one.'
+          : 'Notes are Markdown, encrypted on this device.',
+      actionLabel: l10n.actionNewNote,
+      onAction: () => createNote(context, ref),
+    );
+  }
+}
+
+class _MobileTree extends ConsumerWidget {
+  const _MobileTree();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = NxColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final count =
+        (ref.watch(notesStateProvider).value ?? const <Note>[]).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NxSectionHeader(
-          breadcrumb: 'NOTES  /  Nyrex  /  Architecture',
-          actions: [
-            NxButton(
-              label: 'Backlinks',
-              variant: NxButtonVariant.ghost,
-              size: NxButtonSize.sm,
-              icon: Icons.link,
-              onPressed: () {},
-            ),
+        Row(
+          children: [
+            Text('NOTES', style: nxH3().copyWith(color: c.textHigh)),
             const SizedBox(width: kSpaceSm),
-            NxButton(
-              label: 'Focus',
-              variant: NxButtonVariant.ghost,
-              size: NxButtonSize.sm,
-              icon: Icons.center_focus_strong_outlined,
-              onPressed: () {},
-            ),
-            const SizedBox(width: kSpaceSm),
-            NxIconButton(icon: Icons.more_horiz, onPressed: () {}),
+            Text('$count', style: nxMonoCap().copyWith(color: c.textLow)),
           ],
         ),
-        const SizedBox(height: kSpace2xl),
-        Expanded(child: SingleChildScrollView(child: _buildArticle(context))),
-        _buildFooterHint(context),
+        const SizedBox(height: kSpaceMd),
+        NxButton(
+          label: l10n.actionNewNote,
+          variant: NxButtonVariant.secondary,
+          onPressed: () => createNote(context, ref),
+        ),
+        const SizedBox(height: kSpaceMd),
+        const Expanded(child: NotesTree()),
       ],
-    );
-  }
-
-  Widget _buildArticle(BuildContext context) {
-    final c = NxColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Nyrex Sync Layer',
-          style: nxDisplay().copyWith(color: c.textHigh),
-        ),
-        const SizedBox(height: kSpaceSm),
-        Text(
-          'Architecture decision record — sync protocol design',
-          style: nxSecondary().copyWith(color: c.textMedium),
-        ),
-        const SizedBox(height: kSpace2xl),
-        Text('Overview', style: nxH2().copyWith(color: c.textHigh)),
-        const SizedBox(height: kSpaceMd),
-        Text(
-          'The Nyrex sync layer uses a CRDT-based conflict resolution strategy '
-          'with an append-only event log. Each device maintains a local vector '
-          'clock, and changes are merged deterministically on the server.',
-          style: nxBody().copyWith(color: c.textMedium, height: 1.7),
-        ),
-        const SizedBox(height: kSpaceLg),
-        Text('Protocol Design', style: nxH2().copyWith(color: c.textHigh)),
-        const SizedBox(height: kSpaceMd),
-        Text(
-          'Sync events are structured as immutable operations with a globally '
-          'unique event ID (UUIDv7), a wall-clock timestamp, and a logical '
-          'sequence number per device.',
-          style: nxBody().copyWith(color: c.textMedium, height: 1.7),
-        ),
-        const SizedBox(height: kSpaceLg),
-        const NxCodeBlock(
-          code:
-              'struct SyncEvent {\n    event_id: Uuid,\n    device_id: Uuid,\n'
-              '    seq_no: u64,\n    timestamp: DateTime<Utc>,\n    op: Operation,\n'
-              '    payload: EncryptedBlob,\n}',
-        ),
-        const SizedBox(height: kSpaceLg),
-        Text('Backlinks', style: nxH2().copyWith(color: c.textHigh)),
-        const SizedBox(height: kSpaceMd),
-        Wrap(
-          spacing: kSpaceSm,
-          runSpacing: kSpaceSm,
-          children: const [
-            NxBacklinkPill(title: 'API design decisions'),
-            NxBacklinkPill(title: 'Encryption protocol spec'),
-          ],
-        ),
-        const SizedBox(height: kSpace3xl),
-      ],
-    );
-  }
-
-  Widget _buildFooterHint(BuildContext context) {
-    final c = NxColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: kSpaceLg,
-        vertical: kSpaceSm,
-      ),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.divider, width: 1)),
-      ),
-      child: Text(
-        '/ for commands · [[ for note links · @ for tasks/finance',
-        style: nxMonoSm().copyWith(color: c.textLow),
-      ),
     );
   }
 }

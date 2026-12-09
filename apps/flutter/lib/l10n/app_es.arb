@@ -9,6 +9,8 @@
   "@tagline": {
     "description": "Eslogan de la aplicación"
   },
+  "actionUnlock": "Desbloquear",
+  "labelMasterPassword": "Contraseña maestra",
   "actionLogin": "Iniciar sesión",
   "@actionLogin": {
     "description": "Botón de inicio de sesión"

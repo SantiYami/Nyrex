@@ -7,6 +7,7 @@
 library;
 
 // Cards
+export 'buttons/nx_copy_button.dart';
 export 'cards/nx_action_chip.dart';
 export 'cards/nx_dash_card.dart';
 export 'cards/nx_item_card.dart';
@@ -23,6 +24,7 @@ export 'fields/nx_quick_capture.dart';
 
 // Navigation
 export 'navigation/nx_backlink_pill.dart';
+export 'navigation/nx_focus_mode_scope.dart';
 export 'navigation/nx_nav_group.dart';
 export 'navigation/nx_section_header.dart';
 

@@ -36,11 +36,15 @@ class NxIconRail extends StatelessWidget {
     required this.items,
     this.bottomItem,
     this.isFocusMode = false,
+    this.versionLabel = '',
   });
 
   final List<NxRailItem> items;
   final NxRailItem? bottomItem;
   final bool isFocusMode;
+
+  /// App version from the build (D-019), e.g. `v0.1.0`.
+  final String versionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +87,7 @@ class NxIconRail extends StatelessWidget {
             const Spacer(),
             // Version label — JetBrains Mono 500 9.5px
             Text(
-              'v1.0',
+              versionLabel,
               style: nxMonoSm().copyWith(
                 color: c.textLow,
                 fontWeight: kWeightMedium,

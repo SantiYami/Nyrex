@@ -1,39 +1,51 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2026 SantiYami
 
-/// TasksSidebar — sidebar content for the Tasks module.
-///
-/// Shows: TASKS header with count, + Quick capture button,
-/// Views (Today, Upcoming, All, Completed with counts),
-/// Projects with color dots.
+/// TasksSidebar (§3.1): search (palette), `+ New Task`, views with counts,
+/// tags (filter), sync indicator.
 library;
 
 import 'package:flutter/material.dart';
-import 'package:nyrex/design_system/tokens/tokens.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyrex/design_system/atoms/atoms.dart';
 import 'package:nyrex/design_system/molecules/molecules.dart';
+import 'package:nyrex/design_system/tokens/tokens.dart';
 import 'package:nyrex/l10n/generated/app_localizations.dart';
+import 'package:nyrex/modules/notes/presentation/widgets/notes_actions.dart';
+import 'package:nyrex/modules/tasks/domain/entities/task.dart';
+import 'package:nyrex/modules/tasks/domain/entities/task_tag.dart';
+import 'package:nyrex/modules/tasks/domain/task_views.dart';
+import 'package:nyrex/modules/tasks/presentation/providers/tasks_providers.dart';
 
-class TasksSidebar extends StatelessWidget {
-  const TasksSidebar({
-    super.key,
-    this.onSearchTap,
-    this.onQuickCaptureTap,
-    this.activeView,
-  });
+class TasksSidebar extends ConsumerWidget {
+  const TasksSidebar({super.key, this.onSearchTap, this.onNewTaskTap});
 
   final VoidCallback? onSearchTap;
-  final VoidCallback? onQuickCaptureTap;
-  final String? activeView;
+  final VoidCallback? onNewTaskTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = NxColors.of(context);
     final l10n = AppLocalizations.of(context);
+    final tasks = ref.watch(tasksStateProvider).value ?? const <Task>[];
+    final tags = ref.watch(taskTagsProvider).value ?? const <TaskTag>[];
+    final view = ref.watch(tasksViewStateProvider);
+    final filter = ref.watch(tasksFilterProvider);
+    final counts = countTasks(tasks, ref.watch(taskClockProvider)());
+
+    Widget count(int n) =>
+        Text('$n', style: nxMonoCap().copyWith(color: c.textLow));
+
+    NxNavItem item(TasksView v, int n) => NxNavItem(
+      label: v.label,
+      isActive: view == v,
+      onTap: () => ref.read(tasksViewStateProvider.notifier).set(v),
+      trailing: count(n),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header
         Padding(
           padding: const EdgeInsets.all(kSpaceLg),
           child: Column(
@@ -49,22 +61,24 @@ class TasksSidebar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: kSpaceSm),
-                  Text('07', style: nxMonoCap().copyWith(color: c.textLow)),
+                  Text(
+                    counts.board.toString().padLeft(2, '0'),
+                    style: nxMonoCap().copyWith(color: c.textLow),
+                  ),
                 ],
               ),
               const SizedBox(height: kSpaceLg),
               NxSearchBar(onTap: onSearchTap),
               const SizedBox(height: kSpaceMd),
               NxButton(
-                label: l10n.actionQuickCapture,
+                key: const Key('tasks-new'),
+                label: '+ New Task',
                 variant: NxButtonVariant.secondary,
-                onPressed: onQuickCaptureTap,
+                onPressed: onNewTaskTap,
               ),
             ],
           ),
         ),
-
-        // Views & Projects
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: kSpaceSm),
@@ -72,93 +86,112 @@ class TasksSidebar extends StatelessWidget {
               NxNavGroup(
                 title: l10n.navViews,
                 items: [
-                  NxNavItem(
-                    label: l10n.viewToday,
-                    isActive: activeView == 'Today' || activeView == null,
-                    onTap: () {},
-                    trailing: _countBadge('3'),
-                  ),
-                  NxNavItem(
-                    label: l10n.viewUpcoming,
-                    isActive: activeView == 'Upcoming',
-                    onTap: () {},
-                    trailing: _countBadge('2'),
-                  ),
-                  NxNavItem(
-                    label: l10n.viewAll,
-                    isActive: activeView == 'All',
-                    onTap: () {},
-                    trailing: _countBadge('7'),
-                  ),
-                  NxNavItem(
-                    label: l10n.viewCompleted,
-                    isActive: activeView == 'Completed',
-                    onTap: () {},
-                    trailing: _countBadge('2'),
-                  ),
+                  item(TasksView.today, counts.today),
+                  item(TasksView.upcoming, counts.upcoming),
+                  item(TasksView.board, counts.board),
+                  item(TasksView.completed, counts.completed),
                 ],
               ),
               const SizedBox(height: kSpaceMd),
               NxNavGroup(
-                title: l10n.navProjects,
+                title: l10n.navTags,
                 items: [
-                  NxNavItem(
-                    label: 'Nyrex',
-                    onTap: () {},
-                    leading: _projectDot(const Color(0xFF7C6AF7)),
-                  ),
-                  NxNavItem(
-                    label: 'Infra',
-                    onTap: () {},
-                    leading: _projectDot(const Color(0xFF4DA6FF)),
-                  ),
-                  NxNavItem(
-                    label: 'Personal',
-                    onTap: () {},
-                    leading: _projectDot(const Color(0xFF555568)),
-                  ),
+                  for (final tag in tags)
+                    NxNavItem(
+                      label: tag.name,
+                      leading: NxTagDot(colorIndex: tag.colorIndex),
+                      isActive: filter.tagIds.contains(tag.id),
+                      onTap: () => ref
+                          .read(tasksFilterProvider.notifier)
+                          .toggleTag(tag.id),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          count(
+                            tasks
+                                .where(
+                                  (t) => t.isOpen && t.tagIds.contains(tag.id),
+                                )
+                                .length,
+                          ),
+                          _TagMenu(tag: tag),
+                        ],
+                      ),
+                    ),
                 ],
               ),
+              if (tags.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: kSpaceSm,
+                    vertical: kSpaceXs,
+                  ),
+                  child: Text(
+                    'Type #tag in quick capture.',
+                    style: nxSecondary().copyWith(color: c.textLow),
+                  ),
+                ),
             ],
           ),
         ),
-
-        // Footer
         Container(
           padding: const EdgeInsets.all(kSpaceMd),
           decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: c.divider, width: 1)),
+            border: Border(top: BorderSide(color: c.divider)),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'devon · local · encrypted',
-                  style: nxMonoSm().copyWith(color: c.textLow),
-                ),
-              ),
-              Icon(Icons.more_horiz, size: 14, color: c.textLow),
-            ],
-          ),
+          child: const NxSyncRow(),
         ),
       ],
     );
   }
+}
 
-  static Widget _countBadge(String count) {
-    return Builder(
-      builder: (context) {
-        final c = NxColors.of(context);
-        return Text(count, style: nxMonoCap().copyWith(color: c.textLow));
+enum _TagAction { rename, recolor, delete }
+
+class _TagMenu extends ConsumerWidget {
+  const _TagMenu({required this.tag});
+
+  final TaskTag tag;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = NxColors.of(context);
+    return PopupMenuButton<_TagAction>(
+      tooltip: 'Tag options',
+      iconSize: 14,
+      icon: Icon(Icons.more_vert, size: 14, color: c.textLow),
+      onSelected: (action) async {
+        final tags = ref.read(taskTagsProvider.notifier);
+        switch (action) {
+          case _TagAction.rename:
+            final name = await promptForName(
+              context,
+              title: 'Rename tag',
+              initial: tag.name,
+            );
+            if (name != null) await tags.rename(tag, name);
+          case _TagAction.recolor:
+            await tags.recolor(tag, (tag.colorIndex + 1) % kTagPalette.length);
+          case _TagAction.delete:
+            final n = (ref.read(tasksStateProvider).value ?? const <Task>[])
+                .where((t) => t.tagIds.contains(tag.id))
+                .length;
+            final ok = await confirmAction(
+              context,
+              title: 'Delete tag "${tag.name}"?',
+              message: n == 0
+                  ? 'No task uses this tag.'
+                  : 'It will be removed from $n ${n == 1 ? 'task' : 'tasks'}.',
+              confirmLabel: 'Delete',
+            );
+            if (ok) await tags.delete(tag.id);
+        }
       },
-    );
-  }
-
-  static Widget _projectDot(Color color) {
-    return Container(
-      width: 6,
-      height: 6,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      itemBuilder: (_) => const [
+        PopupMenuItem(value: _TagAction.rename, child: Text('Rename')),
+        PopupMenuItem(value: _TagAction.recolor, child: Text('Next color')),
+        PopupMenuItem(value: _TagAction.delete, child: Text('Delete')),
+      ],
     );
   }
 }

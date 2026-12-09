@@ -22,7 +22,7 @@ final class VaultRepositoryProvider
         argument: null,
         retry: null,
         name: r'vaultRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -49,4 +49,4 @@ final class VaultRepositoryProvider
   }
 }
 
-String _$vaultRepositoryHash() => r'65fb0f2fe7d6c8cc363c295d99052d190d052386';
+String _$vaultRepositoryHash() => r'cdd701dcd38d41b6fae56599229401c4d129dd61';

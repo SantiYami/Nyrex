@@ -33,7 +33,7 @@ class NyrexApp extends ConsumerWidget {
     final themeVariant = ref.watch(themeProvider);
 
     // .router allows us to use GoRouter for declarative navigation.
-    // Instead of manual navigation stacks, we define routes like in web (/login, /home).
+    // Instead of manual navigation stacks, we define routes like in web (/unlock, /home).
     return MaterialApp.router(
       title: 'Nyrex',
       debugShowCheckedModeBanner: false,

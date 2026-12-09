@@ -3,64 +3,26 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $NoteEntriesTable extends NoteEntries
-    with TableInfo<$NoteEntriesTable, NoteEntry> {
+class $NotesTable extends Notes with TableInfo<$NotesTable, NoteRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $NoteEntriesTable(this.attachedDatabase, [this._alias]);
+  $NotesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
-  );
-  static const VerificationMeta _serverIdMeta = const VerificationMeta(
-    'serverId',
-  );
-  @override
-  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
-    'server_id',
-    aliasedName,
-    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: false,
+    requiredDuringInsert: true,
   );
-  static const VerificationMeta _titleCipherMeta = const VerificationMeta(
-    'titleCipher',
-  );
-  @override
-  late final GeneratedColumn<Uint8List> titleCipher =
-      GeneratedColumn<Uint8List>(
-        'title_cipher',
-        aliasedName,
-        false,
-        type: DriftSqlType.blob,
-        requiredDuringInsert: true,
-      );
-  static const VerificationMeta _contentCipherMeta = const VerificationMeta(
-    'contentCipher',
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
   );
   @override
-  late final GeneratedColumn<Uint8List> contentCipher =
-      GeneratedColumn<Uint8List>(
-        'content_cipher',
-        aliasedName,
-        false,
-        type: DriftSqlType.blob,
-        requiredDuringInsert: true,
-      );
-  static const VerificationMeta _nonceMeta = const VerificationMeta('nonce');
-  @override
-  late final GeneratedColumn<Uint8List> nonce = GeneratedColumn<Uint8List>(
-    'nonce',
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
     aliasedName,
     false,
     type: DriftSqlType.blob,
@@ -77,6 +39,18 @@ class $NoteEntriesTable extends NoteEntries
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -102,88 +76,62 @@ class $NoteEntriesTable extends NoteEntries
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
-  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
-    'isSynced',
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
   );
   @override
-  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
-    'is_synced',
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
     aliasedName,
-    false,
-    type: DriftSqlType.bool,
+    true,
+    type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_synced" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
   );
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    serverId,
-    titleCipher,
-    contentCipher,
-    nonce,
+    payload,
     version,
+    syncStatus,
     createdAt,
     updatedAt,
-    isSynced,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'note_entries';
+  static const String $name = 'notes';
   @override
   VerificationContext validateIntegrity(
-    Insertable<NoteEntry> instance, {
+    Insertable<NoteRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
     }
-    if (data.containsKey('server_id')) {
+    if (data.containsKey('payload')) {
       context.handle(
-        _serverIdMeta,
-        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
-      );
-    }
-    if (data.containsKey('title_cipher')) {
-      context.handle(
-        _titleCipherMeta,
-        titleCipher.isAcceptableOrUnknown(
-          data['title_cipher']!,
-          _titleCipherMeta,
-        ),
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
       );
     } else if (isInserting) {
-      context.missing(_titleCipherMeta);
-    }
-    if (data.containsKey('content_cipher')) {
-      context.handle(
-        _contentCipherMeta,
-        contentCipher.isAcceptableOrUnknown(
-          data['content_cipher']!,
-          _contentCipherMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_contentCipherMeta);
-    }
-    if (data.containsKey('nonce')) {
-      context.handle(
-        _nonceMeta,
-        nonce.isAcceptableOrUnknown(data['nonce']!, _nonceMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nonceMeta);
+      context.missing(_payloadMeta);
     }
     if (data.containsKey('version')) {
       context.handle(
         _versionMeta,
         version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -198,10 +146,10 @@ class $NoteEntriesTable extends NoteEntries
         updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
       );
     }
-    if (data.containsKey('is_synced')) {
+    if (data.containsKey('deleted_at')) {
       context.handle(
-        _isSyncedMeta,
-        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
     return context;
@@ -210,32 +158,24 @@ class $NoteEntriesTable extends NoteEntries
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  NoteEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+  NoteRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return NoteEntry(
+    return NoteRow(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      serverId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}server_id'],
-      ),
-      titleCipher: attachedDatabase.typeMapping.read(
+      payload: attachedDatabase.typeMapping.read(
         DriftSqlType.blob,
-        data['${effectivePrefix}title_cipher'],
-      )!,
-      contentCipher: attachedDatabase.typeMapping.read(
-        DriftSqlType.blob,
-        data['${effectivePrefix}content_cipher'],
-      )!,
-      nonce: attachedDatabase.typeMapping.read(
-        DriftSqlType.blob,
-        data['${effectivePrefix}nonce'],
+        data['${effectivePrefix}payload'],
       )!,
       version: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}version'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -245,157 +185,135 @@ class $NoteEntriesTable extends NoteEntries
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
-      isSynced: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}is_synced'],
-      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
   @override
-  $NoteEntriesTable createAlias(String alias) {
-    return $NoteEntriesTable(attachedDatabase, alias);
+  $NotesTable createAlias(String alias) {
+    return $NotesTable(attachedDatabase, alias);
   }
 }
 
-class NoteEntry extends DataClass implements Insertable<NoteEntry> {
-  final int id;
-  final String? serverId;
-  final Uint8List titleCipher;
-  final Uint8List contentCipher;
-  final Uint8List nonce;
+class NoteRow extends DataClass implements Insertable<NoteRow> {
+  final String id;
+  final Uint8List payload;
   final int version;
+  final String syncStatus;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final bool isSynced;
-  const NoteEntry({
+  final DateTime? deletedAt;
+  const NoteRow({
     required this.id,
-    this.serverId,
-    required this.titleCipher,
-    required this.contentCipher,
-    required this.nonce,
+    required this.payload,
     required this.version,
+    required this.syncStatus,
     required this.createdAt,
     required this.updatedAt,
-    required this.isSynced,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    if (!nullToAbsent || serverId != null) {
-      map['server_id'] = Variable<String>(serverId);
-    }
-    map['title_cipher'] = Variable<Uint8List>(titleCipher);
-    map['content_cipher'] = Variable<Uint8List>(contentCipher);
-    map['nonce'] = Variable<Uint8List>(nonce);
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
     map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
-    map['is_synced'] = Variable<bool>(isSynced);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     return map;
   }
 
-  NoteEntriesCompanion toCompanion(bool nullToAbsent) {
-    return NoteEntriesCompanion(
+  NotesCompanion toCompanion(bool nullToAbsent) {
+    return NotesCompanion(
       id: Value(id),
-      serverId: serverId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverId),
-      titleCipher: Value(titleCipher),
-      contentCipher: Value(contentCipher),
-      nonce: Value(nonce),
+      payload: Value(payload),
       version: Value(version),
+      syncStatus: Value(syncStatus),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
-      isSynced: Value(isSynced),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
-  factory NoteEntry.fromJson(
+  factory NoteRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return NoteEntry(
-      id: serializer.fromJson<int>(json['id']),
-      serverId: serializer.fromJson<String?>(json['serverId']),
-      titleCipher: serializer.fromJson<Uint8List>(json['titleCipher']),
-      contentCipher: serializer.fromJson<Uint8List>(json['contentCipher']),
-      nonce: serializer.fromJson<Uint8List>(json['nonce']),
+    return NoteRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
       version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      isSynced: serializer.fromJson<bool>(json['isSynced']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'serverId': serializer.toJson<String?>(serverId),
-      'titleCipher': serializer.toJson<Uint8List>(titleCipher),
-      'contentCipher': serializer.toJson<Uint8List>(contentCipher),
-      'nonce': serializer.toJson<Uint8List>(nonce),
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
       'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'isSynced': serializer.toJson<bool>(isSynced),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
-  NoteEntry copyWith({
-    int? id,
-    Value<String?> serverId = const Value.absent(),
-    Uint8List? titleCipher,
-    Uint8List? contentCipher,
-    Uint8List? nonce,
+  NoteRow copyWith({
+    String? id,
+    Uint8List? payload,
     int? version,
+    String? syncStatus,
     DateTime? createdAt,
     DateTime? updatedAt,
-    bool? isSynced,
-  }) => NoteEntry(
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => NoteRow(
     id: id ?? this.id,
-    serverId: serverId.present ? serverId.value : this.serverId,
-    titleCipher: titleCipher ?? this.titleCipher,
-    contentCipher: contentCipher ?? this.contentCipher,
-    nonce: nonce ?? this.nonce,
+    payload: payload ?? this.payload,
     version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
-    isSynced: isSynced ?? this.isSynced,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
-  NoteEntry copyWithCompanion(NoteEntriesCompanion data) {
-    return NoteEntry(
+  NoteRow copyWithCompanion(NotesCompanion data) {
+    return NoteRow(
       id: data.id.present ? data.id.value : this.id,
-      serverId: data.serverId.present ? data.serverId.value : this.serverId,
-      titleCipher: data.titleCipher.present
-          ? data.titleCipher.value
-          : this.titleCipher,
-      contentCipher: data.contentCipher.present
-          ? data.contentCipher.value
-          : this.contentCipher,
-      nonce: data.nonce.present ? data.nonce.value : this.nonce,
+      payload: data.payload.present ? data.payload.value : this.payload,
       version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('NoteEntry(')
+    return (StringBuffer('NoteRow(')
           ..write('id: $id, ')
-          ..write('serverId: $serverId, ')
-          ..write('titleCipher: $titleCipher, ')
-          ..write('contentCipher: $contentCipher, ')
-          ..write('nonce: $nonce, ')
+          ..write('payload: $payload, ')
           ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('isSynced: $isSynced')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -403,109 +321,97 @@ class NoteEntry extends DataClass implements Insertable<NoteEntry> {
   @override
   int get hashCode => Object.hash(
     id,
-    serverId,
-    $driftBlobEquality.hash(titleCipher),
-    $driftBlobEquality.hash(contentCipher),
-    $driftBlobEquality.hash(nonce),
+    $driftBlobEquality.hash(payload),
     version,
+    syncStatus,
     createdAt,
     updatedAt,
-    isSynced,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is NoteEntry &&
+      (other is NoteRow &&
           other.id == this.id &&
-          other.serverId == this.serverId &&
-          $driftBlobEquality.equals(other.titleCipher, this.titleCipher) &&
-          $driftBlobEquality.equals(other.contentCipher, this.contentCipher) &&
-          $driftBlobEquality.equals(other.nonce, this.nonce) &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
           other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
-          other.isSynced == this.isSynced);
+          other.deletedAt == this.deletedAt);
 }
 
-class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
-  final Value<int> id;
-  final Value<String?> serverId;
-  final Value<Uint8List> titleCipher;
-  final Value<Uint8List> contentCipher;
-  final Value<Uint8List> nonce;
+class NotesCompanion extends UpdateCompanion<NoteRow> {
+  final Value<String> id;
+  final Value<Uint8List> payload;
   final Value<int> version;
+  final Value<String> syncStatus;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
-  final Value<bool> isSynced;
-  const NoteEntriesCompanion({
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const NotesCompanion({
     this.id = const Value.absent(),
-    this.serverId = const Value.absent(),
-    this.titleCipher = const Value.absent(),
-    this.contentCipher = const Value.absent(),
-    this.nonce = const Value.absent(),
+    this.payload = const Value.absent(),
     this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.isSynced = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
-  NoteEntriesCompanion.insert({
-    this.id = const Value.absent(),
-    this.serverId = const Value.absent(),
-    required Uint8List titleCipher,
-    required Uint8List contentCipher,
-    required Uint8List nonce,
+  NotesCompanion.insert({
+    required String id,
+    required Uint8List payload,
     this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    this.isSynced = const Value.absent(),
-  }) : titleCipher = Value(titleCipher),
-       contentCipher = Value(contentCipher),
-       nonce = Value(nonce);
-  static Insertable<NoteEntry> custom({
-    Expression<int>? id,
-    Expression<String>? serverId,
-    Expression<Uint8List>? titleCipher,
-    Expression<Uint8List>? contentCipher,
-    Expression<Uint8List>? nonce,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload);
+  static Insertable<NoteRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
     Expression<int>? version,
+    Expression<String>? syncStatus,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
-    Expression<bool>? isSynced,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (serverId != null) 'server_id': serverId,
-      if (titleCipher != null) 'title_cipher': titleCipher,
-      if (contentCipher != null) 'content_cipher': contentCipher,
-      if (nonce != null) 'nonce': nonce,
+      if (payload != null) 'payload': payload,
       if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
-      if (isSynced != null) 'is_synced': isSynced,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
-  NoteEntriesCompanion copyWith({
-    Value<int>? id,
-    Value<String?>? serverId,
-    Value<Uint8List>? titleCipher,
-    Value<Uint8List>? contentCipher,
-    Value<Uint8List>? nonce,
+  NotesCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? payload,
     Value<int>? version,
+    Value<String>? syncStatus,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
-    Value<bool>? isSynced,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
   }) {
-    return NoteEntriesCompanion(
+    return NotesCompanion(
       id: id ?? this.id,
-      serverId: serverId ?? this.serverId,
-      titleCipher: titleCipher ?? this.titleCipher,
-      contentCipher: contentCipher ?? this.contentCipher,
-      nonce: nonce ?? this.nonce,
+      payload: payload ?? this.payload,
       version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      isSynced: isSynced ?? this.isSynced,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -513,22 +419,16 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
     }
-    if (serverId.present) {
-      map['server_id'] = Variable<String>(serverId.value);
-    }
-    if (titleCipher.present) {
-      map['title_cipher'] = Variable<Uint8List>(titleCipher.value);
-    }
-    if (contentCipher.present) {
-      map['content_cipher'] = Variable<Uint8List>(contentCipher.value);
-    }
-    if (nonce.present) {
-      map['nonce'] = Variable<Uint8List>(nonce.value);
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
     }
     if (version.present) {
       map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -536,35 +436,2013 @@ class NoteEntriesCompanion extends UpdateCompanion<NoteEntry> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
-    if (isSynced.present) {
-      map['is_synced'] = Variable<bool>(isSynced.value);
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('NoteEntriesCompanion(')
+    return (StringBuffer('NotesCompanion(')
           ..write('id: $id, ')
-          ..write('serverId: $serverId, ')
-          ..write('titleCipher: $titleCipher, ')
-          ..write('contentCipher: $contentCipher, ')
-          ..write('nonce: $nonce, ')
+          ..write('payload: $payload, ')
           ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('isSynced: $isSynced')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $VaultEntriesTable extends VaultEntries
-    with TableInfo<$VaultEntriesTable, VaultEntry> {
+class $NoteFoldersTable extends NoteFolders
+    with TableInfo<$NoteFoldersTable, NoteFolderRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $VaultEntriesTable(this.attachedDatabase, [this._alias]);
+  $NoteFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    payload,
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'note_folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NoteFolderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NoteFolderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NoteFolderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $NoteFoldersTable createAlias(String alias) {
+    return $NoteFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class NoteFolderRow extends DataClass implements Insertable<NoteFolderRow> {
+  final String id;
+  final Uint8List payload;
+  final int version;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const NoteFolderRow({
+    required this.id,
+    required this.payload,
+    required this.version,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  NoteFoldersCompanion toCompanion(bool nullToAbsent) {
+    return NoteFoldersCompanion(
+      id: Value(id),
+      payload: Value(payload),
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory NoteFolderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NoteFolderRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  NoteFolderRow copyWith({
+    String? id,
+    Uint8List? payload,
+    int? version,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => NoteFolderRow(
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  NoteFolderRow copyWithCompanion(NoteFoldersCompanion data) {
+    return NoteFolderRow(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteFolderRow(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(payload),
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NoteFolderRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class NoteFoldersCompanion extends UpdateCompanion<NoteFolderRow> {
+  final Value<String> id;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const NoteFoldersCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NoteFoldersCompanion.insert({
+    required String id,
+    required Uint8List payload,
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload);
+  static Insertable<NoteFolderRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NoteFoldersCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return NoteFoldersCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $NoteTagsTable extends NoteTags
+    with TableInfo<$NoteTagsTable, NoteTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NoteTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    payload,
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'note_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NoteTagRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NoteTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NoteTagRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $NoteTagsTable createAlias(String alias) {
+    return $NoteTagsTable(attachedDatabase, alias);
+  }
+}
+
+class NoteTagRow extends DataClass implements Insertable<NoteTagRow> {
+  final String id;
+  final Uint8List payload;
+  final int version;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const NoteTagRow({
+    required this.id,
+    required this.payload,
+    required this.version,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  NoteTagsCompanion toCompanion(bool nullToAbsent) {
+    return NoteTagsCompanion(
+      id: Value(id),
+      payload: Value(payload),
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory NoteTagRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NoteTagRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  NoteTagRow copyWith({
+    String? id,
+    Uint8List? payload,
+    int? version,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => NoteTagRow(
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  NoteTagRow copyWithCompanion(NoteTagsCompanion data) {
+    return NoteTagRow(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteTagRow(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(payload),
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NoteTagRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class NoteTagsCompanion extends UpdateCompanion<NoteTagRow> {
+  final Value<String> id;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const NoteTagsCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NoteTagsCompanion.insert({
+    required String id,
+    required Uint8List payload,
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload);
+  static Insertable<NoteTagRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NoteTagsCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return NoteTagsCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteTagsCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $NoteVersionsTable extends NoteVersions
+    with TableInfo<$NoteVersionsTable, NoteVersionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NoteVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteIdMeta = const VerificationMeta('noteId');
+  @override
+  late final GeneratedColumn<String> noteId = GeneratedColumn<String>(
+    'note_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES notes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, noteId, payload, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'note_versions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NoteVersionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('note_id')) {
+      context.handle(
+        _noteIdMeta,
+        noteId.isAcceptableOrUnknown(data['note_id']!, _noteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noteIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  NoteVersionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NoteVersionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      noteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note_id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $NoteVersionsTable createAlias(String alias) {
+    return $NoteVersionsTable(attachedDatabase, alias);
+  }
+}
+
+class NoteVersionRow extends DataClass implements Insertable<NoteVersionRow> {
+  final String id;
+  final String noteId;
+  final Uint8List payload;
+  final DateTime createdAt;
+  const NoteVersionRow({
+    required this.id,
+    required this.noteId,
+    required this.payload,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['note_id'] = Variable<String>(noteId);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  NoteVersionsCompanion toCompanion(bool nullToAbsent) {
+    return NoteVersionsCompanion(
+      id: Value(id),
+      noteId: Value(noteId),
+      payload: Value(payload),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory NoteVersionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NoteVersionRow(
+      id: serializer.fromJson<String>(json['id']),
+      noteId: serializer.fromJson<String>(json['noteId']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'noteId': serializer.toJson<String>(noteId),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  NoteVersionRow copyWith({
+    String? id,
+    String? noteId,
+    Uint8List? payload,
+    DateTime? createdAt,
+  }) => NoteVersionRow(
+    id: id ?? this.id,
+    noteId: noteId ?? this.noteId,
+    payload: payload ?? this.payload,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  NoteVersionRow copyWithCompanion(NoteVersionsCompanion data) {
+    return NoteVersionRow(
+      id: data.id.present ? data.id.value : this.id,
+      noteId: data.noteId.present ? data.noteId.value : this.noteId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteVersionRow(')
+          ..write('id: $id, ')
+          ..write('noteId: $noteId, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, noteId, $driftBlobEquality.hash(payload), createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NoteVersionRow &&
+          other.id == this.id &&
+          other.noteId == this.noteId &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.createdAt == this.createdAt);
+}
+
+class NoteVersionsCompanion extends UpdateCompanion<NoteVersionRow> {
+  final Value<String> id;
+  final Value<String> noteId;
+  final Value<Uint8List> payload;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const NoteVersionsCompanion({
+    this.id = const Value.absent(),
+    this.noteId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NoteVersionsCompanion.insert({
+    required String id,
+    required String noteId,
+    required Uint8List payload,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       noteId = Value(noteId),
+       payload = Value(payload),
+       createdAt = Value(createdAt);
+  static Insertable<NoteVersionRow> custom({
+    Expression<String>? id,
+    Expression<String>? noteId,
+    Expression<Uint8List>? payload,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (noteId != null) 'note_id': noteId,
+      if (payload != null) 'payload': payload,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NoteVersionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? noteId,
+    Value<Uint8List>? payload,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return NoteVersionsCompanion(
+      id: id ?? this.id,
+      noteId: noteId ?? this.noteId,
+      payload: payload ?? this.payload,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (noteId.present) {
+      map['note_id'] = Variable<String>(noteId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteVersionsCompanion(')
+          ..write('id: $id, ')
+          ..write('noteId: $noteId, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $NoteLinksTable extends NoteLinks
+    with TableInfo<$NoteLinksTable, NoteLinkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $NoteLinksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceNoteIdMeta = const VerificationMeta(
+    'sourceNoteId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceNoteId = GeneratedColumn<String>(
+    'source_note_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES notes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _targetNoteIdMeta = const VerificationMeta(
+    'targetNoteId',
+  );
+  @override
+  late final GeneratedColumn<String> targetNoteId = GeneratedColumn<String>(
+    'target_note_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES notes (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [sourceNoteId, targetNoteId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'note_links';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<NoteLinkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_note_id')) {
+      context.handle(
+        _sourceNoteIdMeta,
+        sourceNoteId.isAcceptableOrUnknown(
+          data['source_note_id']!,
+          _sourceNoteIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceNoteIdMeta);
+    }
+    if (data.containsKey('target_note_id')) {
+      context.handle(
+        _targetNoteIdMeta,
+        targetNoteId.isAcceptableOrUnknown(
+          data['target_note_id']!,
+          _targetNoteIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetNoteIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {sourceNoteId, targetNoteId};
+  @override
+  NoteLinkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return NoteLinkRow(
+      sourceNoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_note_id'],
+      )!,
+      targetNoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_note_id'],
+      )!,
+    );
+  }
+
+  @override
+  $NoteLinksTable createAlias(String alias) {
+    return $NoteLinksTable(attachedDatabase, alias);
+  }
+}
+
+class NoteLinkRow extends DataClass implements Insertable<NoteLinkRow> {
+  final String sourceNoteId;
+  final String targetNoteId;
+  const NoteLinkRow({required this.sourceNoteId, required this.targetNoteId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_note_id'] = Variable<String>(sourceNoteId);
+    map['target_note_id'] = Variable<String>(targetNoteId);
+    return map;
+  }
+
+  NoteLinksCompanion toCompanion(bool nullToAbsent) {
+    return NoteLinksCompanion(
+      sourceNoteId: Value(sourceNoteId),
+      targetNoteId: Value(targetNoteId),
+    );
+  }
+
+  factory NoteLinkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return NoteLinkRow(
+      sourceNoteId: serializer.fromJson<String>(json['sourceNoteId']),
+      targetNoteId: serializer.fromJson<String>(json['targetNoteId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceNoteId': serializer.toJson<String>(sourceNoteId),
+      'targetNoteId': serializer.toJson<String>(targetNoteId),
+    };
+  }
+
+  NoteLinkRow copyWith({String? sourceNoteId, String? targetNoteId}) =>
+      NoteLinkRow(
+        sourceNoteId: sourceNoteId ?? this.sourceNoteId,
+        targetNoteId: targetNoteId ?? this.targetNoteId,
+      );
+  NoteLinkRow copyWithCompanion(NoteLinksCompanion data) {
+    return NoteLinkRow(
+      sourceNoteId: data.sourceNoteId.present
+          ? data.sourceNoteId.value
+          : this.sourceNoteId,
+      targetNoteId: data.targetNoteId.present
+          ? data.targetNoteId.value
+          : this.targetNoteId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteLinkRow(')
+          ..write('sourceNoteId: $sourceNoteId, ')
+          ..write('targetNoteId: $targetNoteId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(sourceNoteId, targetNoteId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is NoteLinkRow &&
+          other.sourceNoteId == this.sourceNoteId &&
+          other.targetNoteId == this.targetNoteId);
+}
+
+class NoteLinksCompanion extends UpdateCompanion<NoteLinkRow> {
+  final Value<String> sourceNoteId;
+  final Value<String> targetNoteId;
+  final Value<int> rowid;
+  const NoteLinksCompanion({
+    this.sourceNoteId = const Value.absent(),
+    this.targetNoteId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  NoteLinksCompanion.insert({
+    required String sourceNoteId,
+    required String targetNoteId,
+    this.rowid = const Value.absent(),
+  }) : sourceNoteId = Value(sourceNoteId),
+       targetNoteId = Value(targetNoteId);
+  static Insertable<NoteLinkRow> custom({
+    Expression<String>? sourceNoteId,
+    Expression<String>? targetNoteId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceNoteId != null) 'source_note_id': sourceNoteId,
+      if (targetNoteId != null) 'target_note_id': targetNoteId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  NoteLinksCompanion copyWith({
+    Value<String>? sourceNoteId,
+    Value<String>? targetNoteId,
+    Value<int>? rowid,
+  }) {
+    return NoteLinksCompanion(
+      sourceNoteId: sourceNoteId ?? this.sourceNoteId,
+      targetNoteId: targetNoteId ?? this.targetNoteId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceNoteId.present) {
+      map['source_note_id'] = Variable<String>(sourceNoteId.value);
+    }
+    if (targetNoteId.present) {
+      map['target_note_id'] = Variable<String>(targetNoteId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('NoteLinksCompanion(')
+          ..write('sourceNoteId: $sourceNoteId, ')
+          ..write('targetNoteId: $targetNoteId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AttachmentsTable extends Attachments
+    with TableInfo<$AttachmentsTable, AttachmentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AttachmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteIdMeta = const VerificationMeta('noteId');
+  @override
+  late final GeneratedColumn<String> noteId = GeneratedColumn<String>(
+    'note_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES notes (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _metaMeta = const VerificationMeta('meta');
+  @override
+  late final GeneratedColumn<Uint8List> meta = GeneratedColumn<Uint8List>(
+    'meta',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileCipherMeta = const VerificationMeta(
+    'fileCipher',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> fileCipher = GeneratedColumn<Uint8List>(
+    'file_cipher',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fileSizeMeta = const VerificationMeta(
+    'fileSize',
+  );
+  @override
+  late final GeneratedColumn<int> fileSize = GeneratedColumn<int>(
+    'file_size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    noteId,
+    meta,
+    fileCipher,
+    fileSize,
+    syncStatus,
+    createdAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'attachments';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AttachmentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('note_id')) {
+      context.handle(
+        _noteIdMeta,
+        noteId.isAcceptableOrUnknown(data['note_id']!, _noteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noteIdMeta);
+    }
+    if (data.containsKey('meta')) {
+      context.handle(
+        _metaMeta,
+        meta.isAcceptableOrUnknown(data['meta']!, _metaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_metaMeta);
+    }
+    if (data.containsKey('file_cipher')) {
+      context.handle(
+        _fileCipherMeta,
+        fileCipher.isAcceptableOrUnknown(data['file_cipher']!, _fileCipherMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileCipherMeta);
+    }
+    if (data.containsKey('file_size')) {
+      context.handle(
+        _fileSizeMeta,
+        fileSize.isAcceptableOrUnknown(data['file_size']!, _fileSizeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileSizeMeta);
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AttachmentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AttachmentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      noteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note_id'],
+      )!,
+      meta: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}meta'],
+      )!,
+      fileCipher: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}file_cipher'],
+      )!,
+      fileSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}file_size'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $AttachmentsTable createAlias(String alias) {
+    return $AttachmentsTable(attachedDatabase, alias);
+  }
+}
+
+class AttachmentRow extends DataClass implements Insertable<AttachmentRow> {
+  final String id;
+  final String noteId;
+  final Uint8List meta;
+  final Uint8List fileCipher;
+  final int fileSize;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime? deletedAt;
+  const AttachmentRow({
+    required this.id,
+    required this.noteId,
+    required this.meta,
+    required this.fileCipher,
+    required this.fileSize,
+    required this.syncStatus,
+    required this.createdAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['note_id'] = Variable<String>(noteId);
+    map['meta'] = Variable<Uint8List>(meta);
+    map['file_cipher'] = Variable<Uint8List>(fileCipher);
+    map['file_size'] = Variable<int>(fileSize);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  AttachmentsCompanion toCompanion(bool nullToAbsent) {
+    return AttachmentsCompanion(
+      id: Value(id),
+      noteId: Value(noteId),
+      meta: Value(meta),
+      fileCipher: Value(fileCipher),
+      fileSize: Value(fileSize),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory AttachmentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AttachmentRow(
+      id: serializer.fromJson<String>(json['id']),
+      noteId: serializer.fromJson<String>(json['noteId']),
+      meta: serializer.fromJson<Uint8List>(json['meta']),
+      fileCipher: serializer.fromJson<Uint8List>(json['fileCipher']),
+      fileSize: serializer.fromJson<int>(json['fileSize']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'noteId': serializer.toJson<String>(noteId),
+      'meta': serializer.toJson<Uint8List>(meta),
+      'fileCipher': serializer.toJson<Uint8List>(fileCipher),
+      'fileSize': serializer.toJson<int>(fileSize),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  AttachmentRow copyWith({
+    String? id,
+    String? noteId,
+    Uint8List? meta,
+    Uint8List? fileCipher,
+    int? fileSize,
+    String? syncStatus,
+    DateTime? createdAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => AttachmentRow(
+    id: id ?? this.id,
+    noteId: noteId ?? this.noteId,
+    meta: meta ?? this.meta,
+    fileCipher: fileCipher ?? this.fileCipher,
+    fileSize: fileSize ?? this.fileSize,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  AttachmentRow copyWithCompanion(AttachmentsCompanion data) {
+    return AttachmentRow(
+      id: data.id.present ? data.id.value : this.id,
+      noteId: data.noteId.present ? data.noteId.value : this.noteId,
+      meta: data.meta.present ? data.meta.value : this.meta,
+      fileCipher: data.fileCipher.present
+          ? data.fileCipher.value
+          : this.fileCipher,
+      fileSize: data.fileSize.present ? data.fileSize.value : this.fileSize,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttachmentRow(')
+          ..write('id: $id, ')
+          ..write('noteId: $noteId, ')
+          ..write('meta: $meta, ')
+          ..write('fileCipher: $fileCipher, ')
+          ..write('fileSize: $fileSize, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    noteId,
+    $driftBlobEquality.hash(meta),
+    $driftBlobEquality.hash(fileCipher),
+    fileSize,
+    syncStatus,
+    createdAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AttachmentRow &&
+          other.id == this.id &&
+          other.noteId == this.noteId &&
+          $driftBlobEquality.equals(other.meta, this.meta) &&
+          $driftBlobEquality.equals(other.fileCipher, this.fileCipher) &&
+          other.fileSize == this.fileSize &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class AttachmentsCompanion extends UpdateCompanion<AttachmentRow> {
+  final Value<String> id;
+  final Value<String> noteId;
+  final Value<Uint8List> meta;
+  final Value<Uint8List> fileCipher;
+  final Value<int> fileSize;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const AttachmentsCompanion({
+    this.id = const Value.absent(),
+    this.noteId = const Value.absent(),
+    this.meta = const Value.absent(),
+    this.fileCipher = const Value.absent(),
+    this.fileSize = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AttachmentsCompanion.insert({
+    required String id,
+    required String noteId,
+    required Uint8List meta,
+    required Uint8List fileCipher,
+    required int fileSize,
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       noteId = Value(noteId),
+       meta = Value(meta),
+       fileCipher = Value(fileCipher),
+       fileSize = Value(fileSize);
+  static Insertable<AttachmentRow> custom({
+    Expression<String>? id,
+    Expression<String>? noteId,
+    Expression<Uint8List>? meta,
+    Expression<Uint8List>? fileCipher,
+    Expression<int>? fileSize,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (noteId != null) 'note_id': noteId,
+      if (meta != null) 'meta': meta,
+      if (fileCipher != null) 'file_cipher': fileCipher,
+      if (fileSize != null) 'file_size': fileSize,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AttachmentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? noteId,
+    Value<Uint8List>? meta,
+    Value<Uint8List>? fileCipher,
+    Value<int>? fileSize,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return AttachmentsCompanion(
+      id: id ?? this.id,
+      noteId: noteId ?? this.noteId,
+      meta: meta ?? this.meta,
+      fileCipher: fileCipher ?? this.fileCipher,
+      fileSize: fileSize ?? this.fileSize,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (noteId.present) {
+      map['note_id'] = Variable<String>(noteId.value);
+    }
+    if (meta.present) {
+      map['meta'] = Variable<Uint8List>(meta.value);
+    }
+    if (fileCipher.present) {
+      map['file_cipher'] = Variable<Uint8List>(fileCipher.value);
+    }
+    if (fileSize.present) {
+      map['file_size'] = Variable<int>(fileSize.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AttachmentsCompanion(')
+          ..write('id: $id, ')
+          ..write('noteId: $noteId, ')
+          ..write('meta: $meta, ')
+          ..write('fileCipher: $fileCipher, ')
+          ..write('fileSize: $fileSize, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WorkspaceKeyMetadataTable extends WorkspaceKeyMetadata
+    with TableInfo<$WorkspaceKeyMetadataTable, WorkspaceKeyMetadataRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorkspaceKeyMetadataTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -578,70 +2456,102 @@ class $VaultEntriesTable extends VaultEntries
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _serverIdMeta = const VerificationMeta(
-    'serverId',
+  static const VerificationMeta _kdfVersionMeta = const VerificationMeta(
+    'kdfVersion',
   );
   @override
-  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
-    'server_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _noteIdMeta = const VerificationMeta('noteId');
-  @override
-  late final GeneratedColumn<int> noteId = GeneratedColumn<int>(
-    'note_id',
+  late final GeneratedColumn<int> kdfVersion = GeneratedColumn<int>(
+    'kdf_version',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES note_entries (id)',
-    ),
   );
-  static const VerificationMeta _fileCipherMeta = const VerificationMeta(
-    'fileCipher',
+  static const VerificationMeta _kdfMemoryKibMeta = const VerificationMeta(
+    'kdfMemoryKib',
   );
   @override
-  late final GeneratedColumn<Uint8List> fileCipher = GeneratedColumn<Uint8List>(
-    'file_cipher',
+  late final GeneratedColumn<int> kdfMemoryKib = GeneratedColumn<int>(
+    'kdf_memory_kib',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kdfIterationsMeta = const VerificationMeta(
+    'kdfIterations',
+  );
+  @override
+  late final GeneratedColumn<int> kdfIterations = GeneratedColumn<int>(
+    'kdf_iterations',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kdfParallelismMeta = const VerificationMeta(
+    'kdfParallelism',
+  );
+  @override
+  late final GeneratedColumn<int> kdfParallelism = GeneratedColumn<int>(
+    'kdf_parallelism',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  @override
+  late final GeneratedColumn<Uint8List> salt = GeneratedColumn<Uint8List>(
+    'salt',
     aliasedName,
     false,
     type: DriftSqlType.blob,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _nonceMeta = const VerificationMeta('nonce');
+  static const VerificationMeta _wrappedWkMeta = const VerificationMeta(
+    'wrappedWk',
+  );
   @override
-  late final GeneratedColumn<Uint8List> nonce = GeneratedColumn<Uint8List>(
-    'nonce',
+  late final GeneratedColumn<Uint8List> wrappedWk = GeneratedColumn<Uint8List>(
+    'wrapped_wk',
     aliasedName,
     false,
     type: DriftSqlType.blob,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
-    'mimeType',
+  static const VerificationMeta _verifierMeta = const VerificationMeta(
+    'verifier',
   );
   @override
-  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
-    'mime_type',
+  late final GeneratedColumn<Uint8List> verifier = GeneratedColumn<Uint8List>(
+    'verifier',
     aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
   );
-  static const VerificationMeta _fileSizeMeta = const VerificationMeta(
-    'fileSize',
-  );
+  static const VerificationMeta _lockTimeoutSecondsMeta =
+      const VerificationMeta('lockTimeoutSeconds');
   @override
-  late final GeneratedColumn<int> fileSize = GeneratedColumn<int>(
-    'file_size',
+  late final GeneratedColumn<int> lockTimeoutSeconds = GeneratedColumn<int>(
+    'lock_timeout_seconds',
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(600),
+  );
+  static const VerificationMeta _backgroundGraceSecondsMeta =
+      const VerificationMeta('backgroundGraceSeconds');
+  @override
+  late final GeneratedColumn<int> backgroundGraceSeconds = GeneratedColumn<int>(
+    'background_grace_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -658,22 +2568,25 @@ class $VaultEntriesTable extends VaultEntries
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    serverId,
-    noteId,
-    fileCipher,
-    nonce,
-    mimeType,
-    fileSize,
+    kdfVersion,
+    kdfMemoryKib,
+    kdfIterations,
+    kdfParallelism,
+    salt,
+    wrappedWk,
+    verifier,
+    lockTimeoutSeconds,
+    backgroundGraceSeconds,
     createdAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'vault_entries';
+  static const String $name = 'workspace_key_metadata';
   @override
   VerificationContext validateIntegrity(
-    Insertable<VaultEntry> instance, {
+    Insertable<WorkspaceKeyMetadataRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -681,49 +2594,88 @@ class $VaultEntriesTable extends VaultEntries
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('server_id')) {
+    if (data.containsKey('kdf_version')) {
       context.handle(
-        _serverIdMeta,
-        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
-      );
-    }
-    if (data.containsKey('note_id')) {
-      context.handle(
-        _noteIdMeta,
-        noteId.isAcceptableOrUnknown(data['note_id']!, _noteIdMeta),
+        _kdfVersionMeta,
+        kdfVersion.isAcceptableOrUnknown(data['kdf_version']!, _kdfVersionMeta),
       );
     } else if (isInserting) {
-      context.missing(_noteIdMeta);
+      context.missing(_kdfVersionMeta);
     }
-    if (data.containsKey('file_cipher')) {
+    if (data.containsKey('kdf_memory_kib')) {
       context.handle(
-        _fileCipherMeta,
-        fileCipher.isAcceptableOrUnknown(data['file_cipher']!, _fileCipherMeta),
+        _kdfMemoryKibMeta,
+        kdfMemoryKib.isAcceptableOrUnknown(
+          data['kdf_memory_kib']!,
+          _kdfMemoryKibMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_fileCipherMeta);
+      context.missing(_kdfMemoryKibMeta);
     }
-    if (data.containsKey('nonce')) {
+    if (data.containsKey('kdf_iterations')) {
       context.handle(
-        _nonceMeta,
-        nonce.isAcceptableOrUnknown(data['nonce']!, _nonceMeta),
+        _kdfIterationsMeta,
+        kdfIterations.isAcceptableOrUnknown(
+          data['kdf_iterations']!,
+          _kdfIterationsMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_nonceMeta);
+      context.missing(_kdfIterationsMeta);
     }
-    if (data.containsKey('mime_type')) {
+    if (data.containsKey('kdf_parallelism')) {
       context.handle(
-        _mimeTypeMeta,
-        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
-      );
-    }
-    if (data.containsKey('file_size')) {
-      context.handle(
-        _fileSizeMeta,
-        fileSize.isAcceptableOrUnknown(data['file_size']!, _fileSizeMeta),
+        _kdfParallelismMeta,
+        kdfParallelism.isAcceptableOrUnknown(
+          data['kdf_parallelism']!,
+          _kdfParallelismMeta,
+        ),
       );
     } else if (isInserting) {
-      context.missing(_fileSizeMeta);
+      context.missing(_kdfParallelismMeta);
+    }
+    if (data.containsKey('salt')) {
+      context.handle(
+        _saltMeta,
+        salt.isAcceptableOrUnknown(data['salt']!, _saltMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_saltMeta);
+    }
+    if (data.containsKey('wrapped_wk')) {
+      context.handle(
+        _wrappedWkMeta,
+        wrappedWk.isAcceptableOrUnknown(data['wrapped_wk']!, _wrappedWkMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wrappedWkMeta);
+    }
+    if (data.containsKey('verifier')) {
+      context.handle(
+        _verifierMeta,
+        verifier.isAcceptableOrUnknown(data['verifier']!, _verifierMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_verifierMeta);
+    }
+    if (data.containsKey('lock_timeout_seconds')) {
+      context.handle(
+        _lockTimeoutSecondsMeta,
+        lockTimeoutSeconds.isAcceptableOrUnknown(
+          data['lock_timeout_seconds']!,
+          _lockTimeoutSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('background_grace_seconds')) {
+      context.handle(
+        _backgroundGraceSecondsMeta,
+        backgroundGraceSeconds.isAcceptableOrUnknown(
+          data['background_grace_seconds']!,
+          _backgroundGraceSecondsMeta,
+        ),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -737,36 +2689,51 @@ class $VaultEntriesTable extends VaultEntries
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  VaultEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+  WorkspaceKeyMetadataRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return VaultEntry(
+    return WorkspaceKeyMetadataRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      serverId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}server_id'],
-      ),
-      noteId: attachedDatabase.typeMapping.read(
+      kdfVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}note_id'],
+        data['${effectivePrefix}kdf_version'],
       )!,
-      fileCipher: attachedDatabase.typeMapping.read(
-        DriftSqlType.blob,
-        data['${effectivePrefix}file_cipher'],
-      )!,
-      nonce: attachedDatabase.typeMapping.read(
-        DriftSqlType.blob,
-        data['${effectivePrefix}nonce'],
-      )!,
-      mimeType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}mime_type'],
-      ),
-      fileSize: attachedDatabase.typeMapping.read(
+      kdfMemoryKib: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}file_size'],
+        data['${effectivePrefix}kdf_memory_kib'],
+      )!,
+      kdfIterations: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}kdf_iterations'],
+      )!,
+      kdfParallelism: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}kdf_parallelism'],
+      )!,
+      salt: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}salt'],
+      )!,
+      wrappedWk: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}wrapped_wk'],
+      )!,
+      verifier: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}verifier'],
+      )!,
+      lockTimeoutSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lock_timeout_seconds'],
+      )!,
+      backgroundGraceSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}background_grace_seconds'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -776,78 +2743,90 @@ class $VaultEntriesTable extends VaultEntries
   }
 
   @override
-  $VaultEntriesTable createAlias(String alias) {
-    return $VaultEntriesTable(attachedDatabase, alias);
+  $WorkspaceKeyMetadataTable createAlias(String alias) {
+    return $WorkspaceKeyMetadataTable(attachedDatabase, alias);
   }
 }
 
-class VaultEntry extends DataClass implements Insertable<VaultEntry> {
+class WorkspaceKeyMetadataRow extends DataClass
+    implements Insertable<WorkspaceKeyMetadataRow> {
   final int id;
-  final String? serverId;
-  final int noteId;
-  final Uint8List fileCipher;
-  final Uint8List nonce;
-  final String? mimeType;
-  final int fileSize;
+  final int kdfVersion;
+  final int kdfMemoryKib;
+  final int kdfIterations;
+  final int kdfParallelism;
+  final Uint8List salt;
+  final Uint8List wrappedWk;
+  final Uint8List verifier;
+  final int lockTimeoutSeconds;
+
+  /// Mobile background lock grace period (D-026); 0 = immediately.
+  final int backgroundGraceSeconds;
   final DateTime createdAt;
-  const VaultEntry({
+  const WorkspaceKeyMetadataRow({
     required this.id,
-    this.serverId,
-    required this.noteId,
-    required this.fileCipher,
-    required this.nonce,
-    this.mimeType,
-    required this.fileSize,
+    required this.kdfVersion,
+    required this.kdfMemoryKib,
+    required this.kdfIterations,
+    required this.kdfParallelism,
+    required this.salt,
+    required this.wrappedWk,
+    required this.verifier,
+    required this.lockTimeoutSeconds,
+    required this.backgroundGraceSeconds,
     required this.createdAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    if (!nullToAbsent || serverId != null) {
-      map['server_id'] = Variable<String>(serverId);
-    }
-    map['note_id'] = Variable<int>(noteId);
-    map['file_cipher'] = Variable<Uint8List>(fileCipher);
-    map['nonce'] = Variable<Uint8List>(nonce);
-    if (!nullToAbsent || mimeType != null) {
-      map['mime_type'] = Variable<String>(mimeType);
-    }
-    map['file_size'] = Variable<int>(fileSize);
+    map['kdf_version'] = Variable<int>(kdfVersion);
+    map['kdf_memory_kib'] = Variable<int>(kdfMemoryKib);
+    map['kdf_iterations'] = Variable<int>(kdfIterations);
+    map['kdf_parallelism'] = Variable<int>(kdfParallelism);
+    map['salt'] = Variable<Uint8List>(salt);
+    map['wrapped_wk'] = Variable<Uint8List>(wrappedWk);
+    map['verifier'] = Variable<Uint8List>(verifier);
+    map['lock_timeout_seconds'] = Variable<int>(lockTimeoutSeconds);
+    map['background_grace_seconds'] = Variable<int>(backgroundGraceSeconds);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
 
-  VaultEntriesCompanion toCompanion(bool nullToAbsent) {
-    return VaultEntriesCompanion(
+  WorkspaceKeyMetadataCompanion toCompanion(bool nullToAbsent) {
+    return WorkspaceKeyMetadataCompanion(
       id: Value(id),
-      serverId: serverId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverId),
-      noteId: Value(noteId),
-      fileCipher: Value(fileCipher),
-      nonce: Value(nonce),
-      mimeType: mimeType == null && nullToAbsent
-          ? const Value.absent()
-          : Value(mimeType),
-      fileSize: Value(fileSize),
+      kdfVersion: Value(kdfVersion),
+      kdfMemoryKib: Value(kdfMemoryKib),
+      kdfIterations: Value(kdfIterations),
+      kdfParallelism: Value(kdfParallelism),
+      salt: Value(salt),
+      wrappedWk: Value(wrappedWk),
+      verifier: Value(verifier),
+      lockTimeoutSeconds: Value(lockTimeoutSeconds),
+      backgroundGraceSeconds: Value(backgroundGraceSeconds),
       createdAt: Value(createdAt),
     );
   }
 
-  factory VaultEntry.fromJson(
+  factory WorkspaceKeyMetadataRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return VaultEntry(
+    return WorkspaceKeyMetadataRow(
       id: serializer.fromJson<int>(json['id']),
-      serverId: serializer.fromJson<String?>(json['serverId']),
-      noteId: serializer.fromJson<int>(json['noteId']),
-      fileCipher: serializer.fromJson<Uint8List>(json['fileCipher']),
-      nonce: serializer.fromJson<Uint8List>(json['nonce']),
-      mimeType: serializer.fromJson<String?>(json['mimeType']),
-      fileSize: serializer.fromJson<int>(json['fileSize']),
+      kdfVersion: serializer.fromJson<int>(json['kdfVersion']),
+      kdfMemoryKib: serializer.fromJson<int>(json['kdfMemoryKib']),
+      kdfIterations: serializer.fromJson<int>(json['kdfIterations']),
+      kdfParallelism: serializer.fromJson<int>(json['kdfParallelism']),
+      salt: serializer.fromJson<Uint8List>(json['salt']),
+      wrappedWk: serializer.fromJson<Uint8List>(json['wrappedWk']),
+      verifier: serializer.fromJson<Uint8List>(json['verifier']),
+      lockTimeoutSeconds: serializer.fromJson<int>(json['lockTimeoutSeconds']),
+      backgroundGraceSeconds: serializer.fromJson<int>(
+        json['backgroundGraceSeconds'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -856,60 +2835,88 @@ class VaultEntry extends DataClass implements Insertable<VaultEntry> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'serverId': serializer.toJson<String?>(serverId),
-      'noteId': serializer.toJson<int>(noteId),
-      'fileCipher': serializer.toJson<Uint8List>(fileCipher),
-      'nonce': serializer.toJson<Uint8List>(nonce),
-      'mimeType': serializer.toJson<String?>(mimeType),
-      'fileSize': serializer.toJson<int>(fileSize),
+      'kdfVersion': serializer.toJson<int>(kdfVersion),
+      'kdfMemoryKib': serializer.toJson<int>(kdfMemoryKib),
+      'kdfIterations': serializer.toJson<int>(kdfIterations),
+      'kdfParallelism': serializer.toJson<int>(kdfParallelism),
+      'salt': serializer.toJson<Uint8List>(salt),
+      'wrappedWk': serializer.toJson<Uint8List>(wrappedWk),
+      'verifier': serializer.toJson<Uint8List>(verifier),
+      'lockTimeoutSeconds': serializer.toJson<int>(lockTimeoutSeconds),
+      'backgroundGraceSeconds': serializer.toJson<int>(backgroundGraceSeconds),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  VaultEntry copyWith({
+  WorkspaceKeyMetadataRow copyWith({
     int? id,
-    Value<String?> serverId = const Value.absent(),
-    int? noteId,
-    Uint8List? fileCipher,
-    Uint8List? nonce,
-    Value<String?> mimeType = const Value.absent(),
-    int? fileSize,
+    int? kdfVersion,
+    int? kdfMemoryKib,
+    int? kdfIterations,
+    int? kdfParallelism,
+    Uint8List? salt,
+    Uint8List? wrappedWk,
+    Uint8List? verifier,
+    int? lockTimeoutSeconds,
+    int? backgroundGraceSeconds,
     DateTime? createdAt,
-  }) => VaultEntry(
+  }) => WorkspaceKeyMetadataRow(
     id: id ?? this.id,
-    serverId: serverId.present ? serverId.value : this.serverId,
-    noteId: noteId ?? this.noteId,
-    fileCipher: fileCipher ?? this.fileCipher,
-    nonce: nonce ?? this.nonce,
-    mimeType: mimeType.present ? mimeType.value : this.mimeType,
-    fileSize: fileSize ?? this.fileSize,
+    kdfVersion: kdfVersion ?? this.kdfVersion,
+    kdfMemoryKib: kdfMemoryKib ?? this.kdfMemoryKib,
+    kdfIterations: kdfIterations ?? this.kdfIterations,
+    kdfParallelism: kdfParallelism ?? this.kdfParallelism,
+    salt: salt ?? this.salt,
+    wrappedWk: wrappedWk ?? this.wrappedWk,
+    verifier: verifier ?? this.verifier,
+    lockTimeoutSeconds: lockTimeoutSeconds ?? this.lockTimeoutSeconds,
+    backgroundGraceSeconds:
+        backgroundGraceSeconds ?? this.backgroundGraceSeconds,
     createdAt: createdAt ?? this.createdAt,
   );
-  VaultEntry copyWithCompanion(VaultEntriesCompanion data) {
-    return VaultEntry(
+  WorkspaceKeyMetadataRow copyWithCompanion(
+    WorkspaceKeyMetadataCompanion data,
+  ) {
+    return WorkspaceKeyMetadataRow(
       id: data.id.present ? data.id.value : this.id,
-      serverId: data.serverId.present ? data.serverId.value : this.serverId,
-      noteId: data.noteId.present ? data.noteId.value : this.noteId,
-      fileCipher: data.fileCipher.present
-          ? data.fileCipher.value
-          : this.fileCipher,
-      nonce: data.nonce.present ? data.nonce.value : this.nonce,
-      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
-      fileSize: data.fileSize.present ? data.fileSize.value : this.fileSize,
+      kdfVersion: data.kdfVersion.present
+          ? data.kdfVersion.value
+          : this.kdfVersion,
+      kdfMemoryKib: data.kdfMemoryKib.present
+          ? data.kdfMemoryKib.value
+          : this.kdfMemoryKib,
+      kdfIterations: data.kdfIterations.present
+          ? data.kdfIterations.value
+          : this.kdfIterations,
+      kdfParallelism: data.kdfParallelism.present
+          ? data.kdfParallelism.value
+          : this.kdfParallelism,
+      salt: data.salt.present ? data.salt.value : this.salt,
+      wrappedWk: data.wrappedWk.present ? data.wrappedWk.value : this.wrappedWk,
+      verifier: data.verifier.present ? data.verifier.value : this.verifier,
+      lockTimeoutSeconds: data.lockTimeoutSeconds.present
+          ? data.lockTimeoutSeconds.value
+          : this.lockTimeoutSeconds,
+      backgroundGraceSeconds: data.backgroundGraceSeconds.present
+          ? data.backgroundGraceSeconds.value
+          : this.backgroundGraceSeconds,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('VaultEntry(')
+    return (StringBuffer('WorkspaceKeyMetadataRow(')
           ..write('id: $id, ')
-          ..write('serverId: $serverId, ')
-          ..write('noteId: $noteId, ')
-          ..write('fileCipher: $fileCipher, ')
-          ..write('nonce: $nonce, ')
-          ..write('mimeType: $mimeType, ')
-          ..write('fileSize: $fileSize, ')
+          ..write('kdfVersion: $kdfVersion, ')
+          ..write('kdfMemoryKib: $kdfMemoryKib, ')
+          ..write('kdfIterations: $kdfIterations, ')
+          ..write('kdfParallelism: $kdfParallelism, ')
+          ..write('salt: $salt, ')
+          ..write('wrappedWk: $wrappedWk, ')
+          ..write('verifier: $verifier, ')
+          ..write('lockTimeoutSeconds: $lockTimeoutSeconds, ')
+          ..write('backgroundGraceSeconds: $backgroundGraceSeconds, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -918,100 +2925,134 @@ class VaultEntry extends DataClass implements Insertable<VaultEntry> {
   @override
   int get hashCode => Object.hash(
     id,
-    serverId,
-    noteId,
-    $driftBlobEquality.hash(fileCipher),
-    $driftBlobEquality.hash(nonce),
-    mimeType,
-    fileSize,
+    kdfVersion,
+    kdfMemoryKib,
+    kdfIterations,
+    kdfParallelism,
+    $driftBlobEquality.hash(salt),
+    $driftBlobEquality.hash(wrappedWk),
+    $driftBlobEquality.hash(verifier),
+    lockTimeoutSeconds,
+    backgroundGraceSeconds,
     createdAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is VaultEntry &&
+      (other is WorkspaceKeyMetadataRow &&
           other.id == this.id &&
-          other.serverId == this.serverId &&
-          other.noteId == this.noteId &&
-          $driftBlobEquality.equals(other.fileCipher, this.fileCipher) &&
-          $driftBlobEquality.equals(other.nonce, this.nonce) &&
-          other.mimeType == this.mimeType &&
-          other.fileSize == this.fileSize &&
+          other.kdfVersion == this.kdfVersion &&
+          other.kdfMemoryKib == this.kdfMemoryKib &&
+          other.kdfIterations == this.kdfIterations &&
+          other.kdfParallelism == this.kdfParallelism &&
+          $driftBlobEquality.equals(other.salt, this.salt) &&
+          $driftBlobEquality.equals(other.wrappedWk, this.wrappedWk) &&
+          $driftBlobEquality.equals(other.verifier, this.verifier) &&
+          other.lockTimeoutSeconds == this.lockTimeoutSeconds &&
+          other.backgroundGraceSeconds == this.backgroundGraceSeconds &&
           other.createdAt == this.createdAt);
 }
 
-class VaultEntriesCompanion extends UpdateCompanion<VaultEntry> {
+class WorkspaceKeyMetadataCompanion
+    extends UpdateCompanion<WorkspaceKeyMetadataRow> {
   final Value<int> id;
-  final Value<String?> serverId;
-  final Value<int> noteId;
-  final Value<Uint8List> fileCipher;
-  final Value<Uint8List> nonce;
-  final Value<String?> mimeType;
-  final Value<int> fileSize;
+  final Value<int> kdfVersion;
+  final Value<int> kdfMemoryKib;
+  final Value<int> kdfIterations;
+  final Value<int> kdfParallelism;
+  final Value<Uint8List> salt;
+  final Value<Uint8List> wrappedWk;
+  final Value<Uint8List> verifier;
+  final Value<int> lockTimeoutSeconds;
+  final Value<int> backgroundGraceSeconds;
   final Value<DateTime> createdAt;
-  const VaultEntriesCompanion({
+  const WorkspaceKeyMetadataCompanion({
     this.id = const Value.absent(),
-    this.serverId = const Value.absent(),
-    this.noteId = const Value.absent(),
-    this.fileCipher = const Value.absent(),
-    this.nonce = const Value.absent(),
-    this.mimeType = const Value.absent(),
-    this.fileSize = const Value.absent(),
+    this.kdfVersion = const Value.absent(),
+    this.kdfMemoryKib = const Value.absent(),
+    this.kdfIterations = const Value.absent(),
+    this.kdfParallelism = const Value.absent(),
+    this.salt = const Value.absent(),
+    this.wrappedWk = const Value.absent(),
+    this.verifier = const Value.absent(),
+    this.lockTimeoutSeconds = const Value.absent(),
+    this.backgroundGraceSeconds = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
-  VaultEntriesCompanion.insert({
+  WorkspaceKeyMetadataCompanion.insert({
     this.id = const Value.absent(),
-    this.serverId = const Value.absent(),
-    required int noteId,
-    required Uint8List fileCipher,
-    required Uint8List nonce,
-    this.mimeType = const Value.absent(),
-    required int fileSize,
+    required int kdfVersion,
+    required int kdfMemoryKib,
+    required int kdfIterations,
+    required int kdfParallelism,
+    required Uint8List salt,
+    required Uint8List wrappedWk,
+    required Uint8List verifier,
+    this.lockTimeoutSeconds = const Value.absent(),
+    this.backgroundGraceSeconds = const Value.absent(),
     this.createdAt = const Value.absent(),
-  }) : noteId = Value(noteId),
-       fileCipher = Value(fileCipher),
-       nonce = Value(nonce),
-       fileSize = Value(fileSize);
-  static Insertable<VaultEntry> custom({
+  }) : kdfVersion = Value(kdfVersion),
+       kdfMemoryKib = Value(kdfMemoryKib),
+       kdfIterations = Value(kdfIterations),
+       kdfParallelism = Value(kdfParallelism),
+       salt = Value(salt),
+       wrappedWk = Value(wrappedWk),
+       verifier = Value(verifier);
+  static Insertable<WorkspaceKeyMetadataRow> custom({
     Expression<int>? id,
-    Expression<String>? serverId,
-    Expression<int>? noteId,
-    Expression<Uint8List>? fileCipher,
-    Expression<Uint8List>? nonce,
-    Expression<String>? mimeType,
-    Expression<int>? fileSize,
+    Expression<int>? kdfVersion,
+    Expression<int>? kdfMemoryKib,
+    Expression<int>? kdfIterations,
+    Expression<int>? kdfParallelism,
+    Expression<Uint8List>? salt,
+    Expression<Uint8List>? wrappedWk,
+    Expression<Uint8List>? verifier,
+    Expression<int>? lockTimeoutSeconds,
+    Expression<int>? backgroundGraceSeconds,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (serverId != null) 'server_id': serverId,
-      if (noteId != null) 'note_id': noteId,
-      if (fileCipher != null) 'file_cipher': fileCipher,
-      if (nonce != null) 'nonce': nonce,
-      if (mimeType != null) 'mime_type': mimeType,
-      if (fileSize != null) 'file_size': fileSize,
+      if (kdfVersion != null) 'kdf_version': kdfVersion,
+      if (kdfMemoryKib != null) 'kdf_memory_kib': kdfMemoryKib,
+      if (kdfIterations != null) 'kdf_iterations': kdfIterations,
+      if (kdfParallelism != null) 'kdf_parallelism': kdfParallelism,
+      if (salt != null) 'salt': salt,
+      if (wrappedWk != null) 'wrapped_wk': wrappedWk,
+      if (verifier != null) 'verifier': verifier,
+      if (lockTimeoutSeconds != null)
+        'lock_timeout_seconds': lockTimeoutSeconds,
+      if (backgroundGraceSeconds != null)
+        'background_grace_seconds': backgroundGraceSeconds,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
 
-  VaultEntriesCompanion copyWith({
+  WorkspaceKeyMetadataCompanion copyWith({
     Value<int>? id,
-    Value<String?>? serverId,
-    Value<int>? noteId,
-    Value<Uint8List>? fileCipher,
-    Value<Uint8List>? nonce,
-    Value<String?>? mimeType,
-    Value<int>? fileSize,
+    Value<int>? kdfVersion,
+    Value<int>? kdfMemoryKib,
+    Value<int>? kdfIterations,
+    Value<int>? kdfParallelism,
+    Value<Uint8List>? salt,
+    Value<Uint8List>? wrappedWk,
+    Value<Uint8List>? verifier,
+    Value<int>? lockTimeoutSeconds,
+    Value<int>? backgroundGraceSeconds,
     Value<DateTime>? createdAt,
   }) {
-    return VaultEntriesCompanion(
+    return WorkspaceKeyMetadataCompanion(
       id: id ?? this.id,
-      serverId: serverId ?? this.serverId,
-      noteId: noteId ?? this.noteId,
-      fileCipher: fileCipher ?? this.fileCipher,
-      nonce: nonce ?? this.nonce,
-      mimeType: mimeType ?? this.mimeType,
-      fileSize: fileSize ?? this.fileSize,
+      kdfVersion: kdfVersion ?? this.kdfVersion,
+      kdfMemoryKib: kdfMemoryKib ?? this.kdfMemoryKib,
+      kdfIterations: kdfIterations ?? this.kdfIterations,
+      kdfParallelism: kdfParallelism ?? this.kdfParallelism,
+      salt: salt ?? this.salt,
+      wrappedWk: wrappedWk ?? this.wrappedWk,
+      verifier: verifier ?? this.verifier,
+      lockTimeoutSeconds: lockTimeoutSeconds ?? this.lockTimeoutSeconds,
+      backgroundGraceSeconds:
+          backgroundGraceSeconds ?? this.backgroundGraceSeconds,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1022,23 +3063,34 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntry> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (serverId.present) {
-      map['server_id'] = Variable<String>(serverId.value);
+    if (kdfVersion.present) {
+      map['kdf_version'] = Variable<int>(kdfVersion.value);
     }
-    if (noteId.present) {
-      map['note_id'] = Variable<int>(noteId.value);
+    if (kdfMemoryKib.present) {
+      map['kdf_memory_kib'] = Variable<int>(kdfMemoryKib.value);
     }
-    if (fileCipher.present) {
-      map['file_cipher'] = Variable<Uint8List>(fileCipher.value);
+    if (kdfIterations.present) {
+      map['kdf_iterations'] = Variable<int>(kdfIterations.value);
     }
-    if (nonce.present) {
-      map['nonce'] = Variable<Uint8List>(nonce.value);
+    if (kdfParallelism.present) {
+      map['kdf_parallelism'] = Variable<int>(kdfParallelism.value);
     }
-    if (mimeType.present) {
-      map['mime_type'] = Variable<String>(mimeType.value);
+    if (salt.present) {
+      map['salt'] = Variable<Uint8List>(salt.value);
     }
-    if (fileSize.present) {
-      map['file_size'] = Variable<int>(fileSize.value);
+    if (wrappedWk.present) {
+      map['wrapped_wk'] = Variable<Uint8List>(wrappedWk.value);
+    }
+    if (verifier.present) {
+      map['verifier'] = Variable<Uint8List>(verifier.value);
+    }
+    if (lockTimeoutSeconds.present) {
+      map['lock_timeout_seconds'] = Variable<int>(lockTimeoutSeconds.value);
+    }
+    if (backgroundGraceSeconds.present) {
+      map['background_grace_seconds'] = Variable<int>(
+        backgroundGraceSeconds.value,
+      );
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -1048,118 +3100,171 @@ class VaultEntriesCompanion extends UpdateCompanion<VaultEntry> {
 
   @override
   String toString() {
-    return (StringBuffer('VaultEntriesCompanion(')
+    return (StringBuffer('WorkspaceKeyMetadataCompanion(')
           ..write('id: $id, ')
-          ..write('serverId: $serverId, ')
-          ..write('noteId: $noteId, ')
-          ..write('fileCipher: $fileCipher, ')
-          ..write('nonce: $nonce, ')
-          ..write('mimeType: $mimeType, ')
-          ..write('fileSize: $fileSize, ')
+          ..write('kdfVersion: $kdfVersion, ')
+          ..write('kdfMemoryKib: $kdfMemoryKib, ')
+          ..write('kdfIterations: $kdfIterations, ')
+          ..write('kdfParallelism: $kdfParallelism, ')
+          ..write('salt: $salt, ')
+          ..write('wrappedWk: $wrappedWk, ')
+          ..write('verifier: $verifier, ')
+          ..write('lockTimeoutSeconds: $lockTimeoutSeconds, ')
+          ..write('backgroundGraceSeconds: $backgroundGraceSeconds, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 }
 
-class $VaultMetadataTable extends VaultMetadata
-    with TableInfo<$VaultMetadataTable, VaultMetadataData> {
+class $VaultEntriesTable extends VaultEntries
+    with TableInfo<$VaultEntriesTable, VaultEntryRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $VaultMetadataTable(this.attachedDatabase, [this._alias]);
+  $VaultEntriesTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    hasAutoIncrement: true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
-  static const VerificationMeta _saltMeta = const VerificationMeta('salt');
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
   @override
-  late final GeneratedColumn<Uint8List> salt = GeneratedColumn<Uint8List>(
-    'salt',
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
     aliasedName,
     false,
     type: DriftSqlType.blob,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _derivationStrategyMeta =
-      const VerificationMeta('derivationStrategy');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
-  late final GeneratedColumn<String> derivationStrategy =
-      GeneratedColumn<String>(
-        'derivation_strategy',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      );
-  static const VerificationMeta _lockDurationSecondsMeta =
-      const VerificationMeta('lockDurationSeconds');
-  @override
-  late final GeneratedColumn<int> lockDurationSeconds = GeneratedColumn<int>(
-    'lock_duration_seconds',
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(600),
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    salt,
-    derivationStrategy,
-    lockDurationSeconds,
+    payload,
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'vault_metadata';
+  static const String $name = 'vault_entries';
   @override
   VerificationContext validateIntegrity(
-    Insertable<VaultMetadataData> instance, {
+    Insertable<VaultEntryRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
     }
-    if (data.containsKey('salt')) {
+    if (data.containsKey('payload')) {
       context.handle(
-        _saltMeta,
-        salt.isAcceptableOrUnknown(data['salt']!, _saltMeta),
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
       );
     } else if (isInserting) {
-      context.missing(_saltMeta);
+      context.missing(_payloadMeta);
     }
-    if (data.containsKey('derivation_strategy')) {
+    if (data.containsKey('version')) {
       context.handle(
-        _derivationStrategyMeta,
-        derivationStrategy.isAcceptableOrUnknown(
-          data['derivation_strategy']!,
-          _derivationStrategyMeta,
-        ),
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
       );
-    } else if (isInserting) {
-      context.missing(_derivationStrategyMeta);
     }
-    if (data.containsKey('lock_duration_seconds')) {
+    if (data.containsKey('sync_status')) {
       context.handle(
-        _lockDurationSecondsMeta,
-        lockDurationSeconds.isAcceptableOrUnknown(
-          data['lock_duration_seconds']!,
-          _lockDurationSecondsMeta,
-        ),
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
     return context;
@@ -1168,123 +3273,162 @@ class $VaultMetadataTable extends VaultMetadata
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  VaultMetadataData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  VaultEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return VaultMetadataData(
+    return VaultEntryRow(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      salt: attachedDatabase.typeMapping.read(
+      payload: attachedDatabase.typeMapping.read(
         DriftSqlType.blob,
-        data['${effectivePrefix}salt'],
+        data['${effectivePrefix}payload'],
       )!,
-      derivationStrategy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}derivation_strategy'],
-      )!,
-      lockDurationSeconds: attachedDatabase.typeMapping.read(
+      version: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}lock_duration_seconds'],
+        data['${effectivePrefix}version'],
       )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
   @override
-  $VaultMetadataTable createAlias(String alias) {
-    return $VaultMetadataTable(attachedDatabase, alias);
+  $VaultEntriesTable createAlias(String alias) {
+    return $VaultEntriesTable(attachedDatabase, alias);
   }
 }
 
-class VaultMetadataData extends DataClass
-    implements Insertable<VaultMetadataData> {
-  final int id;
-  final Uint8List salt;
-  final String derivationStrategy;
-  final int lockDurationSeconds;
-  const VaultMetadataData({
+class VaultEntryRow extends DataClass implements Insertable<VaultEntryRow> {
+  final String id;
+  final Uint8List payload;
+  final int version;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const VaultEntryRow({
     required this.id,
-    required this.salt,
-    required this.derivationStrategy,
-    required this.lockDurationSeconds,
+    required this.payload,
+    required this.version,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['salt'] = Variable<Uint8List>(salt);
-    map['derivation_strategy'] = Variable<String>(derivationStrategy);
-    map['lock_duration_seconds'] = Variable<int>(lockDurationSeconds);
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     return map;
   }
 
-  VaultMetadataCompanion toCompanion(bool nullToAbsent) {
-    return VaultMetadataCompanion(
+  VaultEntriesCompanion toCompanion(bool nullToAbsent) {
+    return VaultEntriesCompanion(
       id: Value(id),
-      salt: Value(salt),
-      derivationStrategy: Value(derivationStrategy),
-      lockDurationSeconds: Value(lockDurationSeconds),
+      payload: Value(payload),
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
-  factory VaultMetadataData.fromJson(
+  factory VaultEntryRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return VaultMetadataData(
-      id: serializer.fromJson<int>(json['id']),
-      salt: serializer.fromJson<Uint8List>(json['salt']),
-      derivationStrategy: serializer.fromJson<String>(
-        json['derivationStrategy'],
-      ),
-      lockDurationSeconds: serializer.fromJson<int>(
-        json['lockDurationSeconds'],
-      ),
+    return VaultEntryRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'salt': serializer.toJson<Uint8List>(salt),
-      'derivationStrategy': serializer.toJson<String>(derivationStrategy),
-      'lockDurationSeconds': serializer.toJson<int>(lockDurationSeconds),
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
-  VaultMetadataData copyWith({
-    int? id,
-    Uint8List? salt,
-    String? derivationStrategy,
-    int? lockDurationSeconds,
-  }) => VaultMetadataData(
+  VaultEntryRow copyWith({
+    String? id,
+    Uint8List? payload,
+    int? version,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => VaultEntryRow(
     id: id ?? this.id,
-    salt: salt ?? this.salt,
-    derivationStrategy: derivationStrategy ?? this.derivationStrategy,
-    lockDurationSeconds: lockDurationSeconds ?? this.lockDurationSeconds,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
-  VaultMetadataData copyWithCompanion(VaultMetadataCompanion data) {
-    return VaultMetadataData(
+  VaultEntryRow copyWithCompanion(VaultEntriesCompanion data) {
+    return VaultEntryRow(
       id: data.id.present ? data.id.value : this.id,
-      salt: data.salt.present ? data.salt.value : this.salt,
-      derivationStrategy: data.derivationStrategy.present
-          ? data.derivationStrategy.value
-          : this.derivationStrategy,
-      lockDurationSeconds: data.lockDurationSeconds.present
-          ? data.lockDurationSeconds.value
-          : this.lockDurationSeconds,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('VaultMetadataData(')
+    return (StringBuffer('VaultEntryRow(')
           ..write('id: $id, ')
-          ..write('salt: $salt, ')
-          ..write('derivationStrategy: $derivationStrategy, ')
-          ..write('lockDurationSeconds: $lockDurationSeconds')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -1292,64 +3436,97 @@ class VaultMetadataData extends DataClass
   @override
   int get hashCode => Object.hash(
     id,
-    $driftBlobEquality.hash(salt),
-    derivationStrategy,
-    lockDurationSeconds,
+    $driftBlobEquality.hash(payload),
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is VaultMetadataData &&
+      (other is VaultEntryRow &&
           other.id == this.id &&
-          $driftBlobEquality.equals(other.salt, this.salt) &&
-          other.derivationStrategy == this.derivationStrategy &&
-          other.lockDurationSeconds == this.lockDurationSeconds);
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
 }
 
-class VaultMetadataCompanion extends UpdateCompanion<VaultMetadataData> {
-  final Value<int> id;
-  final Value<Uint8List> salt;
-  final Value<String> derivationStrategy;
-  final Value<int> lockDurationSeconds;
-  const VaultMetadataCompanion({
+class VaultEntriesCompanion extends UpdateCompanion<VaultEntryRow> {
+  final Value<String> id;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const VaultEntriesCompanion({
     this.id = const Value.absent(),
-    this.salt = const Value.absent(),
-    this.derivationStrategy = const Value.absent(),
-    this.lockDurationSeconds = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
-  VaultMetadataCompanion.insert({
-    this.id = const Value.absent(),
-    required Uint8List salt,
-    required String derivationStrategy,
-    this.lockDurationSeconds = const Value.absent(),
-  }) : salt = Value(salt),
-       derivationStrategy = Value(derivationStrategy);
-  static Insertable<VaultMetadataData> custom({
-    Expression<int>? id,
-    Expression<Uint8List>? salt,
-    Expression<String>? derivationStrategy,
-    Expression<int>? lockDurationSeconds,
+  VaultEntriesCompanion.insert({
+    required String id,
+    required Uint8List payload,
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload);
+  static Insertable<VaultEntryRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (salt != null) 'salt': salt,
-      if (derivationStrategy != null) 'derivation_strategy': derivationStrategy,
-      if (lockDurationSeconds != null)
-        'lock_duration_seconds': lockDurationSeconds,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
-  VaultMetadataCompanion copyWith({
-    Value<int>? id,
-    Value<Uint8List>? salt,
-    Value<String>? derivationStrategy,
-    Value<int>? lockDurationSeconds,
+  VaultEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
   }) {
-    return VaultMetadataCompanion(
+    return VaultEntriesCompanion(
       id: id ?? this.id,
-      salt: salt ?? this.salt,
-      derivationStrategy: derivationStrategy ?? this.derivationStrategy,
-      lockDurationSeconds: lockDurationSeconds ?? this.lockDurationSeconds,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -1357,27 +3534,2303 @@ class VaultMetadataCompanion extends UpdateCompanion<VaultMetadataData> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
     }
-    if (salt.present) {
-      map['salt'] = Variable<Uint8List>(salt.value);
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
     }
-    if (derivationStrategy.present) {
-      map['derivation_strategy'] = Variable<String>(derivationStrategy.value);
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
     }
-    if (lockDurationSeconds.present) {
-      map['lock_duration_seconds'] = Variable<int>(lockDurationSeconds.value);
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('VaultMetadataCompanion(')
+    return (StringBuffer('VaultEntriesCompanion(')
           ..write('id: $id, ')
-          ..write('salt: $salt, ')
-          ..write('derivationStrategy: $derivationStrategy, ')
-          ..write('lockDurationSeconds: $lockDurationSeconds')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VaultTagsTable extends VaultTags
+    with TableInfo<$VaultTagsTable, VaultTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VaultTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    payload,
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vault_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VaultTagRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VaultTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VaultTagRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $VaultTagsTable createAlias(String alias) {
+    return $VaultTagsTable(attachedDatabase, alias);
+  }
+}
+
+class VaultTagRow extends DataClass implements Insertable<VaultTagRow> {
+  final String id;
+  final Uint8List payload;
+  final int version;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const VaultTagRow({
+    required this.id,
+    required this.payload,
+    required this.version,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  VaultTagsCompanion toCompanion(bool nullToAbsent) {
+    return VaultTagsCompanion(
+      id: Value(id),
+      payload: Value(payload),
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory VaultTagRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VaultTagRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  VaultTagRow copyWith({
+    String? id,
+    Uint8List? payload,
+    int? version,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => VaultTagRow(
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  VaultTagRow copyWithCompanion(VaultTagsCompanion data) {
+    return VaultTagRow(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultTagRow(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(payload),
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VaultTagRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class VaultTagsCompanion extends UpdateCompanion<VaultTagRow> {
+  final Value<String> id;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const VaultTagsCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VaultTagsCompanion.insert({
+    required String id,
+    required Uint8List payload,
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload);
+  static Insertable<VaultTagRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VaultTagsCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return VaultTagsCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultTagsCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TasksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    payload,
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $TasksTable createAlias(String alias) {
+    return $TasksTable(attachedDatabase, alias);
+  }
+}
+
+class TaskRow extends DataClass implements Insertable<TaskRow> {
+  final String id;
+  final Uint8List payload;
+  final int version;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const TaskRow({
+    required this.id,
+    required this.payload,
+    required this.version,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  TasksCompanion toCompanion(bool nullToAbsent) {
+    return TasksCompanion(
+      id: Value(id),
+      payload: Value(payload),
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory TaskRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  TaskRow copyWith({
+    String? id,
+    Uint8List? payload,
+    int? version,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => TaskRow(
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  TaskRow copyWithCompanion(TasksCompanion data) {
+    return TaskRow(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskRow(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(payload),
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TasksCompanion extends UpdateCompanion<TaskRow> {
+  final Value<String> id;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const TasksCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TasksCompanion.insert({
+    required String id,
+    required Uint8List payload,
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload);
+  static Insertable<TaskRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TasksCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return TasksCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasksCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TaskTagsTable extends TaskTags
+    with TableInfo<$TaskTagsTable, TaskTagRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TaskTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    payload,
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskTagRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskTagRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskTagRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $TaskTagsTable createAlias(String alias) {
+    return $TaskTagsTable(attachedDatabase, alias);
+  }
+}
+
+class TaskTagRow extends DataClass implements Insertable<TaskTagRow> {
+  final String id;
+  final Uint8List payload;
+  final int version;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const TaskTagRow({
+    required this.id,
+    required this.payload,
+    required this.version,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  TaskTagsCompanion toCompanion(bool nullToAbsent) {
+    return TaskTagsCompanion(
+      id: Value(id),
+      payload: Value(payload),
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory TaskTagRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskTagRow(
+      id: serializer.fromJson<String>(json['id']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  TaskTagRow copyWith({
+    String? id,
+    Uint8List? payload,
+    int? version,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => TaskTagRow(
+    id: id ?? this.id,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  TaskTagRow copyWithCompanion(TaskTagsCompanion data) {
+    return TaskTagRow(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTagRow(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(payload),
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskTagRow &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TaskTagsCompanion extends UpdateCompanion<TaskTagRow> {
+  final Value<String> id;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const TaskTagsCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TaskTagsCompanion.insert({
+    required String id,
+    required Uint8List payload,
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       payload = Value(payload);
+  static Insertable<TaskTagRow> custom({
+    Expression<String>? id,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TaskTagsCompanion copyWith({
+    Value<String>? id,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return TaskTagsCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTagsCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LinksTable extends Links with TableInfo<$LinksTable, LinkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LinksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _sourceTypeMeta = const VerificationMeta(
+    'sourceType',
+  );
+  @override
+  late final GeneratedColumn<String> sourceType = GeneratedColumn<String>(
+    'source_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetTypeMeta = const VerificationMeta(
+    'targetType',
+  );
+  @override
+  late final GeneratedColumn<String> targetType = GeneratedColumn<String>(
+    'target_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    sourceType,
+    sourceId,
+    targetType,
+    targetId,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'links';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LinkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('source_type')) {
+      context.handle(
+        _sourceTypeMeta,
+        sourceType.isAcceptableOrUnknown(data['source_type']!, _sourceTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceTypeMeta);
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceIdMeta);
+    }
+    if (data.containsKey('target_type')) {
+      context.handle(
+        _targetTypeMeta,
+        targetType.isAcceptableOrUnknown(data['target_type']!, _targetTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetTypeMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {
+    sourceType,
+    sourceId,
+    targetType,
+    targetId,
+  };
+  @override
+  LinkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LinkRow(
+      sourceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_type'],
+      )!,
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      )!,
+      targetType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_type'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LinksTable createAlias(String alias) {
+    return $LinksTable(attachedDatabase, alias);
+  }
+}
+
+class LinkRow extends DataClass implements Insertable<LinkRow> {
+  final String sourceType;
+  final String sourceId;
+  final String targetType;
+  final String targetId;
+  final DateTime createdAt;
+  const LinkRow({
+    required this.sourceType,
+    required this.sourceId,
+    required this.targetType,
+    required this.targetId,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['source_type'] = Variable<String>(sourceType);
+    map['source_id'] = Variable<String>(sourceId);
+    map['target_type'] = Variable<String>(targetType);
+    map['target_id'] = Variable<String>(targetId);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  LinksCompanion toCompanion(bool nullToAbsent) {
+    return LinksCompanion(
+      sourceType: Value(sourceType),
+      sourceId: Value(sourceId),
+      targetType: Value(targetType),
+      targetId: Value(targetId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LinkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LinkRow(
+      sourceType: serializer.fromJson<String>(json['sourceType']),
+      sourceId: serializer.fromJson<String>(json['sourceId']),
+      targetType: serializer.fromJson<String>(json['targetType']),
+      targetId: serializer.fromJson<String>(json['targetId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'sourceType': serializer.toJson<String>(sourceType),
+      'sourceId': serializer.toJson<String>(sourceId),
+      'targetType': serializer.toJson<String>(targetType),
+      'targetId': serializer.toJson<String>(targetId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  LinkRow copyWith({
+    String? sourceType,
+    String? sourceId,
+    String? targetType,
+    String? targetId,
+    DateTime? createdAt,
+  }) => LinkRow(
+    sourceType: sourceType ?? this.sourceType,
+    sourceId: sourceId ?? this.sourceId,
+    targetType: targetType ?? this.targetType,
+    targetId: targetId ?? this.targetId,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  LinkRow copyWithCompanion(LinksCompanion data) {
+    return LinkRow(
+      sourceType: data.sourceType.present
+          ? data.sourceType.value
+          : this.sourceType,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
+      targetType: data.targetType.present
+          ? data.targetType.value
+          : this.targetType,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinkRow(')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(sourceType, sourceId, targetType, targetId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LinkRow &&
+          other.sourceType == this.sourceType &&
+          other.sourceId == this.sourceId &&
+          other.targetType == this.targetType &&
+          other.targetId == this.targetId &&
+          other.createdAt == this.createdAt);
+}
+
+class LinksCompanion extends UpdateCompanion<LinkRow> {
+  final Value<String> sourceType;
+  final Value<String> sourceId;
+  final Value<String> targetType;
+  final Value<String> targetId;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const LinksCompanion({
+    this.sourceType = const Value.absent(),
+    this.sourceId = const Value.absent(),
+    this.targetType = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LinksCompanion.insert({
+    required String sourceType,
+    required String sourceId,
+    required String targetType,
+    required String targetId,
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : sourceType = Value(sourceType),
+       sourceId = Value(sourceId),
+       targetType = Value(targetType),
+       targetId = Value(targetId);
+  static Insertable<LinkRow> custom({
+    Expression<String>? sourceType,
+    Expression<String>? sourceId,
+    Expression<String>? targetType,
+    Expression<String>? targetId,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (sourceType != null) 'source_type': sourceType,
+      if (sourceId != null) 'source_id': sourceId,
+      if (targetType != null) 'target_type': targetType,
+      if (targetId != null) 'target_id': targetId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LinksCompanion copyWith({
+    Value<String>? sourceType,
+    Value<String>? sourceId,
+    Value<String>? targetType,
+    Value<String>? targetId,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return LinksCompanion(
+      sourceType: sourceType ?? this.sourceType,
+      sourceId: sourceId ?? this.sourceId,
+      targetType: targetType ?? this.targetType,
+      targetId: targetId ?? this.targetId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (sourceType.present) {
+      map['source_type'] = Variable<String>(sourceType.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
+    if (targetType.present) {
+      map['target_type'] = Variable<String>(targetType.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LinksCompanion(')
+          ..write('sourceType: $sourceType, ')
+          ..write('sourceId: $sourceId, ')
+          ..write('targetType: $targetType, ')
+          ..write('targetId: $targetId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FinanceRecordsTable extends FinanceRecords
+    with TableInfo<$FinanceRecordsTable, FinanceRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FinanceRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> payload = GeneratedColumn<Uint8List>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    entityType,
+    payload,
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'finance_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinanceRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FinanceRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinanceRecordRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}payload'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $FinanceRecordsTable createAlias(String alias) {
+    return $FinanceRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class FinanceRecordRow extends DataClass
+    implements Insertable<FinanceRecordRow> {
+  final String id;
+  final String entityType;
+  final Uint8List payload;
+  final int version;
+  final String syncStatus;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  const FinanceRecordRow({
+    required this.id,
+    required this.entityType,
+    required this.payload,
+    required this.version,
+    required this.syncStatus,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['entity_type'] = Variable<String>(entityType);
+    map['payload'] = Variable<Uint8List>(payload);
+    map['version'] = Variable<int>(version);
+    map['sync_status'] = Variable<String>(syncStatus);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  FinanceRecordsCompanion toCompanion(bool nullToAbsent) {
+    return FinanceRecordsCompanion(
+      id: Value(id),
+      entityType: Value(entityType),
+      payload: Value(payload),
+      version: Value(version),
+      syncStatus: Value(syncStatus),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory FinanceRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinanceRecordRow(
+      id: serializer.fromJson<String>(json['id']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      payload: serializer.fromJson<Uint8List>(json['payload']),
+      version: serializer.fromJson<int>(json['version']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'entityType': serializer.toJson<String>(entityType),
+      'payload': serializer.toJson<Uint8List>(payload),
+      'version': serializer.toJson<int>(version),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  FinanceRecordRow copyWith({
+    String? id,
+    String? entityType,
+    Uint8List? payload,
+    int? version,
+    String? syncStatus,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => FinanceRecordRow(
+    id: id ?? this.id,
+    entityType: entityType ?? this.entityType,
+    payload: payload ?? this.payload,
+    version: version ?? this.version,
+    syncStatus: syncStatus ?? this.syncStatus,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  FinanceRecordRow copyWithCompanion(FinanceRecordsCompanion data) {
+    return FinanceRecordRow(
+      id: data.id.present ? data.id.value : this.id,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      version: data.version.present ? data.version.value : this.version,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceRecordRow(')
+          ..write('id: $id, ')
+          ..write('entityType: $entityType, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    entityType,
+    $driftBlobEquality.hash(payload),
+    version,
+    syncStatus,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinanceRecordRow &&
+          other.id == this.id &&
+          other.entityType == this.entityType &&
+          $driftBlobEquality.equals(other.payload, this.payload) &&
+          other.version == this.version &&
+          other.syncStatus == this.syncStatus &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class FinanceRecordsCompanion extends UpdateCompanion<FinanceRecordRow> {
+  final Value<String> id;
+  final Value<String> entityType;
+  final Value<Uint8List> payload;
+  final Value<int> version;
+  final Value<String> syncStatus;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<int> rowid;
+  const FinanceRecordsCompanion({
+    this.id = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FinanceRecordsCompanion.insert({
+    required String id,
+    required String entityType,
+    required Uint8List payload,
+    this.version = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       entityType = Value(entityType),
+       payload = Value(payload);
+  static Insertable<FinanceRecordRow> custom({
+    Expression<String>? id,
+    Expression<String>? entityType,
+    Expression<Uint8List>? payload,
+    Expression<int>? version,
+    Expression<String>? syncStatus,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (entityType != null) 'entity_type': entityType,
+      if (payload != null) 'payload': payload,
+      if (version != null) 'version': version,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FinanceRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? entityType,
+    Value<Uint8List>? payload,
+    Value<int>? version,
+    Value<String>? syncStatus,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return FinanceRecordsCompanion(
+      id: id ?? this.id,
+      entityType: entityType ?? this.entityType,
+      payload: payload ?? this.payload,
+      version: version ?? this.version,
+      syncStatus: syncStatus ?? this.syncStatus,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<Uint8List>(payload.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('entityType: $entityType, ')
+          ..write('payload: $payload, ')
+          ..write('version: $version, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -1386,104 +5839,161 @@ class VaultMetadataCompanion extends UpdateCompanion<VaultMetadataData> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
-  late final $NoteEntriesTable noteEntries = $NoteEntriesTable(this);
+  late final $NotesTable notes = $NotesTable(this);
+  late final $NoteFoldersTable noteFolders = $NoteFoldersTable(this);
+  late final $NoteTagsTable noteTags = $NoteTagsTable(this);
+  late final $NoteVersionsTable noteVersions = $NoteVersionsTable(this);
+  late final $NoteLinksTable noteLinks = $NoteLinksTable(this);
+  late final $AttachmentsTable attachments = $AttachmentsTable(this);
+  late final $WorkspaceKeyMetadataTable workspaceKeyMetadata =
+      $WorkspaceKeyMetadataTable(this);
   late final $VaultEntriesTable vaultEntries = $VaultEntriesTable(this);
-  late final $VaultMetadataTable vaultMetadata = $VaultMetadataTable(this);
+  late final $VaultTagsTable vaultTags = $VaultTagsTable(this);
+  late final $TasksTable tasks = $TasksTable(this);
+  late final $TaskTagsTable taskTags = $TaskTagsTable(this);
+  late final $LinksTable links = $LinksTable(this);
+  late final $FinanceRecordsTable financeRecords = $FinanceRecordsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    noteEntries,
+    notes,
+    noteFolders,
+    noteTags,
+    noteVersions,
+    noteLinks,
+    attachments,
+    workspaceKeyMetadata,
     vaultEntries,
-    vaultMetadata,
+    vaultTags,
+    tasks,
+    taskTags,
+    links,
+    financeRecords,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'notes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('note_versions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'notes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('note_links', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'notes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('note_links', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'notes',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('attachments', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
-typedef $$NoteEntriesTableCreateCompanionBuilder =
-    NoteEntriesCompanion Function({
-      Value<int> id,
-      Value<String?> serverId,
-      required Uint8List titleCipher,
-      required Uint8List contentCipher,
-      required Uint8List nonce,
+typedef $$NotesTableCreateCompanionBuilder =
+    NotesCompanion Function({
+      required String id,
+      required Uint8List payload,
       Value<int> version,
+      Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
-      Value<bool> isSynced,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
     });
-typedef $$NoteEntriesTableUpdateCompanionBuilder =
-    NoteEntriesCompanion Function({
-      Value<int> id,
-      Value<String?> serverId,
-      Value<Uint8List> titleCipher,
-      Value<Uint8List> contentCipher,
-      Value<Uint8List> nonce,
+typedef $$NotesTableUpdateCompanionBuilder =
+    NotesCompanion Function({
+      Value<String> id,
+      Value<Uint8List> payload,
       Value<int> version,
+      Value<String> syncStatus,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
-      Value<bool> isSynced,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
     });
 
-final class $$NoteEntriesTableReferences
-    extends BaseReferences<_$AppDatabase, $NoteEntriesTable, NoteEntry> {
-  $$NoteEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+final class $$NotesTableReferences
+    extends BaseReferences<_$AppDatabase, $NotesTable, NoteRow> {
+  $$NotesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$VaultEntriesTable, List<VaultEntry>>
-  _vaultEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.vaultEntries,
-    aliasName: $_aliasNameGenerator(db.noteEntries.id, db.vaultEntries.noteId),
+  static MultiTypedResultKey<$NoteVersionsTable, List<NoteVersionRow>>
+  _noteVersionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.noteVersions,
+    aliasName: $_aliasNameGenerator(db.notes.id, db.noteVersions.noteId),
   );
 
-  $$VaultEntriesTableProcessedTableManager get vaultEntriesRefs {
-    final manager = $$VaultEntriesTableTableManager(
+  $$NoteVersionsTableProcessedTableManager get noteVersionsRefs {
+    final manager = $$NoteVersionsTableTableManager(
       $_db,
-      $_db.vaultEntries,
-    ).filter((f) => f.noteId.id.sqlEquals($_itemColumn<int>('id')!));
+      $_db.noteVersions,
+    ).filter((f) => f.noteId.id.sqlEquals($_itemColumn<String>('id')!));
 
-    final cache = $_typedResult.readTableOrNull(_vaultEntriesRefsTable($_db));
+    final cache = $_typedResult.readTableOrNull(_noteVersionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AttachmentsTable, List<AttachmentRow>>
+  _attachmentsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.attachments,
+    aliasName: $_aliasNameGenerator(db.notes.id, db.attachments.noteId),
+  );
+
+  $$AttachmentsTableProcessedTableManager get attachmentsRefs {
+    final manager = $$AttachmentsTableTableManager(
+      $_db,
+      $_db.attachments,
+    ).filter((f) => f.noteId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_attachmentsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
 
-class $$NoteEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $NoteEntriesTable> {
-  $$NoteEntriesTableFilterComposer({
+class $$NotesTableFilterComposer extends Composer<_$AppDatabase, $NotesTable> {
+  $$NotesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<Uint8List> get titleCipher => $composableBuilder(
-    column: $table.titleCipher,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<Uint8List> get contentCipher => $composableBuilder(
-    column: $table.contentCipher,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<Uint8List> get nonce => $composableBuilder(
-    column: $table.nonce,
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
     builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<int> get version => $composableBuilder(
     column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1497,27 +6007,52 @@ class $$NoteEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get isSynced => $composableBuilder(
-    column: $table.isSynced,
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
-  Expression<bool> vaultEntriesRefs(
-    Expression<bool> Function($$VaultEntriesTableFilterComposer f) f,
+  Expression<bool> noteVersionsRefs(
+    Expression<bool> Function($$NoteVersionsTableFilterComposer f) f,
   ) {
-    final $$VaultEntriesTableFilterComposer composer = $composerBuilder(
+    final $$NoteVersionsTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.vaultEntries,
+      referencedTable: $db.noteVersions,
       getReferencedColumn: (t) => t.noteId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$VaultEntriesTableFilterComposer(
+          }) => $$NoteVersionsTableFilterComposer(
             $db: $db,
-            $table: $db.vaultEntries,
+            $table: $db.noteVersions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> attachmentsRefs(
+    Expression<bool> Function($$AttachmentsTableFilterComposer f) f,
+  ) {
+    final $$AttachmentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.noteId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttachmentsTableFilterComposer(
+            $db: $db,
+            $table: $db.attachments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1528,42 +6063,32 @@ class $$NoteEntriesTableFilterComposer
   }
 }
 
-class $$NoteEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $NoteEntriesTable> {
-  $$NoteEntriesTableOrderingComposer({
+class $$NotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $NotesTable> {
+  $$NotesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<Uint8List> get titleCipher => $composableBuilder(
-    column: $table.titleCipher,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<Uint8List> get contentCipher => $composableBuilder(
-    column: $table.contentCipher,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<Uint8List> get nonce => $composableBuilder(
-    column: $table.nonce,
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
     builder: (column) => ColumnOrderings(column),
   );
 
   ColumnOrderings<int> get version => $composableBuilder(
     column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1577,42 +6102,34 @@ class $$NoteEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get isSynced => $composableBuilder(
-    column: $table.isSynced,
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$NoteEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $NoteEntriesTable> {
-  $$NoteEntriesTableAnnotationComposer({
+class $$NotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NotesTable> {
+  $$NotesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get serverId =>
-      $composableBuilder(column: $table.serverId, builder: (column) => column);
-
-  GeneratedColumn<Uint8List> get titleCipher => $composableBuilder(
-    column: $table.titleCipher,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<Uint8List> get contentCipher => $composableBuilder(
-    column: $table.contentCipher,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<Uint8List> get nonce =>
-      $composableBuilder(column: $table.nonce, builder: (column) => column);
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
 
   GeneratedColumn<int> get version =>
       $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -1620,25 +6137,50 @@ class $$NoteEntriesTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  GeneratedColumn<bool> get isSynced =>
-      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
-  Expression<T> vaultEntriesRefs<T extends Object>(
-    Expression<T> Function($$VaultEntriesTableAnnotationComposer a) f,
+  Expression<T> noteVersionsRefs<T extends Object>(
+    Expression<T> Function($$NoteVersionsTableAnnotationComposer a) f,
   ) {
-    final $$VaultEntriesTableAnnotationComposer composer = $composerBuilder(
+    final $$NoteVersionsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.vaultEntries,
+      referencedTable: $db.noteVersions,
       getReferencedColumn: (t) => t.noteId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$VaultEntriesTableAnnotationComposer(
+          }) => $$NoteVersionsTableAnnotationComposer(
             $db: $db,
-            $table: $db.vaultEntries,
+            $table: $db.noteVersions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> attachmentsRefs<T extends Object>(
+    Expression<T> Function($$AttachmentsTableAnnotationComposer a) f,
+  ) {
+    final $$AttachmentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.attachments,
+      getReferencedColumn: (t) => t.noteId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttachmentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.attachments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1649,170 +6191,661 @@ class $$NoteEntriesTableAnnotationComposer
   }
 }
 
-class $$NoteEntriesTableTableManager
+class $$NotesTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $NoteEntriesTable,
-          NoteEntry,
-          $$NoteEntriesTableFilterComposer,
-          $$NoteEntriesTableOrderingComposer,
-          $$NoteEntriesTableAnnotationComposer,
-          $$NoteEntriesTableCreateCompanionBuilder,
-          $$NoteEntriesTableUpdateCompanionBuilder,
-          (NoteEntry, $$NoteEntriesTableReferences),
-          NoteEntry,
-          PrefetchHooks Function({bool vaultEntriesRefs})
+          $NotesTable,
+          NoteRow,
+          $$NotesTableFilterComposer,
+          $$NotesTableOrderingComposer,
+          $$NotesTableAnnotationComposer,
+          $$NotesTableCreateCompanionBuilder,
+          $$NotesTableUpdateCompanionBuilder,
+          (NoteRow, $$NotesTableReferences),
+          NoteRow,
+          PrefetchHooks Function({bool noteVersionsRefs, bool attachmentsRefs})
         > {
-  $$NoteEntriesTableTableManager(_$AppDatabase db, $NoteEntriesTable table)
+  $$NotesTableTableManager(_$AppDatabase db, $NotesTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$NoteEntriesTableFilterComposer($db: db, $table: table),
+              $$NotesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$NoteEntriesTableOrderingComposer($db: db, $table: table),
+              $$NotesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$NoteEntriesTableAnnotationComposer($db: db, $table: table),
+              $$NotesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                Value<String?> serverId = const Value.absent(),
-                Value<Uint8List> titleCipher = const Value.absent(),
-                Value<Uint8List> contentCipher = const Value.absent(),
-                Value<Uint8List> nonce = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
                 Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> isSynced = const Value.absent(),
-              }) => NoteEntriesCompanion(
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NotesCompanion(
                 id: id,
-                serverId: serverId,
-                titleCipher: titleCipher,
-                contentCipher: contentCipher,
-                nonce: nonce,
+                payload: payload,
                 version: version,
+                syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                isSynced: isSynced,
+                deletedAt: deletedAt,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                Value<String?> serverId = const Value.absent(),
-                required Uint8List titleCipher,
-                required Uint8List contentCipher,
-                required Uint8List nonce,
+                required String id,
+                required Uint8List payload,
                 Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<bool> isSynced = const Value.absent(),
-              }) => NoteEntriesCompanion.insert(
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NotesCompanion.insert(
                 id: id,
-                serverId: serverId,
-                titleCipher: titleCipher,
-                contentCipher: contentCipher,
-                nonce: nonce,
+                payload: payload,
                 version: version,
+                syncStatus: syncStatus,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
-                isSynced: isSynced,
+                deletedAt: deletedAt,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable(table),
-                  $$NoteEntriesTableReferences(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable(table), $$NotesTableReferences(db, table, e)),
               )
               .toList(),
-          prefetchHooksCallback: ({vaultEntriesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (vaultEntriesRefs) db.vaultEntries],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (vaultEntriesRefs)
-                    await $_getPrefetchedData<
-                      NoteEntry,
-                      $NoteEntriesTable,
-                      VaultEntry
-                    >(
-                      currentTable: table,
-                      referencedTable: $$NoteEntriesTableReferences
-                          ._vaultEntriesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$NoteEntriesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).vaultEntriesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.noteId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({noteVersionsRefs = false, attachmentsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (noteVersionsRefs) db.noteVersions,
+                    if (attachmentsRefs) db.attachments,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (noteVersionsRefs)
+                        await $_getPrefetchedData<
+                          NoteRow,
+                          $NotesTable,
+                          NoteVersionRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$NotesTableReferences
+                              ._noteVersionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$NotesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).noteVersionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.noteId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (attachmentsRefs)
+                        await $_getPrefetchedData<
+                          NoteRow,
+                          $NotesTable,
+                          AttachmentRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$NotesTableReferences
+                              ._attachmentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$NotesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).attachmentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.noteId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
 
-typedef $$NoteEntriesTableProcessedTableManager =
+typedef $$NotesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $NoteEntriesTable,
-      NoteEntry,
-      $$NoteEntriesTableFilterComposer,
-      $$NoteEntriesTableOrderingComposer,
-      $$NoteEntriesTableAnnotationComposer,
-      $$NoteEntriesTableCreateCompanionBuilder,
-      $$NoteEntriesTableUpdateCompanionBuilder,
-      (NoteEntry, $$NoteEntriesTableReferences),
-      NoteEntry,
-      PrefetchHooks Function({bool vaultEntriesRefs})
+      $NotesTable,
+      NoteRow,
+      $$NotesTableFilterComposer,
+      $$NotesTableOrderingComposer,
+      $$NotesTableAnnotationComposer,
+      $$NotesTableCreateCompanionBuilder,
+      $$NotesTableUpdateCompanionBuilder,
+      (NoteRow, $$NotesTableReferences),
+      NoteRow,
+      PrefetchHooks Function({bool noteVersionsRefs, bool attachmentsRefs})
     >;
-typedef $$VaultEntriesTableCreateCompanionBuilder =
-    VaultEntriesCompanion Function({
-      Value<int> id,
-      Value<String?> serverId,
-      required int noteId,
-      required Uint8List fileCipher,
-      required Uint8List nonce,
-      Value<String?> mimeType,
-      required int fileSize,
+typedef $$NoteFoldersTableCreateCompanionBuilder =
+    NoteFoldersCompanion Function({
+      required String id,
+      required Uint8List payload,
+      Value<int> version,
+      Value<String> syncStatus,
       Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
     });
-typedef $$VaultEntriesTableUpdateCompanionBuilder =
-    VaultEntriesCompanion Function({
-      Value<int> id,
-      Value<String?> serverId,
-      Value<int> noteId,
-      Value<Uint8List> fileCipher,
-      Value<Uint8List> nonce,
-      Value<String?> mimeType,
-      Value<int> fileSize,
+typedef $$NoteFoldersTableUpdateCompanionBuilder =
+    NoteFoldersCompanion Function({
+      Value<String> id,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<String> syncStatus,
       Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
     });
 
-final class $$VaultEntriesTableReferences
-    extends BaseReferences<_$AppDatabase, $VaultEntriesTable, VaultEntry> {
-  $$VaultEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+class $$NoteFoldersTableFilterComposer
+    extends Composer<_$AppDatabase, $NoteFoldersTable> {
+  $$NoteFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  static $NoteEntriesTable _noteIdTable(_$AppDatabase db) =>
-      db.noteEntries.createAlias(
-        $_aliasNameGenerator(db.vaultEntries.noteId, db.noteEntries.id),
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NoteFoldersTableOrderingComposer
+    extends Composer<_$AppDatabase, $NoteFoldersTable> {
+  $$NoteFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NoteFoldersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NoteFoldersTable> {
+  $$NoteFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$NoteFoldersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NoteFoldersTable,
+          NoteFolderRow,
+          $$NoteFoldersTableFilterComposer,
+          $$NoteFoldersTableOrderingComposer,
+          $$NoteFoldersTableAnnotationComposer,
+          $$NoteFoldersTableCreateCompanionBuilder,
+          $$NoteFoldersTableUpdateCompanionBuilder,
+          (
+            NoteFolderRow,
+            BaseReferences<_$AppDatabase, $NoteFoldersTable, NoteFolderRow>,
+          ),
+          NoteFolderRow,
+          PrefetchHooks Function()
+        > {
+  $$NoteFoldersTableTableManager(_$AppDatabase db, $NoteFoldersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NoteFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NoteFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NoteFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NoteFoldersCompanion(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List payload,
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NoteFoldersCompanion.insert(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
       );
+}
 
-  $$NoteEntriesTableProcessedTableManager get noteId {
-    final $_column = $_itemColumn<int>('note_id')!;
+typedef $$NoteFoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NoteFoldersTable,
+      NoteFolderRow,
+      $$NoteFoldersTableFilterComposer,
+      $$NoteFoldersTableOrderingComposer,
+      $$NoteFoldersTableAnnotationComposer,
+      $$NoteFoldersTableCreateCompanionBuilder,
+      $$NoteFoldersTableUpdateCompanionBuilder,
+      (
+        NoteFolderRow,
+        BaseReferences<_$AppDatabase, $NoteFoldersTable, NoteFolderRow>,
+      ),
+      NoteFolderRow,
+      PrefetchHooks Function()
+    >;
+typedef $$NoteTagsTableCreateCompanionBuilder =
+    NoteTagsCompanion Function({
+      required String id,
+      required Uint8List payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$NoteTagsTableUpdateCompanionBuilder =
+    NoteTagsCompanion Function({
+      Value<String> id,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
 
-    final manager = $$NoteEntriesTableTableManager(
+class $$NoteTagsTableFilterComposer
+    extends Composer<_$AppDatabase, $NoteTagsTable> {
+  $$NoteTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$NoteTagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NoteTagsTable> {
+  $$NoteTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$NoteTagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NoteTagsTable> {
+  $$NoteTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$NoteTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NoteTagsTable,
+          NoteTagRow,
+          $$NoteTagsTableFilterComposer,
+          $$NoteTagsTableOrderingComposer,
+          $$NoteTagsTableAnnotationComposer,
+          $$NoteTagsTableCreateCompanionBuilder,
+          $$NoteTagsTableUpdateCompanionBuilder,
+          (
+            NoteTagRow,
+            BaseReferences<_$AppDatabase, $NoteTagsTable, NoteTagRow>,
+          ),
+          NoteTagRow,
+          PrefetchHooks Function()
+        > {
+  $$NoteTagsTableTableManager(_$AppDatabase db, $NoteTagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NoteTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NoteTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NoteTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NoteTagsCompanion(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List payload,
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NoteTagsCompanion.insert(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$NoteTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NoteTagsTable,
+      NoteTagRow,
+      $$NoteTagsTableFilterComposer,
+      $$NoteTagsTableOrderingComposer,
+      $$NoteTagsTableAnnotationComposer,
+      $$NoteTagsTableCreateCompanionBuilder,
+      $$NoteTagsTableUpdateCompanionBuilder,
+      (NoteTagRow, BaseReferences<_$AppDatabase, $NoteTagsTable, NoteTagRow>),
+      NoteTagRow,
+      PrefetchHooks Function()
+    >;
+typedef $$NoteVersionsTableCreateCompanionBuilder =
+    NoteVersionsCompanion Function({
+      required String id,
+      required String noteId,
+      required Uint8List payload,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$NoteVersionsTableUpdateCompanionBuilder =
+    NoteVersionsCompanion Function({
+      Value<String> id,
+      Value<String> noteId,
+      Value<Uint8List> payload,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$NoteVersionsTableReferences
+    extends BaseReferences<_$AppDatabase, $NoteVersionsTable, NoteVersionRow> {
+  $$NoteVersionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $NotesTable _noteIdTable(_$AppDatabase db) => db.notes.createAlias(
+    $_aliasNameGenerator(db.noteVersions.noteId, db.notes.id),
+  );
+
+  $$NotesTableProcessedTableManager get noteId {
+    final $_column = $_itemColumn<String>('note_id')!;
+
+    final manager = $$NotesTableTableManager(
       $_db,
-      $_db.noteEntries,
+      $_db.notes,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_noteIdTable($_db));
     if (item == null) return manager;
@@ -1822,42 +6855,22 @@ final class $$VaultEntriesTableReferences
   }
 }
 
-class $$VaultEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $VaultEntriesTable> {
-  $$VaultEntriesTableFilterComposer({
+class $$NoteVersionsTableFilterComposer
+    extends Composer<_$AppDatabase, $NoteVersionsTable> {
+  $$NoteVersionsTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<Uint8List> get fileCipher => $composableBuilder(
-    column: $table.fileCipher,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<Uint8List> get nonce => $composableBuilder(
-    column: $table.nonce,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get mimeType => $composableBuilder(
-    column: $table.mimeType,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get fileSize => $composableBuilder(
-    column: $table.fileSize,
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1866,20 +6879,20 @@ class $$VaultEntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  $$NoteEntriesTableFilterComposer get noteId {
-    final $$NoteEntriesTableFilterComposer composer = $composerBuilder(
+  $$NotesTableFilterComposer get noteId {
+    final $$NotesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.noteId,
-      referencedTable: $db.noteEntries,
+      referencedTable: $db.notes,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$NoteEntriesTableFilterComposer(
+          }) => $$NotesTableFilterComposer(
             $db: $db,
-            $table: $db.noteEntries,
+            $table: $db.notes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1890,42 +6903,22 @@ class $$VaultEntriesTableFilterComposer
   }
 }
 
-class $$VaultEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $VaultEntriesTable> {
-  $$VaultEntriesTableOrderingComposer({
+class $$NoteVersionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $NoteVersionsTable> {
+  $$NoteVersionsTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<Uint8List> get fileCipher => $composableBuilder(
-    column: $table.fileCipher,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<Uint8List> get nonce => $composableBuilder(
-    column: $table.nonce,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get mimeType => $composableBuilder(
-    column: $table.mimeType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get fileSize => $composableBuilder(
-    column: $table.fileSize,
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1934,20 +6927,20 @@ class $$VaultEntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  $$NoteEntriesTableOrderingComposer get noteId {
-    final $$NoteEntriesTableOrderingComposer composer = $composerBuilder(
+  $$NotesTableOrderingComposer get noteId {
+    final $$NotesTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.noteId,
-      referencedTable: $db.noteEntries,
+      referencedTable: $db.notes,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$NoteEntriesTableOrderingComposer(
+          }) => $$NotesTableOrderingComposer(
             $db: $db,
-            $table: $db.noteEntries,
+            $table: $db.notes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1958,52 +6951,38 @@ class $$VaultEntriesTableOrderingComposer
   }
 }
 
-class $$VaultEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $VaultEntriesTable> {
-  $$VaultEntriesTableAnnotationComposer({
+class $$NoteVersionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NoteVersionsTable> {
+  $$NoteVersionsTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get serverId =>
-      $composableBuilder(column: $table.serverId, builder: (column) => column);
-
-  GeneratedColumn<Uint8List> get fileCipher => $composableBuilder(
-    column: $table.fileCipher,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<Uint8List> get nonce =>
-      $composableBuilder(column: $table.nonce, builder: (column) => column);
-
-  GeneratedColumn<String> get mimeType =>
-      $composableBuilder(column: $table.mimeType, builder: (column) => column);
-
-  GeneratedColumn<int> get fileSize =>
-      $composableBuilder(column: $table.fileSize, builder: (column) => column);
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  $$NoteEntriesTableAnnotationComposer get noteId {
-    final $$NoteEntriesTableAnnotationComposer composer = $composerBuilder(
+  $$NotesTableAnnotationComposer get noteId {
+    final $$NotesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.noteId,
-      referencedTable: $db.noteEntries,
+      referencedTable: $db.notes,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$NoteEntriesTableAnnotationComposer(
+          }) => $$NotesTableAnnotationComposer(
             $db: $db,
-            $table: $db.noteEntries,
+            $table: $db.notes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2014,77 +6993,65 @@ class $$VaultEntriesTableAnnotationComposer
   }
 }
 
-class $$VaultEntriesTableTableManager
+class $$NoteVersionsTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $VaultEntriesTable,
-          VaultEntry,
-          $$VaultEntriesTableFilterComposer,
-          $$VaultEntriesTableOrderingComposer,
-          $$VaultEntriesTableAnnotationComposer,
-          $$VaultEntriesTableCreateCompanionBuilder,
-          $$VaultEntriesTableUpdateCompanionBuilder,
-          (VaultEntry, $$VaultEntriesTableReferences),
-          VaultEntry,
+          $NoteVersionsTable,
+          NoteVersionRow,
+          $$NoteVersionsTableFilterComposer,
+          $$NoteVersionsTableOrderingComposer,
+          $$NoteVersionsTableAnnotationComposer,
+          $$NoteVersionsTableCreateCompanionBuilder,
+          $$NoteVersionsTableUpdateCompanionBuilder,
+          (NoteVersionRow, $$NoteVersionsTableReferences),
+          NoteVersionRow,
           PrefetchHooks Function({bool noteId})
         > {
-  $$VaultEntriesTableTableManager(_$AppDatabase db, $VaultEntriesTable table)
+  $$NoteVersionsTableTableManager(_$AppDatabase db, $NoteVersionsTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$VaultEntriesTableFilterComposer($db: db, $table: table),
+              $$NoteVersionsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$VaultEntriesTableOrderingComposer($db: db, $table: table),
+              $$NoteVersionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$VaultEntriesTableAnnotationComposer($db: db, $table: table),
+              $$NoteVersionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                Value<String?> serverId = const Value.absent(),
-                Value<int> noteId = const Value.absent(),
-                Value<Uint8List> fileCipher = const Value.absent(),
-                Value<Uint8List> nonce = const Value.absent(),
-                Value<String?> mimeType = const Value.absent(),
-                Value<int> fileSize = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> noteId = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
-              }) => VaultEntriesCompanion(
+                Value<int> rowid = const Value.absent(),
+              }) => NoteVersionsCompanion(
                 id: id,
-                serverId: serverId,
                 noteId: noteId,
-                fileCipher: fileCipher,
-                nonce: nonce,
-                mimeType: mimeType,
-                fileSize: fileSize,
+                payload: payload,
                 createdAt: createdAt,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                Value<String?> serverId = const Value.absent(),
-                required int noteId,
-                required Uint8List fileCipher,
-                required Uint8List nonce,
-                Value<String?> mimeType = const Value.absent(),
-                required int fileSize,
-                Value<DateTime> createdAt = const Value.absent(),
-              }) => VaultEntriesCompanion.insert(
+                required String id,
+                required String noteId,
+                required Uint8List payload,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => NoteVersionsCompanion.insert(
                 id: id,
-                serverId: serverId,
                 noteId: noteId,
-                fileCipher: fileCipher,
-                nonce: nonce,
-                mimeType: mimeType,
-                fileSize: fileSize,
+                payload: payload,
                 createdAt: createdAt,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable(table),
-                  $$VaultEntriesTableReferences(db, table, e),
+                  $$NoteVersionsTableReferences(db, table, e),
                 ),
               )
               .toList(),
@@ -2113,9 +7080,9 @@ class $$VaultEntriesTableTableManager
                           state.withJoin(
                                 currentTable: table,
                                 currentColumn: table.noteId,
-                                referencedTable: $$VaultEntriesTableReferences
+                                referencedTable: $$NoteVersionsTableReferences
                                     ._noteIdTable(db),
-                                referencedColumn: $$VaultEntriesTableReferences
+                                referencedColumn: $$NoteVersionsTableReferences
                                     ._noteIdTable(db)
                                     .id,
                               )
@@ -2133,38 +7100,782 @@ class $$VaultEntriesTableTableManager
       );
 }
 
-typedef $$VaultEntriesTableProcessedTableManager =
+typedef $$NoteVersionsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $VaultEntriesTable,
-      VaultEntry,
-      $$VaultEntriesTableFilterComposer,
-      $$VaultEntriesTableOrderingComposer,
-      $$VaultEntriesTableAnnotationComposer,
-      $$VaultEntriesTableCreateCompanionBuilder,
-      $$VaultEntriesTableUpdateCompanionBuilder,
-      (VaultEntry, $$VaultEntriesTableReferences),
-      VaultEntry,
+      $NoteVersionsTable,
+      NoteVersionRow,
+      $$NoteVersionsTableFilterComposer,
+      $$NoteVersionsTableOrderingComposer,
+      $$NoteVersionsTableAnnotationComposer,
+      $$NoteVersionsTableCreateCompanionBuilder,
+      $$NoteVersionsTableUpdateCompanionBuilder,
+      (NoteVersionRow, $$NoteVersionsTableReferences),
+      NoteVersionRow,
       PrefetchHooks Function({bool noteId})
     >;
-typedef $$VaultMetadataTableCreateCompanionBuilder =
-    VaultMetadataCompanion Function({
-      Value<int> id,
-      required Uint8List salt,
-      required String derivationStrategy,
-      Value<int> lockDurationSeconds,
+typedef $$NoteLinksTableCreateCompanionBuilder =
+    NoteLinksCompanion Function({
+      required String sourceNoteId,
+      required String targetNoteId,
+      Value<int> rowid,
     });
-typedef $$VaultMetadataTableUpdateCompanionBuilder =
-    VaultMetadataCompanion Function({
-      Value<int> id,
-      Value<Uint8List> salt,
-      Value<String> derivationStrategy,
-      Value<int> lockDurationSeconds,
+typedef $$NoteLinksTableUpdateCompanionBuilder =
+    NoteLinksCompanion Function({
+      Value<String> sourceNoteId,
+      Value<String> targetNoteId,
+      Value<int> rowid,
     });
 
-class $$VaultMetadataTableFilterComposer
-    extends Composer<_$AppDatabase, $VaultMetadataTable> {
-  $$VaultMetadataTableFilterComposer({
+final class $$NoteLinksTableReferences
+    extends BaseReferences<_$AppDatabase, $NoteLinksTable, NoteLinkRow> {
+  $$NoteLinksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $NotesTable _sourceNoteIdTable(_$AppDatabase db) =>
+      db.notes.createAlias(
+        $_aliasNameGenerator(db.noteLinks.sourceNoteId, db.notes.id),
+      );
+
+  $$NotesTableProcessedTableManager get sourceNoteId {
+    final $_column = $_itemColumn<String>('source_note_id')!;
+
+    final manager = $$NotesTableTableManager(
+      $_db,
+      $_db.notes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceNoteIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $NotesTable _targetNoteIdTable(_$AppDatabase db) =>
+      db.notes.createAlias(
+        $_aliasNameGenerator(db.noteLinks.targetNoteId, db.notes.id),
+      );
+
+  $$NotesTableProcessedTableManager get targetNoteId {
+    final $_column = $_itemColumn<String>('target_note_id')!;
+
+    final manager = $$NotesTableTableManager(
+      $_db,
+      $_db.notes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_targetNoteIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$NoteLinksTableFilterComposer
+    extends Composer<_$AppDatabase, $NoteLinksTable> {
+  $$NoteLinksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$NotesTableFilterComposer get sourceNoteId {
+    final $$NotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceNoteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableFilterComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$NotesTableFilterComposer get targetNoteId {
+    final $$NotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetNoteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableFilterComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NoteLinksTableOrderingComposer
+    extends Composer<_$AppDatabase, $NoteLinksTable> {
+  $$NoteLinksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$NotesTableOrderingComposer get sourceNoteId {
+    final $$NotesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceNoteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableOrderingComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$NotesTableOrderingComposer get targetNoteId {
+    final $$NotesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetNoteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableOrderingComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NoteLinksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $NoteLinksTable> {
+  $$NoteLinksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$NotesTableAnnotationComposer get sourceNoteId {
+    final $$NotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceNoteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$NotesTableAnnotationComposer get targetNoteId {
+    final $$NotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetNoteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$NoteLinksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $NoteLinksTable,
+          NoteLinkRow,
+          $$NoteLinksTableFilterComposer,
+          $$NoteLinksTableOrderingComposer,
+          $$NoteLinksTableAnnotationComposer,
+          $$NoteLinksTableCreateCompanionBuilder,
+          $$NoteLinksTableUpdateCompanionBuilder,
+          (NoteLinkRow, $$NoteLinksTableReferences),
+          NoteLinkRow,
+          PrefetchHooks Function({bool sourceNoteId, bool targetNoteId})
+        > {
+  $$NoteLinksTableTableManager(_$AppDatabase db, $NoteLinksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$NoteLinksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$NoteLinksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$NoteLinksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceNoteId = const Value.absent(),
+                Value<String> targetNoteId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => NoteLinksCompanion(
+                sourceNoteId: sourceNoteId,
+                targetNoteId: targetNoteId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceNoteId,
+                required String targetNoteId,
+                Value<int> rowid = const Value.absent(),
+              }) => NoteLinksCompanion.insert(
+                sourceNoteId: sourceNoteId,
+                targetNoteId: targetNoteId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$NoteLinksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({sourceNoteId = false, targetNoteId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (sourceNoteId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.sourceNoteId,
+                                    referencedTable: $$NoteLinksTableReferences
+                                        ._sourceNoteIdTable(db),
+                                    referencedColumn: $$NoteLinksTableReferences
+                                        ._sourceNoteIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (targetNoteId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.targetNoteId,
+                                    referencedTable: $$NoteLinksTableReferences
+                                        ._targetNoteIdTable(db),
+                                    referencedColumn: $$NoteLinksTableReferences
+                                        ._targetNoteIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$NoteLinksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $NoteLinksTable,
+      NoteLinkRow,
+      $$NoteLinksTableFilterComposer,
+      $$NoteLinksTableOrderingComposer,
+      $$NoteLinksTableAnnotationComposer,
+      $$NoteLinksTableCreateCompanionBuilder,
+      $$NoteLinksTableUpdateCompanionBuilder,
+      (NoteLinkRow, $$NoteLinksTableReferences),
+      NoteLinkRow,
+      PrefetchHooks Function({bool sourceNoteId, bool targetNoteId})
+    >;
+typedef $$AttachmentsTableCreateCompanionBuilder =
+    AttachmentsCompanion Function({
+      required String id,
+      required String noteId,
+      required Uint8List meta,
+      required Uint8List fileCipher,
+      required int fileSize,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$AttachmentsTableUpdateCompanionBuilder =
+    AttachmentsCompanion Function({
+      Value<String> id,
+      Value<String> noteId,
+      Value<Uint8List> meta,
+      Value<Uint8List> fileCipher,
+      Value<int> fileSize,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+final class $$AttachmentsTableReferences
+    extends BaseReferences<_$AppDatabase, $AttachmentsTable, AttachmentRow> {
+  $$AttachmentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $NotesTable _noteIdTable(_$AppDatabase db) => db.notes.createAlias(
+    $_aliasNameGenerator(db.attachments.noteId, db.notes.id),
+  );
+
+  $$NotesTableProcessedTableManager get noteId {
+    final $_column = $_itemColumn<String>('note_id')!;
+
+    final manager = $$NotesTableTableManager(
+      $_db,
+      $_db.notes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_noteIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AttachmentsTableFilterComposer
+    extends Composer<_$AppDatabase, $AttachmentsTable> {
+  $$AttachmentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get meta => $composableBuilder(
+    column: $table.meta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get fileCipher => $composableBuilder(
+    column: $table.fileCipher,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fileSize => $composableBuilder(
+    column: $table.fileSize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$NotesTableFilterComposer get noteId {
+    final $$NotesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.noteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableFilterComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttachmentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AttachmentsTable> {
+  $$AttachmentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get meta => $composableBuilder(
+    column: $table.meta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get fileCipher => $composableBuilder(
+    column: $table.fileCipher,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fileSize => $composableBuilder(
+    column: $table.fileSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$NotesTableOrderingComposer get noteId {
+    final $$NotesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.noteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableOrderingComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttachmentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AttachmentsTable> {
+  $$AttachmentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get meta =>
+      $composableBuilder(column: $table.meta, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get fileCipher => $composableBuilder(
+    column: $table.fileCipher,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fileSize =>
+      $composableBuilder(column: $table.fileSize, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$NotesTableAnnotationComposer get noteId {
+    final $$NotesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.noteId,
+      referencedTable: $db.notes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.notes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AttachmentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AttachmentsTable,
+          AttachmentRow,
+          $$AttachmentsTableFilterComposer,
+          $$AttachmentsTableOrderingComposer,
+          $$AttachmentsTableAnnotationComposer,
+          $$AttachmentsTableCreateCompanionBuilder,
+          $$AttachmentsTableUpdateCompanionBuilder,
+          (AttachmentRow, $$AttachmentsTableReferences),
+          AttachmentRow,
+          PrefetchHooks Function({bool noteId})
+        > {
+  $$AttachmentsTableTableManager(_$AppDatabase db, $AttachmentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AttachmentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AttachmentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AttachmentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> noteId = const Value.absent(),
+                Value<Uint8List> meta = const Value.absent(),
+                Value<Uint8List> fileCipher = const Value.absent(),
+                Value<int> fileSize = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AttachmentsCompanion(
+                id: id,
+                noteId: noteId,
+                meta: meta,
+                fileCipher: fileCipher,
+                fileSize: fileSize,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String noteId,
+                required Uint8List meta,
+                required Uint8List fileCipher,
+                required int fileSize,
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AttachmentsCompanion.insert(
+                id: id,
+                noteId: noteId,
+                meta: meta,
+                fileCipher: fileCipher,
+                fileSize: fileSize,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$AttachmentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({noteId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (noteId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.noteId,
+                                referencedTable: $$AttachmentsTableReferences
+                                    ._noteIdTable(db),
+                                referencedColumn: $$AttachmentsTableReferences
+                                    ._noteIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AttachmentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AttachmentsTable,
+      AttachmentRow,
+      $$AttachmentsTableFilterComposer,
+      $$AttachmentsTableOrderingComposer,
+      $$AttachmentsTableAnnotationComposer,
+      $$AttachmentsTableCreateCompanionBuilder,
+      $$AttachmentsTableUpdateCompanionBuilder,
+      (AttachmentRow, $$AttachmentsTableReferences),
+      AttachmentRow,
+      PrefetchHooks Function({bool noteId})
+    >;
+typedef $$WorkspaceKeyMetadataTableCreateCompanionBuilder =
+    WorkspaceKeyMetadataCompanion Function({
+      Value<int> id,
+      required int kdfVersion,
+      required int kdfMemoryKib,
+      required int kdfIterations,
+      required int kdfParallelism,
+      required Uint8List salt,
+      required Uint8List wrappedWk,
+      required Uint8List verifier,
+      Value<int> lockTimeoutSeconds,
+      Value<int> backgroundGraceSeconds,
+      Value<DateTime> createdAt,
+    });
+typedef $$WorkspaceKeyMetadataTableUpdateCompanionBuilder =
+    WorkspaceKeyMetadataCompanion Function({
+      Value<int> id,
+      Value<int> kdfVersion,
+      Value<int> kdfMemoryKib,
+      Value<int> kdfIterations,
+      Value<int> kdfParallelism,
+      Value<Uint8List> salt,
+      Value<Uint8List> wrappedWk,
+      Value<Uint8List> verifier,
+      Value<int> lockTimeoutSeconds,
+      Value<int> backgroundGraceSeconds,
+      Value<DateTime> createdAt,
+    });
+
+class $$WorkspaceKeyMetadataTableFilterComposer
+    extends Composer<_$AppDatabase, $WorkspaceKeyMetadataTable> {
+  $$WorkspaceKeyMetadataTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2176,25 +7887,60 @@ class $$VaultMetadataTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get kdfVersion => $composableBuilder(
+    column: $table.kdfVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get kdfMemoryKib => $composableBuilder(
+    column: $table.kdfMemoryKib,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get kdfIterations => $composableBuilder(
+    column: $table.kdfIterations,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get kdfParallelism => $composableBuilder(
+    column: $table.kdfParallelism,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<Uint8List> get salt => $composableBuilder(
     column: $table.salt,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get derivationStrategy => $composableBuilder(
-    column: $table.derivationStrategy,
+  ColumnFilters<Uint8List> get wrappedWk => $composableBuilder(
+    column: $table.wrappedWk,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get lockDurationSeconds => $composableBuilder(
-    column: $table.lockDurationSeconds,
+  ColumnFilters<Uint8List> get verifier => $composableBuilder(
+    column: $table.verifier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lockTimeoutSeconds => $composableBuilder(
+    column: $table.lockTimeoutSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get backgroundGraceSeconds => $composableBuilder(
+    column: $table.backgroundGraceSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
 }
 
-class $$VaultMetadataTableOrderingComposer
-    extends Composer<_$AppDatabase, $VaultMetadataTable> {
-  $$VaultMetadataTableOrderingComposer({
+class $$WorkspaceKeyMetadataTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorkspaceKeyMetadataTable> {
+  $$WorkspaceKeyMetadataTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2206,25 +7952,60 @@ class $$VaultMetadataTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get kdfVersion => $composableBuilder(
+    column: $table.kdfVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kdfMemoryKib => $composableBuilder(
+    column: $table.kdfMemoryKib,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kdfIterations => $composableBuilder(
+    column: $table.kdfIterations,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kdfParallelism => $composableBuilder(
+    column: $table.kdfParallelism,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<Uint8List> get salt => $composableBuilder(
     column: $table.salt,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get derivationStrategy => $composableBuilder(
-    column: $table.derivationStrategy,
+  ColumnOrderings<Uint8List> get wrappedWk => $composableBuilder(
+    column: $table.wrappedWk,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get lockDurationSeconds => $composableBuilder(
-    column: $table.lockDurationSeconds,
+  ColumnOrderings<Uint8List> get verifier => $composableBuilder(
+    column: $table.verifier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lockTimeoutSeconds => $composableBuilder(
+    column: $table.lockTimeoutSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get backgroundGraceSeconds => $composableBuilder(
+    column: $table.backgroundGraceSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$VaultMetadataTableAnnotationComposer
-    extends Composer<_$AppDatabase, $VaultMetadataTable> {
-  $$VaultMetadataTableAnnotationComposer({
+class $$WorkspaceKeyMetadataTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorkspaceKeyMetadataTable> {
+  $$WorkspaceKeyMetadataTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -2234,76 +8015,141 @@ class $$VaultMetadataTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<int> get kdfVersion => $composableBuilder(
+    column: $table.kdfVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get kdfMemoryKib => $composableBuilder(
+    column: $table.kdfMemoryKib,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get kdfIterations => $composableBuilder(
+    column: $table.kdfIterations,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get kdfParallelism => $composableBuilder(
+    column: $table.kdfParallelism,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<Uint8List> get salt =>
       $composableBuilder(column: $table.salt, builder: (column) => column);
 
-  GeneratedColumn<String> get derivationStrategy => $composableBuilder(
-    column: $table.derivationStrategy,
+  GeneratedColumn<Uint8List> get wrappedWk =>
+      $composableBuilder(column: $table.wrappedWk, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get verifier =>
+      $composableBuilder(column: $table.verifier, builder: (column) => column);
+
+  GeneratedColumn<int> get lockTimeoutSeconds => $composableBuilder(
+    column: $table.lockTimeoutSeconds,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get lockDurationSeconds => $composableBuilder(
-    column: $table.lockDurationSeconds,
+  GeneratedColumn<int> get backgroundGraceSeconds => $composableBuilder(
+    column: $table.backgroundGraceSeconds,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
-class $$VaultMetadataTableTableManager
+class $$WorkspaceKeyMetadataTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $VaultMetadataTable,
-          VaultMetadataData,
-          $$VaultMetadataTableFilterComposer,
-          $$VaultMetadataTableOrderingComposer,
-          $$VaultMetadataTableAnnotationComposer,
-          $$VaultMetadataTableCreateCompanionBuilder,
-          $$VaultMetadataTableUpdateCompanionBuilder,
+          $WorkspaceKeyMetadataTable,
+          WorkspaceKeyMetadataRow,
+          $$WorkspaceKeyMetadataTableFilterComposer,
+          $$WorkspaceKeyMetadataTableOrderingComposer,
+          $$WorkspaceKeyMetadataTableAnnotationComposer,
+          $$WorkspaceKeyMetadataTableCreateCompanionBuilder,
+          $$WorkspaceKeyMetadataTableUpdateCompanionBuilder,
           (
-            VaultMetadataData,
+            WorkspaceKeyMetadataRow,
             BaseReferences<
               _$AppDatabase,
-              $VaultMetadataTable,
-              VaultMetadataData
+              $WorkspaceKeyMetadataTable,
+              WorkspaceKeyMetadataRow
             >,
           ),
-          VaultMetadataData,
+          WorkspaceKeyMetadataRow,
           PrefetchHooks Function()
         > {
-  $$VaultMetadataTableTableManager(_$AppDatabase db, $VaultMetadataTable table)
-    : super(
+  $$WorkspaceKeyMetadataTableTableManager(
+    _$AppDatabase db,
+    $WorkspaceKeyMetadataTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$VaultMetadataTableFilterComposer($db: db, $table: table),
+              $$WorkspaceKeyMetadataTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$VaultMetadataTableOrderingComposer($db: db, $table: table),
+              $$WorkspaceKeyMetadataTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$VaultMetadataTableAnnotationComposer($db: db, $table: table),
+              $$WorkspaceKeyMetadataTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                Value<int> kdfVersion = const Value.absent(),
+                Value<int> kdfMemoryKib = const Value.absent(),
+                Value<int> kdfIterations = const Value.absent(),
+                Value<int> kdfParallelism = const Value.absent(),
                 Value<Uint8List> salt = const Value.absent(),
-                Value<String> derivationStrategy = const Value.absent(),
-                Value<int> lockDurationSeconds = const Value.absent(),
-              }) => VaultMetadataCompanion(
+                Value<Uint8List> wrappedWk = const Value.absent(),
+                Value<Uint8List> verifier = const Value.absent(),
+                Value<int> lockTimeoutSeconds = const Value.absent(),
+                Value<int> backgroundGraceSeconds = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => WorkspaceKeyMetadataCompanion(
                 id: id,
+                kdfVersion: kdfVersion,
+                kdfMemoryKib: kdfMemoryKib,
+                kdfIterations: kdfIterations,
+                kdfParallelism: kdfParallelism,
                 salt: salt,
-                derivationStrategy: derivationStrategy,
-                lockDurationSeconds: lockDurationSeconds,
+                wrappedWk: wrappedWk,
+                verifier: verifier,
+                lockTimeoutSeconds: lockTimeoutSeconds,
+                backgroundGraceSeconds: backgroundGraceSeconds,
+                createdAt: createdAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
+                required int kdfVersion,
+                required int kdfMemoryKib,
+                required int kdfIterations,
+                required int kdfParallelism,
                 required Uint8List salt,
-                required String derivationStrategy,
-                Value<int> lockDurationSeconds = const Value.absent(),
-              }) => VaultMetadataCompanion.insert(
+                required Uint8List wrappedWk,
+                required Uint8List verifier,
+                Value<int> lockTimeoutSeconds = const Value.absent(),
+                Value<int> backgroundGraceSeconds = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => WorkspaceKeyMetadataCompanion.insert(
                 id: id,
+                kdfVersion: kdfVersion,
+                kdfMemoryKib: kdfMemoryKib,
+                kdfIterations: kdfIterations,
+                kdfParallelism: kdfParallelism,
                 salt: salt,
-                derivationStrategy: derivationStrategy,
-                lockDurationSeconds: lockDurationSeconds,
+                wrappedWk: wrappedWk,
+                verifier: verifier,
+                lockTimeoutSeconds: lockTimeoutSeconds,
+                backgroundGraceSeconds: backgroundGraceSeconds,
+                createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -2313,33 +8159,1471 @@ class $$VaultMetadataTableTableManager
       );
 }
 
-typedef $$VaultMetadataTableProcessedTableManager =
+typedef $$WorkspaceKeyMetadataTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $VaultMetadataTable,
-      VaultMetadataData,
-      $$VaultMetadataTableFilterComposer,
-      $$VaultMetadataTableOrderingComposer,
-      $$VaultMetadataTableAnnotationComposer,
-      $$VaultMetadataTableCreateCompanionBuilder,
-      $$VaultMetadataTableUpdateCompanionBuilder,
+      $WorkspaceKeyMetadataTable,
+      WorkspaceKeyMetadataRow,
+      $$WorkspaceKeyMetadataTableFilterComposer,
+      $$WorkspaceKeyMetadataTableOrderingComposer,
+      $$WorkspaceKeyMetadataTableAnnotationComposer,
+      $$WorkspaceKeyMetadataTableCreateCompanionBuilder,
+      $$WorkspaceKeyMetadataTableUpdateCompanionBuilder,
       (
-        VaultMetadataData,
-        BaseReferences<_$AppDatabase, $VaultMetadataTable, VaultMetadataData>,
+        WorkspaceKeyMetadataRow,
+        BaseReferences<
+          _$AppDatabase,
+          $WorkspaceKeyMetadataTable,
+          WorkspaceKeyMetadataRow
+        >,
       ),
-      VaultMetadataData,
+      WorkspaceKeyMetadataRow,
+      PrefetchHooks Function()
+    >;
+typedef $$VaultEntriesTableCreateCompanionBuilder =
+    VaultEntriesCompanion Function({
+      required String id,
+      required Uint8List payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$VaultEntriesTableUpdateCompanionBuilder =
+    VaultEntriesCompanion Function({
+      Value<String> id,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$VaultEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $VaultEntriesTable> {
+  $$VaultEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VaultEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VaultEntriesTable> {
+  $$VaultEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VaultEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VaultEntriesTable> {
+  $$VaultEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$VaultEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VaultEntriesTable,
+          VaultEntryRow,
+          $$VaultEntriesTableFilterComposer,
+          $$VaultEntriesTableOrderingComposer,
+          $$VaultEntriesTableAnnotationComposer,
+          $$VaultEntriesTableCreateCompanionBuilder,
+          $$VaultEntriesTableUpdateCompanionBuilder,
+          (
+            VaultEntryRow,
+            BaseReferences<_$AppDatabase, $VaultEntriesTable, VaultEntryRow>,
+          ),
+          VaultEntryRow,
+          PrefetchHooks Function()
+        > {
+  $$VaultEntriesTableTableManager(_$AppDatabase db, $VaultEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VaultEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VaultEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VaultEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VaultEntriesCompanion(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List payload,
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VaultEntriesCompanion.insert(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VaultEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VaultEntriesTable,
+      VaultEntryRow,
+      $$VaultEntriesTableFilterComposer,
+      $$VaultEntriesTableOrderingComposer,
+      $$VaultEntriesTableAnnotationComposer,
+      $$VaultEntriesTableCreateCompanionBuilder,
+      $$VaultEntriesTableUpdateCompanionBuilder,
+      (
+        VaultEntryRow,
+        BaseReferences<_$AppDatabase, $VaultEntriesTable, VaultEntryRow>,
+      ),
+      VaultEntryRow,
+      PrefetchHooks Function()
+    >;
+typedef $$VaultTagsTableCreateCompanionBuilder =
+    VaultTagsCompanion Function({
+      required String id,
+      required Uint8List payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$VaultTagsTableUpdateCompanionBuilder =
+    VaultTagsCompanion Function({
+      Value<String> id,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$VaultTagsTableFilterComposer
+    extends Composer<_$AppDatabase, $VaultTagsTable> {
+  $$VaultTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VaultTagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $VaultTagsTable> {
+  $$VaultTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VaultTagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VaultTagsTable> {
+  $$VaultTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$VaultTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VaultTagsTable,
+          VaultTagRow,
+          $$VaultTagsTableFilterComposer,
+          $$VaultTagsTableOrderingComposer,
+          $$VaultTagsTableAnnotationComposer,
+          $$VaultTagsTableCreateCompanionBuilder,
+          $$VaultTagsTableUpdateCompanionBuilder,
+          (
+            VaultTagRow,
+            BaseReferences<_$AppDatabase, $VaultTagsTable, VaultTagRow>,
+          ),
+          VaultTagRow,
+          PrefetchHooks Function()
+        > {
+  $$VaultTagsTableTableManager(_$AppDatabase db, $VaultTagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VaultTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VaultTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VaultTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VaultTagsCompanion(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List payload,
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VaultTagsCompanion.insert(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VaultTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VaultTagsTable,
+      VaultTagRow,
+      $$VaultTagsTableFilterComposer,
+      $$VaultTagsTableOrderingComposer,
+      $$VaultTagsTableAnnotationComposer,
+      $$VaultTagsTableCreateCompanionBuilder,
+      $$VaultTagsTableUpdateCompanionBuilder,
+      (
+        VaultTagRow,
+        BaseReferences<_$AppDatabase, $VaultTagsTable, VaultTagRow>,
+      ),
+      VaultTagRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TasksTableCreateCompanionBuilder =
+    TasksCompanion Function({
+      required String id,
+      required Uint8List payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$TasksTableUpdateCompanionBuilder =
+    TasksCompanion Function({
+      Value<String> id,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TasksTableOrderingComposer
+    extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TasksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$TasksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TasksTable,
+          TaskRow,
+          $$TasksTableFilterComposer,
+          $$TasksTableOrderingComposer,
+          $$TasksTableAnnotationComposer,
+          $$TasksTableCreateCompanionBuilder,
+          $$TasksTableUpdateCompanionBuilder,
+          (TaskRow, BaseReferences<_$AppDatabase, $TasksTable, TaskRow>),
+          TaskRow,
+          PrefetchHooks Function()
+        > {
+  $$TasksTableTableManager(_$AppDatabase db, $TasksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TasksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TasksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List payload,
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion.insert(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TasksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TasksTable,
+      TaskRow,
+      $$TasksTableFilterComposer,
+      $$TasksTableOrderingComposer,
+      $$TasksTableAnnotationComposer,
+      $$TasksTableCreateCompanionBuilder,
+      $$TasksTableUpdateCompanionBuilder,
+      (TaskRow, BaseReferences<_$AppDatabase, $TasksTable, TaskRow>),
+      TaskRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TaskTagsTableCreateCompanionBuilder =
+    TaskTagsCompanion Function({
+      required String id,
+      required Uint8List payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$TaskTagsTableUpdateCompanionBuilder =
+    TaskTagsCompanion Function({
+      Value<String> id,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$TaskTagsTableFilterComposer
+    extends Composer<_$AppDatabase, $TaskTagsTable> {
+  $$TaskTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TaskTagsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TaskTagsTable> {
+  $$TaskTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TaskTagsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TaskTagsTable> {
+  $$TaskTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$TaskTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TaskTagsTable,
+          TaskTagRow,
+          $$TaskTagsTableFilterComposer,
+          $$TaskTagsTableOrderingComposer,
+          $$TaskTagsTableAnnotationComposer,
+          $$TaskTagsTableCreateCompanionBuilder,
+          $$TaskTagsTableUpdateCompanionBuilder,
+          (
+            TaskTagRow,
+            BaseReferences<_$AppDatabase, $TaskTagsTable, TaskTagRow>,
+          ),
+          TaskTagRow,
+          PrefetchHooks Function()
+        > {
+  $$TaskTagsTableTableManager(_$AppDatabase db, $TaskTagsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TaskTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TaskTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TaskTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TaskTagsCompanion(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required Uint8List payload,
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TaskTagsCompanion.insert(
+                id: id,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TaskTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TaskTagsTable,
+      TaskTagRow,
+      $$TaskTagsTableFilterComposer,
+      $$TaskTagsTableOrderingComposer,
+      $$TaskTagsTableAnnotationComposer,
+      $$TaskTagsTableCreateCompanionBuilder,
+      $$TaskTagsTableUpdateCompanionBuilder,
+      (TaskTagRow, BaseReferences<_$AppDatabase, $TaskTagsTable, TaskTagRow>),
+      TaskTagRow,
+      PrefetchHooks Function()
+    >;
+typedef $$LinksTableCreateCompanionBuilder =
+    LinksCompanion Function({
+      required String sourceType,
+      required String sourceId,
+      required String targetType,
+      required String targetId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+typedef $$LinksTableUpdateCompanionBuilder =
+    LinksCompanion Function({
+      Value<String> sourceType,
+      Value<String> sourceId,
+      Value<String> targetType,
+      Value<String> targetId,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$LinksTableFilterComposer extends Composer<_$AppDatabase, $LinksTable> {
+  $$LinksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LinksTableOrderingComposer
+    extends Composer<_$AppDatabase, $LinksTable> {
+  $$LinksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LinksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LinksTable> {
+  $$LinksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get sourceType => $composableBuilder(
+    column: $table.sourceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetType => $composableBuilder(
+    column: $table.targetType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$LinksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LinksTable,
+          LinkRow,
+          $$LinksTableFilterComposer,
+          $$LinksTableOrderingComposer,
+          $$LinksTableAnnotationComposer,
+          $$LinksTableCreateCompanionBuilder,
+          $$LinksTableUpdateCompanionBuilder,
+          (LinkRow, BaseReferences<_$AppDatabase, $LinksTable, LinkRow>),
+          LinkRow,
+          PrefetchHooks Function()
+        > {
+  $$LinksTableTableManager(_$AppDatabase db, $LinksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LinksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LinksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LinksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> sourceType = const Value.absent(),
+                Value<String> sourceId = const Value.absent(),
+                Value<String> targetType = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LinksCompanion(
+                sourceType: sourceType,
+                sourceId: sourceId,
+                targetType: targetType,
+                targetId: targetId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String sourceType,
+                required String sourceId,
+                required String targetType,
+                required String targetId,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LinksCompanion.insert(
+                sourceType: sourceType,
+                sourceId: sourceId,
+                targetType: targetType,
+                targetId: targetId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LinksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LinksTable,
+      LinkRow,
+      $$LinksTableFilterComposer,
+      $$LinksTableOrderingComposer,
+      $$LinksTableAnnotationComposer,
+      $$LinksTableCreateCompanionBuilder,
+      $$LinksTableUpdateCompanionBuilder,
+      (LinkRow, BaseReferences<_$AppDatabase, $LinksTable, LinkRow>),
+      LinkRow,
+      PrefetchHooks Function()
+    >;
+typedef $$FinanceRecordsTableCreateCompanionBuilder =
+    FinanceRecordsCompanion Function({
+      required String id,
+      required String entityType,
+      required Uint8List payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+typedef $$FinanceRecordsTableUpdateCompanionBuilder =
+    FinanceRecordsCompanion Function({
+      Value<String> id,
+      Value<String> entityType,
+      Value<Uint8List> payload,
+      Value<int> version,
+      Value<String> syncStatus,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<int> rowid,
+    });
+
+class $$FinanceRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $FinanceRecordsTable> {
+  $$FinanceRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FinanceRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FinanceRecordsTable> {
+  $$FinanceRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FinanceRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FinanceRecordsTable> {
+  $$FinanceRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$FinanceRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FinanceRecordsTable,
+          FinanceRecordRow,
+          $$FinanceRecordsTableFilterComposer,
+          $$FinanceRecordsTableOrderingComposer,
+          $$FinanceRecordsTableAnnotationComposer,
+          $$FinanceRecordsTableCreateCompanionBuilder,
+          $$FinanceRecordsTableUpdateCompanionBuilder,
+          (
+            FinanceRecordRow,
+            BaseReferences<
+              _$AppDatabase,
+              $FinanceRecordsTable,
+              FinanceRecordRow
+            >,
+          ),
+          FinanceRecordRow,
+          PrefetchHooks Function()
+        > {
+  $$FinanceRecordsTableTableManager(
+    _$AppDatabase db,
+    $FinanceRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FinanceRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FinanceRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FinanceRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<Uint8List> payload = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceRecordsCompanion(
+                id: id,
+                entityType: entityType,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String entityType,
+                required Uint8List payload,
+                Value<int> version = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceRecordsCompanion.insert(
+                id: id,
+                entityType: entityType,
+                payload: payload,
+                version: version,
+                syncStatus: syncStatus,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FinanceRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FinanceRecordsTable,
+      FinanceRecordRow,
+      $$FinanceRecordsTableFilterComposer,
+      $$FinanceRecordsTableOrderingComposer,
+      $$FinanceRecordsTableAnnotationComposer,
+      $$FinanceRecordsTableCreateCompanionBuilder,
+      $$FinanceRecordsTableUpdateCompanionBuilder,
+      (
+        FinanceRecordRow,
+        BaseReferences<_$AppDatabase, $FinanceRecordsTable, FinanceRecordRow>,
+      ),
+      FinanceRecordRow,
       PrefetchHooks Function()
     >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$NoteEntriesTableTableManager get noteEntries =>
-      $$NoteEntriesTableTableManager(_db, _db.noteEntries);
+  $$NotesTableTableManager get notes =>
+      $$NotesTableTableManager(_db, _db.notes);
+  $$NoteFoldersTableTableManager get noteFolders =>
+      $$NoteFoldersTableTableManager(_db, _db.noteFolders);
+  $$NoteTagsTableTableManager get noteTags =>
+      $$NoteTagsTableTableManager(_db, _db.noteTags);
+  $$NoteVersionsTableTableManager get noteVersions =>
+      $$NoteVersionsTableTableManager(_db, _db.noteVersions);
+  $$NoteLinksTableTableManager get noteLinks =>
+      $$NoteLinksTableTableManager(_db, _db.noteLinks);
+  $$AttachmentsTableTableManager get attachments =>
+      $$AttachmentsTableTableManager(_db, _db.attachments);
+  $$WorkspaceKeyMetadataTableTableManager get workspaceKeyMetadata =>
+      $$WorkspaceKeyMetadataTableTableManager(_db, _db.workspaceKeyMetadata);
   $$VaultEntriesTableTableManager get vaultEntries =>
       $$VaultEntriesTableTableManager(_db, _db.vaultEntries);
-  $$VaultMetadataTableTableManager get vaultMetadata =>
-      $$VaultMetadataTableTableManager(_db, _db.vaultMetadata);
+  $$VaultTagsTableTableManager get vaultTags =>
+      $$VaultTagsTableTableManager(_db, _db.vaultTags);
+  $$TasksTableTableManager get tasks =>
+      $$TasksTableTableManager(_db, _db.tasks);
+  $$TaskTagsTableTableManager get taskTags =>
+      $$TaskTagsTableTableManager(_db, _db.taskTags);
+  $$LinksTableTableManager get links =>
+      $$LinksTableTableManager(_db, _db.links);
+  $$FinanceRecordsTableTableManager get financeRecords =>
+      $$FinanceRecordsTableTableManager(_db, _db.financeRecords);
 }
 
 // **************************************************************************
@@ -2361,7 +9645,7 @@ final class AppDatabaseProvider
         argument: null,
         retry: null,
         name: r'appDatabaseProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -2388,4 +9672,4 @@ final class AppDatabaseProvider
   }
 }
 
-String _$appDatabaseHash() => r'18ce5c8c4d8ddbfe5a7d819d8fb7d5aca76bf416';
+String _$appDatabaseHash() => r'59cce38d45eeaba199eddd097d8e149d66f9f3e1';

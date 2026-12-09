@@ -4,11 +4,14 @@
 /// NxSectionHeader — Breadcrumb-style module header.
 ///
 /// Displays a breadcrumb path like `TASKS / Today` in mono font
-/// with optional trailing actions.
+/// with optional trailing actions. The actions (the screen toolbar) hide in
+/// focus mode ([NxFocusModeScope]).
 library;
 
 import 'package:flutter/material.dart';
 import 'package:nyrex/design_system/tokens/tokens.dart';
+
+import 'nx_focus_mode_scope.dart';
 
 /// A breadcrumb-style section header used at the top of module screens.
 class NxSectionHeader extends StatelessWidget {
@@ -38,7 +41,7 @@ class NxSectionHeader extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        ...actions,
+        if (!NxFocusModeScope.of(context)) ...actions,
       ],
     );
   }

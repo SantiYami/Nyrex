@@ -113,3 +113,19 @@ const Color kColorError = Color(0xFFFF5C5C);
 
 /// Informational.
 const Color kColorInfo = Color(0xFF4DA6FF);
+
+// ---------------------------------------------------------------------------
+// Tag palette (D-025) — stored as an index, assigned in this order.
+// ---------------------------------------------------------------------------
+
+const List<Color> kTagPalette = [
+  kColorPrimary,
+  kColorConfirmation,
+  kColorInfo,
+  kColorWarning,
+  kColorError,
+  kColorSuccess,
+];
+
+/// Color of a tag palette index (wraps around).
+Color nxTagColor(int index) => kTagPalette[index % kTagPalette.length];

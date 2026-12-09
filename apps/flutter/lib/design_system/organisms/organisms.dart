@@ -7,6 +7,7 @@
 library;
 
 // Navigation
+export 'dialogs/nx_name_dialog.dart';
 export 'navigation/nx_app_shell.dart';
 export 'navigation/nx_command_palette.dart';
 export 'navigation/nx_icon_rail.dart';
@@ -14,5 +15,3 @@ export 'navigation/nx_sidebar.dart';
 
 // Sections
 export 'sections/nx_task_group.dart';
-export 'sections/nx_vault_detail_pane.dart';
-export 'sections/nx_vault_list_pane.dart';

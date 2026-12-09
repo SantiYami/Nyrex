@@ -16,6 +16,8 @@ export 'inputs/nx_input.dart';
 // Feedback
 export 'feedback/nx_badge.dart';
 export 'feedback/nx_progress_bar.dart';
+export 'feedback/nx_sample_data.dart';
+export 'feedback/nx_tag_dot.dart';
 export 'feedback/nx_toggle.dart';
 
 // Text

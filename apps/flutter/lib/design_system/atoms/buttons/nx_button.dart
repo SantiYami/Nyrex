@@ -113,9 +113,14 @@ class _NxButtonState extends State<NxButton> {
                 Icon(widget.icon, size: 16, color: _resolveForeground(c)),
                 const SizedBox(width: kSpaceSm),
               ],
-              Text(
-                widget.label,
-                style: nxH3().copyWith(color: _resolveForeground(c)),
+              // Never overflow a tight parent: ellipsize instead.
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: nxH3().copyWith(color: _resolveForeground(c)),
+                ),
               ),
             ],
           ),
