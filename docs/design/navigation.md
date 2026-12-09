@@ -1,4 +1,4 @@
-# Nyrex — App Shell & Navigation (Stage 0)
+# Nyrex — App Shell & Navigation
 
 > Three-layer immutable shell. Navigation never changes per module — only content adapts.
 
@@ -55,15 +55,18 @@
 
 **Flutter:** `LayoutBuilder` + `MediaQuery` for breakpoints. `AnimatedContainer` for sidebar collapse.
 
-## Router Integration (Stage 0.5)
+## Router Integration
 
 ```dart
 GoRouter(
-  initialLocation: '/login',
+  initialLocation: '/unlock',
+  // redirect: no workspace → /onboarding · locked → /unlock · unlocked on /unlock → last route
+  // While the workspace state is loading, show a splash — never render shell routes.
   routes: [
-    // Auth — OUTSIDE shell
-    GoRoute(path: '/login', ...),
-    GoRoute(path: '/register', ...),
+    // Outside shell (no navigation chrome)
+    GoRoute(path: '/onboarding', ...),   // first run
+    GoRoute(path: '/wizard', ...),       // setup wizard
+    GoRoute(path: '/unlock', ...),       // Auth Gateway (D-002) — replaces /login and /register
 
     // Shell — wraps all module content
     ShellRoute(
@@ -81,11 +84,28 @@ GoRouter(
 )
 ```
 
-## Focus Mode (Stage 1.2)
+## Mobile (< 600px)
+
+- Rail → bottom tab bar, max 5 tabs: Home, Notes, Vault, Tasks, Finance (D-021). Settings in the drawer header.
+- Sidebar → slide-out drawer (hamburger or swipe), full height, `bg-1`, closes on backdrop tap.
+- Command palette → 90vh bottom sheet, swipe down to dismiss.
+
+## Module enablement (D-015)
+
+The rail and tab bar show only **enabled** modules, always in the fixed order. Modules are enabled/disabled only in Settings, never contextually.
+
+## Universal patterns
+
+- **Module switch:** rail state updates, sidebar crossfades 150 ms, main area opens the module's last visited screen, URL updates on web. The rail itself never animates or shows spinners.
+- **Create:** `+ New X` (always secondary style) or `⌘N` (contextual, D-016). Save → teal confirmation chip + sync pulse.
+- **Quick Entry:** always an overlay (modal / bottom sheet), never navigates away; rail and sidebar dim 20%.
+- **Sync indicator:** single component, bottom-left corner of the sidebar in every module.
+
+## Focus Mode
 
 - Trigger: `Ctrl+Shift+F` or header button.
 - Rail dims 20%, sidebar collapses to 48px, toolbars hide.
 - Content expands. Exit: `ESC` or button.
 - State in Riverpod provider (not persisted across sessions).
 
-_Last updated: May 2026_
+_Last updated: 2026-12-07_

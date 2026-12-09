@@ -1,4 +1,4 @@
-# Nyrex — Screen: Command Palette (Stage 1)
+# Nyrex — Screen: Command Palette 
 
 > Global navigation + quick actions. Keyboard-first. `⌘K` / `Ctrl+K`.
 
@@ -19,7 +19,8 @@ Auto-focuses on open.
 | Group | Items |
 |-------|-------|
 | `MODULES` | Notes · Vault · Tasks · Finance (with module icons) |
-| `QUICK ACTIONS` | New Note `⌘N` · Log Expense `⌘E` · Lock `⌘L` · Focus `⌘+Shift+F` |
+| `QUICK ACTIONS` | New {Item} `⌘N` (contextual, D-016) · Log Expense `⌘E` · Lock Workspace `⌘L` · Focus `⌘⇧F` |
+| `RESULTS` (when typing) | Matches from every enabled module, grouped by module: note titles, vault entry titles/domains (actions: Copy password, Open login), tasks, finance items |
 | `RECENT CONTEXT` | 3 recent items with module icon + timestamp |
 
 ### Interaction
@@ -41,12 +42,12 @@ Implemented via `Shortcuts` + `Actions` + `CallbackShortcuts` at `NxAppShell` le
 | Shortcut | Action |
 |----------|--------|
 | `⌘K` / `Ctrl+K` | Open palette |
-| `⌘N` / `Ctrl+N` | New Note |
-| `⌘E` / `Ctrl+E` | Log Expense |
-| `⌘L` / `Ctrl+L` | Lock workspace |
+| `⌘N` / `Ctrl+N` | New item of the current module (Note on Home) — D-016 |
+| `⌘E` / `Ctrl+E` | Log Expense (Finance quick entry, free mode) |
+| `⌘L` / `Ctrl+L` | Lock Workspace (never "Lock Vault", D-001) |
 | `⌘+Shift+F` / `Ctrl+Shift+F` | Toggle focus mode |
 | `ESC` | Close palette / exit focus mode |
 
 Platform detection via `Platform.isMacOS` for ⌘ vs Ctrl labels.
 
-*Last updated: May 2026*
+*Last updated: 2026-12-07*

@@ -13,15 +13,15 @@
 
 ## Stage Map
 
-| Stage | Name | Scope | Docs |
-|-------|------|-------|------|
-| **0** | Atomic Design System | Tokens, atoms, molecules, organisms, app shell, router | `frontend/structure/` |
-| **1** | Global Flows | Command palette, focus mode, sync UI, empty states | `frontend/screens/` |
-| **2** | Vault Module | Password manager — unlock, CRUD, categories, master pw change | `frontend/modules/vault.md` |
-| **3** | Notes Module | Rich editor, folders, tags, backlinks, version history | `frontend/modules/notes.md` |
-| **4** | Tasks Module | NLP capture, subtasks, recurrence, Today/List/Board views | `frontend/modules/tasks.md` |
-| **5** | Finance Module | Dashboard, budget wizard, debt tracking, quick entry, savings | `frontend/modules/finance.md` |
-| **6** | Sync & Polish | Sync engine, FTS, SSO, S3 backup, desktop builds, observability | `backend/services/` |
+| Stage | Status | Name | Scope | Docs |
+|-------|--------|------|-------|------|
+| **0** | ⚠️ Review | Atomic Design System | Tokens, atoms, molecules, organisms, app shell, router | [stage0_tracker.md](stage0_tracker.md) |
+| **1** | 🔧 Next | Global Flows | Command palette, focus mode, sync UI, empty states | `frontend/screens/` |
+| **2** | 🔲 Pending | Vault Module | Password manager — unlock, CRUD, categories, master pw change | [vault.md](frontend/modules/vault.md) |
+| **3** | 🔲 Pending | Notes Module | Rich editor, folders, tags, backlinks, version history | [notes.md](frontend/modules/notes.md) |
+| **4** | 🔲 Pending | Tasks Module | NLP capture, subtasks, recurrence, Today/List/Board views | [tasks.md](frontend/modules/tasks.md) |
+| **5** | 🔲 Pending | Finance Module | Dashboard, budget wizard, debt tracking, quick entry, savings | [finance.md](frontend/modules/finance.md) |
+| **6** | 🔲 Pending | Sync & Polish | Sync engine, FTS, SSO, S3 backup, desktop builds, observability | `backend/services/` |
 
 ```
 Stage 0 → Stage 1 → Stage 2 → Stage 3 → Stage 4 → Stage 5 → Stage 6

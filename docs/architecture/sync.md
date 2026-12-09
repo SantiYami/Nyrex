@@ -1,4 +1,9 @@
-# Nyrex — Backend: Sync Engine (Stage 6)
+# Nyrex — Backend: Sync Engine
+
+> ⚠️ **Adjust in Phase G:** with encrypted payloads (D-003) the server cannot merge per field —
+> conflicts are resolved **per record** (version counter) on the client. "Merge manually" is only
+> possible for Notes (text diff); other entities offer `Keep local` / `Use remote`. Key material sync: `security.md` §2.
+
 
 > Append-only event log. Push/pull. Last-write-wins with vault conflict escalation.
 
@@ -42,4 +47,4 @@ local write → SQLite (sync_status = 'pending')
 - Periodic pull every 30s when online
 - `NxSyncIndicator` reflects current state
 
-*Last updated: May 2026*
+*Last updated: 2026-12-07*

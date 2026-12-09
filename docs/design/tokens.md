@@ -1,4 +1,4 @@
-# Nyrex — Design Tokens (Stage 0)
+# Nyrex — Design Tokens
 
 > Single source of truth for all visual constants. Located at `core/theme/tokens/`.
 > **Images are canonical.** If YAML conflicts with visual spec, images win.
@@ -195,4 +195,17 @@ Depth relies on **tonal layering + low-contrast outlines**, not heavy shadows.
 - Platform-adaptive: `⌘` on macOS, `Ctrl` on Windows/Linux.
 - Examples: `⌘K`, `N`, `T`, `↵`, `ESC`
 
-*Last updated: May 2026*
+## Tag palette (D-025)
+
+Six colors, assigned in order when a tag is created; stored as the index (0–5).
+
+| Index | Token | Hex |
+|-------|-------|-----|
+| 0 | `kColorPrimary` | `#7C6AF7` |
+| 1 | `kColorConfirmation` | `#00D4AA` |
+| 2 | `kColorInfo` | `#4DA6FF` |
+| 3 | `kColorWarning` | `#FFC947` |
+| 4 | `kColorError` | `#FF5C5C` |
+| 5 | `kColorSuccess` | `#3DDC84` |
+
+*Last updated: 2026-12-07*

@@ -1,5 +1,13 @@
 # Nyrex — Backend: Database Schema
 
+> ⚠️ **Outdated target — rewrite in Phase G.** This schema stores titles, content, amounts and tags in
+> clear on the server, which contradicts D-003 (all content encrypted client-side). The server should hold
+> generic encrypted records (`id, user_id, entity_type, payload, nonce, version, updated_at, deleted_at`),
+> plus `users`, `refresh_tokens`, the user's key material (`security.md` §2) and `attachments` (D-008).
+> Cross-module references go to a `links` table (D-010), not to columns like `vault_entry_id`.
+> The **real current schema** is in `crates/store/migrations/` (and has its own bugs, see `product/roadmap.md` A3).
+
+
 > PostgreSQL (backend sync target) + SQLite/drift (local source of truth).
 
 ## PostgreSQL Schema

@@ -1,4 +1,4 @@
-# Nyrex — Backend: Search (Stage 6)
+# Nyrex — Backend: Search
 
 > Full-text search across unencrypted entities. Encrypted entries excluded.
 
@@ -40,4 +40,4 @@ Migrate to **MeiliSearch** when search quality or performance demands it:
 - Search results grouped by module in Command Palette
 - Local FTS5 ensures search works fully offline
 
-*Last updated: May 2026*
+*Last updated: 2026-12-07*

@@ -1,45 +1,95 @@
-# Nyrex — Backend: Encryption Model
+# Nyrex — Security Model
 
-> AES-256-GCM client-side encryption. Argon2id key derivation. Backend never sees plaintext.
+> Key hierarchy, what is encrypted, and the lifecycle of the Workspace Lock.
+> Decisions: D-001…D-007. Terms: `product/glossary.md`.
 
-## Key Derivation
+---
 
-```
-User master password
-    → argon2id KDF (salt stored locally in secure enclave)
-    → 256-bit vault key
-    → Stored in memory (Rust SecretVec / Dart secure storage)
-    → NEVER written to disk in plaintext
-```
-
-## Encrypt/Decrypt Flow
+## 1. Key hierarchy
 
 ```
-Encrypt: plaintext entry → AES-256-GCM(vault_key) → ciphertext + 12-byte nonce → store in SQLite / sync
-Decrypt: ciphertext + nonce → AES-256-GCM(vault_key) → plaintext entry → display in UI
+Master Password (typed, never stored)
+        │  Argon2id(salt, m=19 MiB, t=2, p=1)      ← params stored, upgradable
+        ▼
+       KEK (256-bit, memory only)
+        │
+        ├── HKDF(info="nyrex/wrap/v1") ──► Wrap Key ──► unwraps ──► Workspace Key (WK)
+        │                                                          random 256-bit, generated once
+        │                                                          encrypts ALL content (D-003)
+        │
+        └── HKDF(info="nyrex/auth/v1") ──► Auth Key ──► sent to server for Account sign-in (D-004)
+                                                        server stores Argon2(Auth Key) only
 ```
 
-## Rust Crypto Crate (`crates/crypto/`)
+- The **WK never changes** for the life of the Workspace. Changing the password only re-wraps it (D-006).
+- The **server never receives** the Master Password, the KEK, the Wrap Key or the WK.
+- Argon2id runs off the UI thread (`Isolate.run`) — it takes ~0.5–1 s by design.
 
-```toml
-[dependencies]
-argon2   = "0.5"
-aes-gcm  = "0.10"
-rand     = "0.8"
-zeroize  = "1.7"
-```
+## 2. Stored locally (`WorkspaceKeyMetadata`, one row)
 
-## Rules
+| Field | Content | Secret? |
+|-------|---------|---------|
+| `kdf_version`, `kdf_params` | Argon2id m/t/p | No |
+| `salt` | 16 random bytes (`Random.secure()`) | No |
+| `wrapped_wk` | AES-256-GCM(Wrap Key, WK) + nonce | Encrypted |
+| `verifier` | AES-256-GCM(WK, `"nyrex-verifier-v1"`) + nonce | Encrypted |
+| `lock_timeout_s` | Auto-lock setting | No |
+| `created_at` | — | No |
 
-- **No custom crypto.** Use only `argon2`, `aes-gcm`, `zeroize`.
-- **Keys zeroed after use** via `zeroize::Zeroize`.
-- **No hardcoded secrets.** Fail fast with `expect`/`panic` if env vars missing.
-- **Backend NEVER sees plaintext** passwords or vault entries.
-- **Master password change:** verify old → derive new key → re-encrypt all entries in transaction → update secure enclave → clear old key.
-- **Lost master password = irrecoverable vault.** By design.
+The same row (minus `lock_timeout_s`) is uploaded to the server when an Account exists, so a second device can unlock with the same Master Password.
 
-## S3 Backup Encryption
+## 3. Record encryption
 
-SQLite snapshot → encrypt with vault key (AES-256-GCM) → upload to S3. Restore reverses the process.
+- Algorithm: **AES-256-GCM**, 12-byte random nonce per write (never reused).
+- Plaintext: JSON of the entity's user fields (title, body, amounts, usernames, passwords…).
+- **AAD** = `"{entity_type}:{id}:{schema_version}"` — a ciphertext copied onto another record fails to decrypt.
+- Stored in clear (needed for sync/ordering, no user content): `id`, `entity_type`, `created_at`, `updated_at`, `deleted_at`, `version`, `sync_status`.
+- Search, filters and sorting by content happen **in memory** after decryption.
+- Libraries: Dart `cryptography` (+ `cryptography_flutter` for native speed). Rust `aes-gcm`, `argon2`, `zeroize`. **No custom crypto.**
 
-*Last updated: May 2026*
+## 4. Lifecycle
+
+### Setup (first run, setup wizard)
+1. User sets Master Password + confirmation (≥ 8 chars; strength meter).
+2. Generate salt, WK; derive KEK → Wrap Key; store `wrapped_wk` + `verifier`.
+3. Workspace is unlocked; go to Home.
+
+### Unlock (`/unlock`, Auth Gateway)
+1. Derive KEK from typed password + stored salt/params.
+2. Unwrap WK **and** decrypt verifier. Either fails → `Invalid master key.` (D-005). No data is touched.
+3. Success → WK in memory, start inactivity timer, go to the last route (default `/home`).
+
+### Lock (manual `⌘L` / `Lock Workspace`, auto-lock D-007)
+1. Zeroize WK and KEK-derived material in memory.
+2. Invalidate every provider holding decrypted data.
+3. Clear clipboard if it holds a secret copied by Nyrex.
+4. Navigate to `/unlock`.
+
+### Change Master Password (Settings → Security)
+Verify old password → derive new KEK → re-wrap the same WK → update `wrapped_wk`, salt, Auth Key (server). One local transaction. Content is not re-encrypted.
+
+### Reset Local Data (Auth Gateway, destructive)
+Confirmation modal → delete the local database and secure-storage entries → `/onboarding`. Server data (if any) is untouched; the user can restore it only with the same Master Password.
+
+### Forgotten password
+Irrecoverable by design. The UI must say so at setup and in the reset modal.
+
+## 5. Rules
+
+- Keys and decrypted secrets are zeroized after use (Rust `Zeroize`; Dart: `SecretKeyData.destroy()`, overwrite `Uint8List`s, clear `TextEditingController`s).
+- Never log request/response bodies, keys, passwords or decrypted content. HTTP logging only in debug builds, headers only.
+- Session tokens (JWT, refresh) live in `flutter_secure_storage`, never `SharedPreferences`.
+- No hardcoded secrets; the backend fails fast on missing env vars.
+- Transport: HTTPS only outside local development.
+
+## 6. Gaps in current code (2026-12-07)
+
+Phase A closed the client-side gaps (wrapped WK + verifier, `Random.secure()` salt, decrypt errors propagate, zeroize on lock, Argon2 off the UI thread, debug-only header-free HTTP logs, session in `flutter_secure_storage`). Still open:
+
+| Gap | Where | Fix |
+|-----|-------|-----|
+| Account password sent in clear | `auth_repository_impl.dart`, `services/api/src/routes/auth.rs` | Auth Key (D-004), Phase G |
+| Record AAD (`{entity_type}:{id}:{schema_version}`) | applied in Vault (Phase B), Notes (Phase D) and Tasks (Phase E: `task`, `task_tag`), Finance (Phase F: `finance_{type}`, e.g. `finance_budget`) | — |
+| Rust `kdf.rs` derives directly from the password | `crates/crypto` | Align with §1 when the server needs it (Phase G) |
+
+*Last updated: 2026-12-07*

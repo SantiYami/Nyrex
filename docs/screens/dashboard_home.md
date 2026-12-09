@@ -1,74 +1,73 @@
-# Nyrex — Screen: Dashboard / Home (Stage 1)
+# Nyrex — Screen: Home (System Overview)
 
-> Unified operational overview. Control plane, not a feed. Dense, scannable, instant feedback.
+> Route `/home`. Control plane, not a feed: what needs attention now, across modules.
+> Every value comes from module data — example values below are illustrative only.
+> Decisions: D-009, D-016, D-017, D-018, D-019.
 
 ## Layout
 
-3-column grid in main area (desktop). Stacked cards (mobile). Sidebar shows home module context.
+Standard shell. Main area: **3-column grid** on desktop (>1024 px), 2 columns on tablet, stacked on mobile. Cards: `bg-2`, `border`, `r12`; hover → violet border.
 
-## Sidebar (Home Module)
+Typography: `caption` (11 px) for metadata, `secondary` (13 px) for labels, `body` (14 px) for values. All amounts, counts, percentages and timestamps in `mono` + tabular figures.
 
-| Section | Content |
-|---------|---------|
-| Search | `NxSearchBar` with ⌘K |
-| Action | `+ New Note` (secondary button) |
-| `RECENT CONTEXT` | 3 recent items with timestamps |
-| `SYSTEM` | Sync pill (`NxSyncIndicator`), storage meter bar |
+## Sidebar (Home)
 
-## Main Area Cards
+1. Search (`⌘K`).
+2. `+ New Note` (secondary) — `⌘N` on Home creates a Note (D-016).
+3. `RECENT CONTEXT` — last 3 opened items from any module (module icon + title + relative time).
+4. `SYSTEM` — sync indicator + local storage usage.
 
-### Card 1: PENDING OPERATIONS
+## Cards
 
-Mixed list of tasks and finance due items:
-- `[ ] Review PR #842` — Task, High priority
-- `⏳ Pay Cloud Hosting` — Finance, Due Today
-- `[ ] Draft Contract` — Task, Medium priority
+### 1. PENDING OPERATIONS (center, tallest)
+Header `PENDING OPERATIONS` + `VIEW ALL →` (opens Tasks › Today).
+Mixed list, sorted overdue → due today → due soon:
+- **Tasks** due today or overdue: checkbox + title + priority dot (high red, medium yellow, none/low no dot).
+- **Finance items** due within 7 days and not yet paid: clock icon + `Pay {item}` + due badge (`Due today` warning, `Due in 3d` neutral, overdue error).
 
-**Interactions:**
-- Checkbox toggle → teal fill + strikethrough (200ms). Instant list update.
-- Click item → opens detail panel (slide-in from right or modal).
+Interactions: checking a task → teal fill + strikethrough (200 ms) and the task completes. Clicking a finance item opens quick entry in from-item mode. Clicking a task opens its detail panel.
+Empty: `Queue empty.`
 
-### Card 2: RESOURCE ALLOCATION
+### 2. CASH FLOW (right column, top)
+- Hero: available amount of the active budget, `NxMoneyDisplay`, health color (`modules/finance.md` §4.3).
+- `Monthly allocation · 62% utilized` + progress bar (semantic fill).
+- `Next: Rent · May 15`.
+- Primary action `Log Transaction` (= `⌘E`) → quick entry overlay; after save the hero number flashes teal.
+- No active budget: `No budget configured.` + `Create Budget`.
 
-| Element | Display |
-|---------|---------|
-| Hero amount | `$1,250.00` — `NxMoneyDisplay`, semantic color by budget health |
-| Progress bar | `Monthly Budget · 62% utilized` — green/yellow/red by % |
-| Next due | `Next: Rent · May 15` — secondary text |
-| Action | `Log Transaction` — primary `NxButton` |
+### 3. CREDENTIALS STORE (right column)
+- `42` entries (large mono) + `CREDENTIALS_STORE · UNLOCKED` (teal). One vault only (D-009).
+- Lock icon button top-right = `Lock Workspace` (`⌘L`).
 
-**Interactions:**
-- `Log Transaction` → opens Quick-Log modal. Background dims 20%.
-- Card hover → border `#7C6AF7`.
-
-### Card 3: SYSTEM STATUS
-
-| Item | Display |
-|------|---------|
-| Vault | `3/3 Secure` — teal text |
-| Sync | `Active` — teal, or `Pending` yellow, or `Offline` red |
-| Last Backup | `2h ago` — mono timestamp |
-| Storage | `1.2GB/5GB` — progress bar |
-
-**Actions:**
-- `Lock Workspace` (ghost button)
-- `Run Backup` (secondary button)
+### 4. SYSTEM HEALTH (right column)
+- `Sync:` Active (success dot) / Pending (warning) / Offline (error) / `Local only` when there is no Account.
+- `Last sync: 2m ago`.
+- `Storage: 48 MB` (local database size).
+- Action: `Lock Workspace` (ghost).
 
 ## Micro-interactions
 
-- `Log Transaction` → Quick-Log modal overlay. Rail/sidebar dim 20%.
-- Checkbox toggle → teal fill + strikethrough, 200ms.
-- Sync pill pulses every 10s if actively syncing.
-- Hero amount updates with teal flash on new transaction.
+| Interaction | Behavior |
+|-------------|----------|
+| Checkbox | teal fill + strikethrough, 200 ms, list updates instantly |
+| New transaction | hero number teal flash 300 ms |
+| Sync indicator | pulses every 10 s while syncing |
+| All state changes | 150 ms crossfade/slide, no bounce |
 
-## Flutter Mapping
+## Flutter mapping
 
-| Element | Widget | Notes |
-|---------|--------|-------|
-| Grid | `GridView.count(crossAxisCount: 3)` | Mobile: `Column` in `SingleChildScrollView` |
-| Cards | `Container(BoxDecoration)` | bg-2 `#22222F`, border `#2E2E3E`, r12 |
-| Hero amount | `NxMoneyDisplay` | Mono, tabular-nums, semantic color |
-| Quick-Log | `showModalBottomSheet` / `showDialog` | `isScrollControlled: true`, bg-1, r16 |
-| Sliver perf | Use `SliverGrid` if lists grow | Maintain native scroll performance |
+| Element | Widget |
+|---------|--------|
+| Grid | `LayoutBuilder` → 3/2/1 columns; `SliverGrid` if lists grow |
+| Cards | `Container(BoxDecoration(bg-2, border, r12))` |
+| Hero amount | `NxMoneyDisplay` |
+| Quick entry | Finance `FinanceQuickEntry` organism (`showDialog` desktop / `showModalBottomSheet` mobile) |
 
-*Last updated: May 2026*
+## Acceptance criteria
+
+1. No hardcoded data: every card reads from providers and shows its empty state when there is no data.
+2. Completing a task from the dashboard is reflected in Tasks immediately (same provider).
+3. Disabled modules (D-015) hide their card and their items in Pending Operations.
+4. Pending Operations and Cash Flow read real data since Phase F (D-039); System Status is still sample data until Phase G.
+
+*Last updated: 2026-12-07*

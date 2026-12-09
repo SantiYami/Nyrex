@@ -1,6 +1,7 @@
-# Nyrex — Screen: Empty State & Onboarding (Stage 1)
+# Nyrex — Screen: Empty State & Onboarding 
 
-> First launch or cleared workspace. Welcoming, operational, not technical.
+> Route `/onboarding`. Shown when no Workspace exists (first launch or after Reset Local Data).
+> A Workspace cannot exist without a Master Password (`architecture/security.md`), so every path out of this screen sets one.
 
 ## Layout
 
@@ -17,20 +18,23 @@ Full-screen `#0F0F14`. Centered content. No navigation chrome (no rail, no sideb
 | Action | Style |
 |--------|-------|
 | `Run Setup Wizard` | Primary `NxButton` |
-| `Import Data` | Secondary `NxButton` |
-| `Start Blank` | Ghost `NxButton` |
+| `Import Data` | Secondary `NxButton` — **[POST-V1]**, shown disabled with tooltip `Coming later` |
+| `Start Blank` | Ghost `NxButton` — runs only the master password step, then Home |
 
 ### Footer
-`v1.0 · Local Encryption Active · Offline Ready`
+`v{build} · Local Encryption Active · Offline Ready` (version from build, D-019)
 
 ## Setup Wizard Flow (Optional)
 
 | Step | Content |
 |------|---------|
 | 1 | Choose theme: Dark / Light / AMOLED |
-| 2 | Set vault master password + confirmation |
-| 3 | Create first note (optional, skip available) |
-| 4 | Complete → crossfade to Dashboard |
+| 2 | Set **Master Password** + confirmation (≥8 chars, strength meter). Copy must state: `If you forget it, your data cannot be recovered.` Creates the Workspace (salt, Workspace Key, verifier) |
+| 3 | Enable modules (Notes, Vault, Tasks, Finance — all on by default, D-015) |
+| 4 | Create first note (optional, skip available) |
+| 5 | Complete → Workspace is unlocked → crossfade to Home |
+
+Back on step 1 returns to `/onboarding` (never `pop()` — there is no previous route). After step 2 succeeds the router state `isWorkspaceInitialized` must be refreshed, otherwise the redirect sends the user back here (current bug).
 
 Uses `NxWizardStepper` molecule.
 
@@ -45,4 +49,4 @@ Each module provides its own `NxEmptyState` content:
 | Tasks | `check_circle` | `Nothing pending. Capture a task.` | `+ New Task` |
 | Finance | `wallet` | `No budget configured. Set up your finances.` | `Start Budget Wizard` |
 
-*Last updated: May 2026*
+*Last updated: 2026-12-07*

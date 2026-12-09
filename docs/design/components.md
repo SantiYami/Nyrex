@@ -1,4 +1,4 @@
-# Nyrex — Atomic Design System (Stage 0)
+# Nyrex — Atomic Design System
 
 > Component inventory and directory layout. Atoms → Molecules → Organisms.
 > Visual spec verified against design images (source of truth).
@@ -123,10 +123,54 @@ Fill color by semantic state:
 
 | Component | File | Description |
 |-----------|------|-------------|
-| `NxAppShell` | `nx_app_shell.dart` | Three-layer shell: rail + sidebar + content. See `app_shell_navigation.md` |
-| `NxIconRail` | `nx_icon_rail.dart` | 52px fixed global nav. See `app_shell_navigation.md` |
+| `NxAppShell` | `nx_app_shell.dart` | Three-layer shell: rail + sidebar + content. See `navigation.md` |
+| `NxIconRail` | `nx_icon_rail.dart` | 52px fixed global nav. See `navigation.md` |
 | `NxSidebar` | `nx_sidebar.dart` | 200–280px collapsible module nav |
 | `NxCommandPalette` | `nx_command_palette.dart` | ⌘K modal. See `screens/command_palette.md` |
+
+---
+
+## To build (specified, not implemented yet)
+
+Build each one when its module phase starts (`product/roadmap.md`). Same token rules as above.
+
+### Atoms
+
+| Component | Spec |
+|-----------|------|
+| `NxCheckbox` | 16×16, border `border`, checked: fill + border `primary`, white check. Task variant: 24 px, check draw + teal fill on complete (200 ms). |
+| `NxAvatar` | Circle with initials. Sizes sm 24 / md 32 / lg 40. Colors: purple `#3D3499`/`#AFA9EC`, teal `#085041`/`#5DCAA5`. |
+| `NxStatusDot` | 8 px circle: success / warning / error / `text-3` (offline). |
+| `NxDebtKindBadge` | Chip with icon + label for `credit_card` / `bank_loan` / `personal_loan`. bg-2, border. |
+| `NxSuggestionIndicator` | Star icon 12 px, `confirmation` at 60 % opacity, tooltip `Suggested by usage`. |
+| Button `danger-ghost` | No fill, red text — for isolated destructive links (`Reset local data`). The filled `danger` is for the confirm button inside destructive modals. |
+| Button `icon` | 32×32, bg-2, border — icon-only actions with a tooltip. |
+
+### Molecules
+
+| Component | Spec |
+|-----------|------|
+| `NxTagGroup` | Row of tag pills (bg-1, border, `text-2`, color dot) + trailing `+` to add. |
+| `NxTagSelector` | Popover: tag list with color dots (click toggles) + bottom input `Type to create…`. |
+| `NxCreditLimitBar` | Bar on bg-1; fill by % used: <30 % success, 30–70 % warning, >70 % error; label `$3,240 of $10,000 used (32%)`. |
+| `NxCopyButton` | Small secondary button; on press border + text turn teal, label `Copied`, reverts after 2 s. |
+| `VaultEntryCard` | bg-2, border, r12. Square r8 avatar with domain initial, title (H3), masked credentials, `NxCopyButton` / `Login`. See `modules/vault.md`. |
+| `TaskCard` | Checkbox + title + due badge + priority dot + tag chips + link icons. One component for every Tasks view. |
+| `TemplateCard` | Like `NxItemCard` with footer: items summary, top 3 categories, `•••` menu. |
+
+### Organisms
+
+| Component | Spec |
+|-----------|------|
+| `FinanceQuickEntry` | Overlay, free (3 steps) / from-item (1 action) modes. `modules/finance.md` §3.4. |
+| `FinanceBudgetWizard` | 5-step modal with `NxWizardStepper`. `modules/finance.md` §3.3. |
+| `TaskQuickCapture` | Single-line input with live NLP badges. `modules/tasks.md` §3.3. |
+| `NxConflictModal` | Sync conflict: `There's a change on another device. What do you want to keep?` — `Keep local` / `Use remote`. |
+
+### Global states
+
+- **Offline banner:** subtle header strip, `text-3`, cloud-off icon. Changes keep saving locally; sync indicator shows `pending`.
+- **Empty states:** icon `text-3` + text `text-2` + CTA. Tone warm and operational, no emojis.
 
 ---
 
@@ -138,5 +182,12 @@ Fill color by semantic state:
 - **Right-aligned actions:** use `mono` for shortcuts.
 - **Cards:** bg-1 or bg-2, border, r16 for structural, r12 for data.
 - **All animations ≤200ms.** `Curves.easeOut` or `Curves.easeInOut`.
+- **No spring/bounce.** Respect reduced motion (`MediaQuery.disableAnimations`): replace slides/shakes with instant changes.
+- **Focus rings:** 2 px `primary`, 2 px offset, on every interactive element; full keyboard navigation.
+- **Contrast:** text ≥4.5:1 in all three themes.
+- **Hover** only on web/desktop; mobile uses `InkWell` ripple with r8.
+- **Safe areas:** respect insets on mobile; Android edge-to-edge set explicitly.
+- **Icons:** Lucide-style stroke 1.5 px, 16 or 20 px. No emojis (D-018).
+- **`const` constructors** wherever possible.
 
-*Last updated: May 2026*
+*Last updated: 2026-12-07*

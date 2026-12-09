@@ -1,116 +1,126 @@
-# Nyrex v1.0 — Module: Vault (Stage 2)
+# Nyrex — Module: Vault (Credentials Store)
 
-> Local-encryption credential manager. AES-256-GCM. Master password never leaves device.
+> Stores how you log into things: passwords, SSO logins and plain emails.
+> Decisions: D-001, D-009, D-011, D-012, D-013, D-014.
 
----
-
-## Module Path
-
-`apps/flutter/lib/modules/vault/` — **new module** (the old `vault/` is renamed to `notes/` in Stage 0).
-
-```
-modules/vault/
-├── data/
-│   ├── datasources/
-│   │   └── vault_local_datasource.dart   # drift queries
-│   ├── models/
-│   │   └── vault_entry_model.dart        # DB model + JSON
-│   └── repositories/
-│       └── vault_repository_impl.dart
-├── domain/
-│   ├── entities/
-│   │   └── vault_entry.dart              # Freezed domain model
-│   └── repositories/
-│       └── vault_repository.dart         # Abstract interface
-└── presentation/
-    ├── providers/
-    │   ├── vault_provider.dart           # Riverpod AsyncNotifier
-    │   └── vault_unlock_provider.dart    # Lock/unlock state
-    ├── screens/
-    │   ├── vault_list_screen.dart
-    │   ├── vault_entry_detail_screen.dart
-    │   ├── vault_unlock_screen.dart
-    │   └── vault_create_screen.dart      # Creation wizard
-    └── widgets/
-        ├── vault_entry_tile.dart         # Favicon + hidden creds + copy
-        ├── vault_category_filter.dart
-        └── vault_password_field.dart     # Reveal/copy toggle
-```
+**The Vault has no lock of its own.** It is readable whenever the Workspace is unlocked (see `architecture/security.md` and `screens/auth_gateway.md`). Unlock screens, reset and master-password flows are **not** part of this module.
 
 ---
 
-## Encryption Model
+## 1. Purpose
 
-```
-Master password → argon2id KDF (salt stored locally)
-    → 256-bit vault key (in memory + secure enclave, never on disk)
-    → AES-256-GCM encrypt/decrypt per entry
-    → ciphertext + nonce stored in SQLite / synced to backend
-```
+Answer "How do I log into X?" in ≤2 actions: find the entry, copy the secret or open the login URL.
 
-Backend **never** sees plaintext passwords or keys.
+## 2. Entities & data model
 
----
+### VaultEntry
 
-## User Stories
+| Field | Type | standard | sso | email | Notes |
+|-------|------|:--------:|:---:|:-----:|-------|
+| `id` | UUID v4 | ✓ | ✓ | ✓ | clear |
+| `type` | `standard \| sso \| email` | ✓ | ✓ | ✓ | encrypted |
+| `title` | string | **req** | **req** | **req** | "Website Name" / "App Name" / "Service Name" |
+| `login_url` | URL | opt | **req** | — | domain parsed for avatar (D-013) |
+| `username` | string | opt | — | — | |
+| `password` | string | **req** | **never** | — | SSO entries MUST NOT have a password |
+| `sso_provider` | `google \| microsoft \| apple \| github \| other` | — | **req** | — | |
+| `account_email` | string | — | **req** | **req** | "Associated Email" (sso) / "Email Address" (email) |
+| `totp_secret` | string | opt | — | — | stored only; code generation **[POST-V1]** |
+| `notes` | text | opt | opt | opt | e.g. "Use personal Gmail, not work" |
+| `tag_ids` | UUID[] | opt | opt | opt | |
+| `last_used_at` | timestamp | ✓ | ✓ | ✓ | set on copy-secret / Login / Copy Email |
+| `created_at`, `updated_at` | timestamp | ✓ | ✓ | ✓ | clear |
+| `deleted_at` | timestamp? | ✓ | ✓ | ✓ | soft delete, clear |
 
-### S2.1 — Vault Unlock Screen
+**Storage:** one row per entry: clear columns `id, created_at, updated_at, deleted_at, version, sync_status` + `payload` (AES-GCM of all other fields as JSON, AAD per `security.md` §3). Type is inside the payload so the server cannot count entries per type.
 
-> *As a user, I want to set and enter a master password to unlock my vault.*
+### VaultTag
 
-- First use: set master password + confirmation.
-- Subsequent: enter password → derive key → unlock.
-- Biometric support on mobile (fingerprint/face).
-- Auto-lock on app background or configurable timeout.
-- Error state: wrong password with attempt counter.
-- Reset state: warning that vault data is irrecoverable.
+`id`, `name` (unique, case-insensitive), `color` (one of the tag palette), `created_at`. Encrypted payload like entries. Seeded on first run: `Personal`, `Work`, `Finance` (D-011).
 
-**Acceptance:** Vault inaccessible without correct master password.
+### Links
+Entries can be targets of links from Tasks and Finance (D-010). Deleting an entry removes its links, never the other side.
 
-### S2.2 — Vault Entry CRUD
+## 3. Screens
 
-> *As a user, I want to create, view, edit, and delete credential entries.*
+### 3.1 Vault home (sidebar + list)
 
-**Entry fields:** title, username, password, URL, notes, category, tags.
+**Sidebar** (standard structure, `design/navigation.md`):
+1. `NxSearchBar` — filters by title, username, email, URL, tags (in memory).
+2. `+ New Entry` (secondary) — same as `⌘N` in this module.
+3. Filters group: `All` · `Standard` · `SSO` · `Email`.
+4. Tags group: one nav item per tag (color dot + count). `+ New tag` at the end.
+5. Sync indicator at the bottom corner.
 
-- **List view:** favicon (from URL), title, username (shown), password (hidden dots), copy buttons.
-- **Detail view:** all fields with reveal/copy toggles. Edit inline.
-- **Creation wizard:** 3 entry types:
-  - Standard (username + password + URL)
-  - SSO (provider + email + linked service)
-  - Email account (email + password + IMAP/SMTP)
-- **Delete:** soft-delete with undo toast (30s window).
+**Main area:** list of `VaultEntryCard` (bg-2, border, r12):
+- Avatar: square r8, first letter of the domain (or title).
+- Title (H3) + secondary line (username / account email).
+- Masked secret `••••••••` for `standard`.
+- Primary inline action by type: `Copy` password (standard) · `Login` (sso) · `Copy` email (email).
+- Copy feedback: button border + text turn teal, label `Copied`, reverts after 2 s.
 
-All fields encrypted with vault key before SQLite write.
+**Empty states:**
+- No entries: icon `lock` + `Credentials store is empty.` + `+ New Entry`.
+- Filter with no results: `No entries match.` + `Clear filters`.
 
-**Acceptance:** Entries encrypt on save, decrypt on read. Copy-to-clipboard works.
+### 3.2 Entry detail (main area, slide-over on wide screens)
 
-### S2.3 — Categories & Tags
+- **Header:** avatar + title + primary action:
+  - `Login` (teal `#00D4AA`) when `login_url` exists. Tooltip: `Opens the site. Username is copied, password is next.` Behavior: open `login_url` in the system browser and copy the username (standard) or account email (sso); the password Copy stays one click away.
+  - `Copy URL` ghost button next to it.
+- **Fields:** each sensitive field has a visible Copy icon; password has Reveal toggle (masked by default, re-masks after 30 s).
+- **Tags** row with `+ Add` (tag selector, §3.4).
+- **Meta (caption):** `Last used 2h ago` · `Updated May 02, 2026`.
+- **Actions:** `Edit` (secondary), `•••` → Duplicate, Delete.
+- **Delete:** soft delete + undo toast for **30 s**, then purged at next sync.
 
-> *As a user, I want to organize entries with categories and tags.*
+### 3.3 Create / edit entry (modal on web, bottom sheet on mobile)
 
-- Predefined categories: Social, Finance, Work, Email, Dev, Other.
-- Custom tags (user-created, pill badges).
-- Sidebar filter by category and/or tag.
-- Search within vault entries (searches decrypted titles only, in-memory).
+Segmented control at the top: `Standard` · `SSO` · `Email`. Switching type keeps compatible fields (title, url, notes, tags).
 
-**Acceptance:** Tags persist. Filtering updates entry list reactively.
+| Type | Fields (order) | Primary action |
+|------|----------------|----------------|
+| Standard | Website name · Login URL · Username · Password (+ `Generate`) · 2FA secret (opt) · Notes · Tags | `Save` |
+| SSO | App name · Login URL · Provider · Associated email · Notes · Tags | `Save` |
+| Email | Service name · Email address · Notes · Tags | `Save` |
 
-### S2.4 — Master Password Change
+- **URL parsing:** on paste/blur, extract the domain, show it under the field (`→ github.com`) and pre-fill the title if empty.
+- **Password generator** (popover): length 8–64 (default 20), toggles: uppercase, digits, symbols, avoid ambiguous. Uses a CSPRNG. `Use` fills the field.
+- Saving and copying are separate actions (no combined "Copy & Go").
+- Validation: required fields per the table; invalid URL → error state on the input.
 
-> *As a user, I want to change my master password, re-encrypting all entries.*
+### 3.4 Tag selector (popover)
 
-- Verify old password → derive new key → re-encrypt all entries in SQLite transaction.
-- Failure rolls back entire transaction.
-- Success: update secure enclave, clear old key from memory.
+List of tags with color dots, click toggles. Bottom input `Type to create…` → creates the tag with the next color of the palette; color editable via the dot. Tag management (rename, recolor, delete) also from the sidebar context menu.
 
-**Acceptance:** All entries accessible after password change. Old password no longer works.
+## 4. States & behavior
 
----
+| Situation | Behavior |
+|-----------|----------|
+| Workspace locks while a detail/modal is open | Unsaved form is discarded; nothing decrypted stays on screen. |
+| Copy secret | Clipboard cleared after 30 s if unchanged (D-007). Updates `last_used_at`. |
+| Decrypt failure on a row | Show an error row `Entry cannot be decrypted` — never hide it silently. |
+| Sync conflict on an entry | Conflict modal: `Keep local` / `Use remote` (`architecture/sync.md`). |
 
-## Dependencies
+## 5. Cross-module
 
-- `cryptography` + `cryptography_flutter` (already in pubspec)
-- `flutter_secure_storage` (to add — for master key in secure enclave)
+- **Tasks → Vault:** a task can link an entry; task detail shows it with a Copy button.
+- **Finance → Vault:** debts can link entries ("card numbers, contracts"). The Vault selector is a reusable picker (search + list).
+- **Command palette:** searches entry titles/domains; actions `Copy password`, `Open login`.
 
-*Last updated: May 2026*
+## 6. Acceptance criteria
+
+1. An SSO entry cannot be saved with a password; a standard entry cannot be saved without one.
+2. Nothing of an entry except clear metadata is readable in the SQLite file or in sync payloads.
+3. Copy shows `Copied` feedback for 2 s and the clipboard is cleared after 30 s.
+4. Filtering by type and by tag updates the list reactively; search runs on decrypted data only in memory.
+5. Deleting shows an undo toast for 30 s; undo restores the entry with its tags and links.
+6. Locking the Workspace removes all Vault data from memory and screen.
+7. No network request is made by the Vault except sync.
+
+## 7. Notes & future
+
+- Tags are per module (Vault tags are separate from Notes/Tasks tags).
+- Import from other password managers (Bitwarden/1Password CSV) — **[POST-V1]**.
+
+*Last updated: 2026-12-07*

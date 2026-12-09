@@ -80,10 +80,10 @@
 
 | Item | Status | File |
 |------|--------|------|
-| Rename `modules/vault/` → `modules/notes/` | 🔲 | directory rename |
-| Create new `modules/vault/` scaffold (password mgr) | 🔲 | new directory |
-| Migrate existing screens to use design system atoms | 🔲 | login, register, etc. |
-| `flutter analyze` passes | 🔲 | — |
+| Rename `modules/vault/` → `modules/notes/` | ✅ Done | directory rename |
+| Create new `modules/vault/` scaffold (password mgr) | ✅ Done | new directory |
+| Migrate existing screens to use design system atoms | ✅ Done | login, register, etc. |
+| `flutter analyze` passes | ✅ Done | — |
 
 ---
 
