@@ -23,3 +23,48 @@ target/
 
 # AI Agents Context
 .agents/.cache/
+.opencode/
+# Claude Code: personal settings/notes stay local (shared .claude/settings.json and CLAUDE.md are committed)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# ─── Security: never commit secrets or key material ───
+# Private keys, certificates, signing stores (JWT Ed25519 keys, TLS, Android/iOS signing)
+*.pem
+*.key
+*.der
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+**/android/key.properties
+# Platform service configs (may contain API keys)
+google-services.json
+GoogleService-Info.plist
+# Generic secret files
+*secret*.json
+*credentials*.json
+*.secret
+service-account*.json
+# Dart --dart-define-from-file configs with real values
+**/dart_defines*.json
+!**/dart_defines.example.json
+
+# ─── Local data: may contain (encrypted) user workspaces ───
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+# Database dumps / backups
+*.dump
+*.sql.gz
+*.bak
+
+# ─── Scratch & logs ───
+scratch/
+*.log
+coverage/

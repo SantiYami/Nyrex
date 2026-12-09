@@ -34,6 +34,8 @@ infra/docker/    # Docker Compose (PostgreSQL only)
 
 ### Flutter (run from `apps/flutter/`)
 
+The Flutter SDK is pinned with **fvm** (`apps/flutter/.fvmrc`, Flutter 3.41.9). Prefix every command below with `fvm` (e.g. `fvm flutter analyze`, `fvm dart run build_runner build`).
+
 | Task | Command |
 |------|---------|
 | Get deps | `flutter pub get` |
@@ -109,9 +111,20 @@ Run `dart run build_runner build` in `apps/flutter/` after:
 
 ### Database Migrations
 
-- Add: `sqlx migrate add <description>` inside `services/api/`
-- Run: `sqlx migrate run`
+- Migrations live in `crates/store/migrations/` (not `services/api/`).
+- Add: `sqlx migrate add <description> --source crates/store/migrations`
+- Run: `sqlx migrate run --source crates/store/migrations`
 - When backend schema changes, update Flutter drift definitions manually, then regenerate.
+
+## Product Docs (read FIRST)
+
+Before touching any module, read in this order:
+1. `docs/README.md` — which doc wins when they disagree.
+2. `docs/product/glossary.md` — canonical terms. **"Vault" = credentials module only.** The app-wide lock is the **Workspace Lock**; note files are **Attachments**.
+3. `docs/product/decisions.md` — resolved decisions (overrides everything else).
+4. The spec of the module you are changing (`docs/modules/`, `docs/screens/`) and `docs/architecture/security.md`.
+
+Never implement from `docs/archive/` (superseded). Do not build on anything marked **[TO VALIDATE]** or **[POST-V1]**. If a spec is missing something, ask — do not invent behavior.
 
 ## Existing Agent Context
 
