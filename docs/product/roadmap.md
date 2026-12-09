@@ -1,13 +1,13 @@
 # Nyrex — Roadmap & Real Status
 
 > Replaces `archive/stages_overview.md` and `archive/stage0_tracker.md`.
-> Status reflects the **code as of 2026-12-07**, not what earlier trackers claimed.
+> Status reflects the **code as of 2026-12-09**, not what earlier trackers claimed.
 
 Legend: ✅ done · 🟡 partial / works with known bugs · 🎭 UI mock only (hardcoded data) · ⬜ not started
 
 ---
 
-## Current state (audit 2026-12-07)
+## Current state (updated 2026-12-09, Phase G)
 
 | Area | Status | Reality |
 |------|--------|---------|
@@ -15,15 +15,17 @@ Legend: ✅ done · 🟡 partial / works with known bugs · 🎭 UI mock only (h
 | App shell, rail, sidebar, router | ✅ | Redirects driven by the Workspace Lock (splash → onboarding / `/unlock` → last route); `⌘L` locks; only enabled modules (D-015); focus mode (`⌘⇧F`, Esc, 48 px sidebar strip; desktop only). |
 | Command palette | ✅ | Real data: modules, quick actions, Notes/Tasks/Vault/Finance results, recent context, `/task <text>`, `/expense [amount]`, `/budget`, `/debt`, `/savings [amount]`. |
 | Auth Gateway (unlock) | 🟡 | `core/security/presentation/pages/unlock_page.dart`. Wrapped WK + verifier; wrong password rejected; Reset Workspace with real counts. Build version in footer. Missing: biometric (mobile). |
-| First run / setup wizard | ✅ | Theme → Master Password → Modules → First Note; `Start Blank` runs only the password step. `Import Data` disabled until import exists. |
+| First run / setup wizard | ✅ | Theme → Master Password → Modules → First Note; `Start Blank` runs only the password step; `Restore from Account` (D-041). `Import Data` disabled until import exists. |
 | Vault module | 🟡 | Rebuilt to spec (Phase B): types, tags, list/detail/form, generator, Login, clipboard clearing, soft delete + undo. Tasks link to entries (Copy from the task panel); a "linked tasks" view inside the Vault is not specified. |
-| Notes module | ✅ | Rebuilt to spec (Phase D): Markdown editor with live styling + reading view (D-027), folder tree, tags (D-028), wikilinks + backlinks (D-030), version history (D-031), soft delete + Undo (D-029), Attachments, MD import/export. Generic encrypted payloads with AAD. Sync waits for Phase G. |
+| Notes module | ✅ | Rebuilt to spec (Phase D): Markdown editor with live styling + reading view (D-027), folder tree, tags (D-028), wikilinks + backlinks (D-030), version history (D-031), soft delete + Undo (D-029), Attachments, MD import/export. Generic encrypted payloads with AAD. Synced since Phase G. |
 | Tasks module | ✅ | Built to spec (Phase E): NLP quick capture with editable badges, Today/Upcoming/Board/Completed on one `TaskCard`, filter + sort, detail panel, recurrence (picker + calculator), Undo, in-app reminders (D-033), links table (D-010/D-032), `@task` in notes (D-035). Finance links (`[Finance:…]`, `Pay {item}`) done in Phase F. |
 | Finance module | ✅ | Built to spec (Phase F): budget wizard, items, quick entry (free + from item), debts (credit card / loan / personal), savings, transactions, encrypted `finance_records` (D-036..D-040). |
-| Home dashboard | 🟡 | `Pending Operations` (today + overdue tasks, pending finance items) and `Cash Flow` use real data (D-039). The third column (System Status) is still sample data. |
-| Backend auth | 🟡 | Register/login/refresh work; refresh rotation atomic; email validated; Argon2 off the async runtime. Still receives the password instead of the Auth Key (D-004, Phase G). |
-| Backend sync | 🟡 | Notes push with ownership check; `/sync/attachments` checks note ownership. **Client sync is non-functional** (wrong paths, base64 vs byte arrays, zero `user_id`) until the Phase G redesign. |
-| Tooling | ✅ | Rust: `fmt`, `clippy -D warnings`, `test` pass. Flutter (fvm 3.41.9): `analyze` clean, `test` passes (154 unit/widget tests); Windows integration driver (`integration_test/app_flow_test.dart`) runs the real app end to end. |
+| Home dashboard | 🟡 | All cards use real data: `Pending Operations`, `Cash Flow` (D-039), `Credentials Store`, `System Health` (Phase G). The Home **sidebar** (Recent Context, pinned items) is still sample data. |
+| Backend auth | ✅ | Auth Key only (D-004, D-046): prelogin with fake salt for unknown emails, register/login/refresh (single use)/logout, `/auth/key` password change (bumps `key_version`, revokes every session at once). Argon2 off the async runtime. |
+| Backend sync | ✅ | One `records` table of opaque AES-GCM blobs with a version per record and a global `seq` (D-045); `/sync/push` (accepted/conflict/rejected), `/sync/pull?after=`. |
+| Account & client sync | ✅ | Settings → Sync (Server, Create Account, Sign in, replace, Sync now, conflicts, Sign out); every entity syncs (D-045); `NxConflictModal` per record (D-042); multi-device unlock via the Account's key material. |
+| Desktop | 🟡 | Windows release build verified (name, icon, version, 400 × 600 minimum). macOS/Linux runners configured, not built here (D-044). |
+| Tooling | ✅ | Rust: `fmt`, `clippy -D warnings`, `test` pass. Flutter (fvm 3.41.9): `analyze` clean, `test` passes (169 unit/widget tests); Windows integration driver (`integration_test/app_flow_test.dart`) runs the real app end to end. |
 
 Full findings: see the code review of 2026-12-07 (summarized in Phase A below).
 
@@ -122,8 +124,23 @@ Budget wizard, items, quick entry (both modes), debts (3 variants), savings, das
 - [x] Cross-module: tasks `[Finance:Item]` links with spent/planned, `Pay {item}` task from an item, note links, Vault credentials on debts, `/expense` in notes and the palette, Home cards.
 - Not verified on a device: touch on mobile; `/expense` inside a note is unit-level only (the driver does not type it). `⌘L` does not reach the shell while a dialog is open (pre-existing, all dialogs).
 
-## Phase G — Sync & platform
-Account in Settings (Auth Key, D-004), generic encrypted push/pull for all entities, conflict modal, multi-device unlock, desktop builds. Then post-v1 items (SSO, S3 backup, search service).
+## Phase G — Sync & platform (done 2026-12-09)
+Account in Settings (Auth Key, D-004), generic encrypted push/pull for all entities, conflict modal, multi-device unlock, desktop builds.
+
+- [x] Decisions: D-041 (Restore from Account; Sign in replaces a different Workspace after confirmation), D-042 (conflict modal for every entity), D-043 (editable server URL), D-044 (desktop release + metadata), D-045 (sync protocol), D-046 (Auth Key sign-in, password change through the server), D-047 (OS notifications).
+- [x] Backend: migration `202612080001_encrypted_records` (drops the per-module tables and the event log; users keep only the Auth Key hash and opaque key material); `crates/sync` push rules with tests; access tokens carry `key_version`, so a password change ends other sessions immediately.
+- [x] Client storage (schema 8): `remote_version` + `sync_status` on every synced row, link tombstones, `sync_account`, `sync_conflicts`.
+- [x] Sync engine: batched push (≤ 8 MiB / 500), paged pull, attachments wait for their note, purge of synced deletes; push 2 s after a change, poll every 30 s, only while signed in and unlocked.
+- [x] Settings → Sync, Create Account / Sign in dialog with `Replace this device's data?`, `Session ended. Sign in again.`; Master Password change goes through the server while linked (refused offline).
+- [x] `NxConflictModal` (shell opens it after a sync with new conflicts; `Apply to the remaining N`); the discarded side of a note goes to its history.
+- [x] Onboarding `Restore from Account` (`/restore`).
+- [x] Home `Credentials Store` and `System Health` with real data (sync state, last sync, database size).
+- [x] Task reminder OS notifications (D-047): generic text; desktop shows them while Nyrex runs (locked or not), Android/iOS schedule them with the OS; cancelled by Reset Local Data.
+- [x] Desktop: app name `Nyrex`, new icon (`apps/flutter/branding/app_icon_1024.png`), version from `pubspec.yaml`, minimum window 400 × 600; macOS/Linux runners added (macOS gets the network-client entitlement).
+- [x] Tests: engine against an in-memory server (two devices, secrets never on the wire, conflicts, deletes, links, attachments), controller flows (create, restore, replace, link, password change online/offline), reminder grouping, conflict modal; a one-off live run against the real API + Postgres passed (create → restore → password change → other session ended).
+- Not verified here: macOS/Linux builds, Android/iOS notifications and scheduling on a device, Android notification permission prompt, and a Windows toast observed by hand (the plugin is wired; no reminder fired during the driver run).
+
+Post-v1 items (SSO, S3 backup, search service) follow.
 
 ---
 
@@ -133,4 +150,4 @@ Account in Settings (Auth Key, D-004), generic encrypted push/pull for all entit
 2. A phase starts only when its spec is complete for the parts being built (no open questions).
 3. Update this file's status table at the end of each phase.
 
-*Last updated: 2026-12-08 (Phase F done)*
+*Last updated: 2026-12-09 (Phase G done)*

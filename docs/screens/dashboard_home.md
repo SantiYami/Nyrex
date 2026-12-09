@@ -68,6 +68,6 @@ Empty: `Queue empty.`
 1. No hardcoded data: every card reads from providers and shows its empty state when there is no data.
 2. Completing a task from the dashboard is reflected in Tasks immediately (same provider).
 3. Disabled modules (D-015) hide their card and their items in Pending Operations.
-4. Pending Operations and Cash Flow read real data since Phase F (D-039); System Status is still sample data until Phase G.
+4. Pending Operations and Cash Flow read real data since Phase F (D-039); Credentials Store and System Health since Phase G (sync state from `architecture/sync.md` §7).
 
 *Last updated: 2026-12-07*

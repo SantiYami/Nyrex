@@ -7,7 +7,7 @@
 - **Talk to the owner in Spanish.** Code, identifiers, UI strings, commit messages and everything under `docs/` stay in **English**.
 - **Docs are the target, code is the current state.** Read `docs/README.md` → `docs/product/glossary.md` → `docs/product/decisions.md` → the relevant spec before changing a module. If the spec is silent, ask — do not invent behavior. Do not build anything marked `[POST-V1]`.
 - **Glossary is binding.** "Vault" = credentials module only. App-wide lock = **Workspace Lock** (`/unlock`). Note files = **Attachments**. When touching code that uses old names, apply the rename map in `glossary.md`.
-- **Work phase by phase** (`docs/product/roadmap.md`). Current phase: **G — Sync & platform** (A–F closed 2026-12-08). Update the roadmap status table when a phase item is done.
+- **Work phase by phase** (`docs/product/roadmap.md`). Current phase: **post-v1 / hardening** (A–F closed 2026-12-08, G closed 2026-12-09). Check the roadmap before starting new work. Update the roadmap status table when a phase item is done.
 - **New decisions go to `docs/product/decisions.md` first** (next free `D-###`), then update the affected specs.
 - Give a recommendation instead of a list of options; the owner prefers to confirm a proposal.
 

@@ -107,7 +107,7 @@ Preset chips · custom (`Repeat every [n] [unit]`, weekday chips, ends never/aft
 | Complete | Checkbox: teal fill + check draw + strikethrough (200 ms). Undo snackbar for **5 s**. |
 | Complete recurring | In one transaction: mark current `done`, create the next instance with the next due date. Toast `Done. Next: May 15` + `Snooze 1h · 1d · Skip`. No flicker or duplicate. |
 | Delete | Soft delete + undo snackbar 5 s. Links are removed, linked entities stay. |
-| Reminder | Phase E: in-app toast at `due − offset` while Nyrex is open and unlocked, every platform. OS notifications with generic text in Phase G (D-033). |
+| Reminder | Phase E: in-app toast at `due − offset` while Nyrex is open and unlocked, every platform. OS notifications with generic text in Phase G (D-033, D-047). |
 | Contextual create | From a note: title = selected text, link back to the note. From a finance item: `Pay {item}`, due = item due date, link to the item (D-010). |
 | Workspace locks | Panel closes; nothing decrypted stays in memory. |
 

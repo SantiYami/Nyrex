@@ -36,7 +36,7 @@ Master Password (typed, never stored)
 | `lock_timeout_s` | Auto-lock setting | No |
 | `created_at` | — | No |
 
-The same row (minus `lock_timeout_s`) is uploaded to the server when an Account exists, so a second device can unlock with the same Master Password.
+The same row (minus `lock_timeout_s`) is uploaded to the server when an Account exists, so a second device can unlock with the same Master Password (`Restore from Account`, D-041). The server stores it as opaque bytes next to `argon2id(Auth Key)` (D-046).
 
 ## 3. Record encryption
 
@@ -66,7 +66,7 @@ The same row (minus `lock_timeout_s`) is uploaded to the server when an Account 
 4. Navigate to `/unlock`.
 
 ### Change Master Password (Settings → Security)
-Verify old password → derive new KEK → re-wrap the same WK → update `wrapped_wk`, salt, Auth Key (server). One local transaction. Content is not re-encrypted.
+Verify old password → derive new KEK → re-wrap the same WK → update `wrapped_wk`, salt, Auth Key (server). One local transaction. Content is not re-encrypted. With an Account the server is updated first (`POST /auth/key`, D-046); offline the change is refused.
 
 ### Reset Local Data (Auth Gateway, destructive)
 Confirmation modal → delete the local database and secure-storage entries → `/onboarding`. Server data (if any) is untouched; the user can restore it only with the same Master Password.
@@ -88,8 +88,8 @@ Phase A closed the client-side gaps (wrapped WK + verifier, `Random.secure()` sa
 
 | Gap | Where | Fix |
 |-----|-------|-----|
-| Account password sent in clear | `auth_repository_impl.dart`, `services/api/src/routes/auth.rs` | Auth Key (D-004), Phase G |
+| Account password sent in clear | `auth_repository_impl.dart`, `services/api/src/routes/auth.rs` | Fixed in Phase G: Auth Key only (D-046) |
 | Record AAD (`{entity_type}:{id}:{schema_version}`) | applied in Vault (Phase B), Notes (Phase D) and Tasks (Phase E: `task`, `task_tag`), Finance (Phase F: `finance_{type}`, e.g. `finance_budget`) | — |
-| Rust `kdf.rs` derives directly from the password | `crates/crypto` | Align with §1 when the server needs it (Phase G) |
+| Rust `kdf.rs` derives directly from the password | `crates/crypto` | Not used by the server: it never derives keys, it only hashes the Auth Key (D-046). Kept unused. |
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*

@@ -165,7 +165,7 @@ Build each one when its module phase starts (`product/roadmap.md`). Same token r
 | `FinanceQuickEntry` | Overlay, free (3 steps) / from-item (1 action) modes. `modules/finance.md` §3.4. |
 | `FinanceBudgetWizard` | 5-step modal with `NxWizardStepper`. `modules/finance.md` §3.3. |
 | `TaskQuickCapture` | Single-line input with live NLP badges. `modules/tasks.md` §3.3. |
-| `NxConflictModal` | Sync conflict: `There's a change on another device. What do you want to keep?` — `Keep local` / `Use remote`. |
+| `NxConflictModal` | Sync conflict (D-042): `There's a change on another device. What do you want to keep?`, module + record title, `This device · 10:42` / `Other device · 10:45` (`Deleted` for a deletion) — `Keep local` / `Use remote`; checkbox `Apply to the remaining N` when more are pending. |
 
 ### Global states
 

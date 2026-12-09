@@ -1,47 +1,40 @@
-# Nyrex — Backend: Authentication & SSO
+# Nyrex — Account & Authentication
 
-> Optional Account for sync. Email + Auth Key in v1; Google/Microsoft SSO **[POST-V1]**.
-> SSO only signs into the Account; it never unlocks the Workspace (the Master Password does).
+> Optional Account, only for sync and multi-device (D-002). Email + Auth Key in v1 (D-004, D-046).
+> Google/Microsoft SSO is **[POST-V1]**; SSO would only sign into the Account, never unlock the Workspace.
 
-## Auth Flow
+## 1. Key rule
 
-```
-1. User taps "Sign in with Google/Microsoft"
-2. Flutter opens OAuth consent screen (google_sign_in / MSAL)
-3. ID token sent to POST /auth/oauth/{provider}
-4. Backend verifies token with provider's JWKS endpoint
-5. Backend upserts user record (email + sso_sub)
-6. Backend issues signed JWT (EdDSA/Ed25519, 15 min) + refresh token
-7. Flutter stores JWT in flutter_secure_storage
-8. All API calls: Authorization: Bearer <token>
-```
+The Master Password never leaves the device. The client derives the **Auth Key** (`security.md` §1) and sends only that. The server stores `argon2id(auth_key)` and the key material as opaque bytes; it can never decrypt data. If the Master Password is lost, nothing can be recovered.
 
-## Axum Middleware
+## 2. Endpoints
 
-```rust
-pub async fn require_auth(mut req: Request, next: Next) -> Result<impl IntoResponse, StatusCode> {
-    let token = extract_bearer_token(&req).ok_or(StatusCode::UNAUTHORIZED)?;
-    let claims = decode::<Claims>(&token, &DECODING_KEY, &Validation::default())
-        .map_err(|_| StatusCode::UNAUTHORIZED)?;
-    req.extensions_mut().insert(claims.sub);
-    Ok(next.run(req).await)
-}
-```
+| Endpoint | Body → Response |
+|----------|-----------------|
+| `POST /auth/prelogin` | `{email}` → `{kdf_version, kdf_memory_kib, kdf_iterations, kdf_parallelism, salt}`. Unknown email → stable fake salt (D-046). |
+| `POST /auth/register` | `{email, auth_key, key: KeyMaterial}` → `AuthResponse` (201). `409` if the email exists. |
+| `POST /auth/login` | `{email, auth_key}` → `AuthResponse`. One message for any failure: `invalid email or auth key`. |
+| `POST /auth/refresh` | `{refresh_token}` → `AuthResponse`. Single-use, atomic rotation. |
+| `POST /auth/key` (auth) | `{current_auth_key, new_auth_key, key: KeyMaterial}` → `AuthResponse`. Master Password change: one transaction, `key_version + 1`, other sessions revoked. |
+| `POST /auth/logout` (auth) | `{refresh_token}` → 204. Revokes that session. |
 
-## Key Rule
+`KeyMaterial` = `{kdf_version, kdf_memory_kib, kdf_iterations, kdf_parallelism, salt, wrapped_wk, verifier}` (bytes as Base64).
+`AuthResponse` = `{access_token, refresh_token, token_type, expires_in, user_id, key_version, key: KeyMaterial}`.
 
-SSO authenticates the user to the Nyrex API. The Master Password is completely separate — it derives the encryption key locally and never touches any OAuth provider. If the Master Password is lost, the Workspace cannot be recovered.
+Access token: JWT EdDSA (Ed25519), 15 min, `sub` = user id, `kv` = `key_version` at issue time; the auth middleware rejects a token whose `kv` no longer matches, so a Master Password change ends every other session at once. Refresh token: 30 days, only its BLAKE3 hash is stored. Tokens live in `flutter_secure_storage`.
 
-## Email + Auth Key (v1 Account)
+## 3. Client flows
 
-The Account is **optional** and only enables sync (D-002). It is created from Settings → Sync, never from the Auth Gateway.
+**Settings → Sync (no Account):** `Server` (D-043), `Create Account` and `Sign in`. Both ask for email + Master Password.
+- *Create Account:* checks the password against the local Workspace (unlock), derives the Auth Key, registers with the local key material, then a full push.
+- *Sign in:* prelogin → derive the Auth Key with the Account's salt/params → login. The Account's verifier decrypts with the local WK → link and adopt the Account's key material (it may be re-wrapped, D-046). Otherwise `Replace this device's data?` (D-041).
 
-- The client derives the **Auth Key** from the Master Password (`security.md` §1, D-004). The password itself is never sent.
-- `POST /auth/register` — `{ email, auth_key, wrapped_wk, salt, kdf_params, verifier }`. Server stores `argon2id(auth_key)` plus the opaque key material (so a second device can unlock with the same Master Password).
-- `POST /auth/login` — `{ email, auth_key }` → JWT access (15 min, Ed25519) + refresh token. Response includes the key material for new devices.
-- `POST /auth/refresh` — single-use refresh token rotation (must be atomic).
-- Tokens stored in `flutter_secure_storage`.
+**Settings → Sync (signed in):** email, status, `Last sync`, `Sync now`, `Resolve N conflicts` when any, `Sign out`.
 
-> Current code still sends the raw password (`auth_repository_impl.dart`, `routes/auth.rs`) — roadmap Phase A/G.
+**Onboarding → Restore from Account (D-041):** server, email, Master Password → prelogin → login → store the key material as this device's Workspace → unlock → full pull → Home. Wrong email or password: `Invalid email or master password.`
 
-*Last updated: 2026-12-07*
+**Change Master Password (Settings → Security):** with an Account, the new key material and Auth Key are sent with `POST /auth/key` before the local change is committed. Offline → refused with `Connect to the server to change your password while an Account is linked.`
+
+**Session ended:** a `401` after a failed refresh signs the device out of sync (local data stays) and shows `Session ended. Sign in again.`
+
+*Last updated: 2026-12-09*

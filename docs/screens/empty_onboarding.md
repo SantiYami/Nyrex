@@ -18,6 +18,7 @@ Full-screen `#0F0F14`. Centered content. No navigation chrome (no rail, no sideb
 | Action | Style |
 |--------|-------|
 | `Run Setup Wizard` | Primary `NxButton` |
+| `Restore from Account` | Secondary `NxButton` — sign in to an existing Account on this device (D-041), see below |
 | `Import Data` | Secondary `NxButton` — **[POST-V1]**, shown disabled with tooltip `Coming later` |
 | `Start Blank` | Ghost `NxButton` — runs only the master password step, then Home |
 
@@ -37,6 +38,17 @@ Full-screen `#0F0F14`. Centered content. No navigation chrome (no rail, no sideb
 Back on step 1 returns to `/onboarding` (never `pop()` — there is no previous route). After step 2 succeeds the router state `isWorkspaceInitialized` must be refreshed, otherwise the redirect sends the user back here (current bug).
 
 Uses `NxWizardStepper` molecule.
+
+## Restore from Account (D-041)
+
+Full-screen card like the Auth Gateway (`NxAuthLayout`): title `Restore from Account`, fields `Server` (prefilled with the default, D-043), `Email`, `Master Password`, primary `Restore`, ghost `Back` (→ `/onboarding`).
+
+| State | Behavior |
+|-------|----------|
+| Working | Button shows a spinner and `Restoring…`; fields disabled (Argon2 + download). |
+| Wrong email or password | `Invalid email or master password.` (one message, never which one). |
+| Server unreachable | `Can't reach the server.` |
+| Success | The Account's key material becomes this device's Workspace, the Workspace unlocks, a full pull runs, then Home. |
 
 ## Per-Module Empty States
 
