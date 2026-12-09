@@ -2,7 +2,7 @@
 // Copyright (c) 2026 SantiYami
 
 use crate::error::Result;
-use crate::models::{Note, SyncEvent, VaultEntry};
+use crate::models::{Attachment, Note, SyncEvent};
 use uuid::Uuid;
 pub trait NoteStore: Send + Sync {
     fn get_note(
@@ -10,7 +10,10 @@ pub trait NoteStore: Send + Sync {
         user_id: Uuid,
         note_id: Uuid,
     ) -> impl std::future::Future<Output = Result<Option<Note>>> + Send;
-    fn list_notes(&self, user_id: Uuid) -> impl std::future::Future<Output = Result<Vec<Note>>> + Send;
+    fn list_notes(
+        &self,
+        user_id: Uuid,
+    ) -> impl std::future::Future<Output = Result<Vec<Note>>> + Send;
     fn create_note(&self, note: Note) -> impl std::future::Future<Output = Result<Note>> + Send;
     fn update_note(&self, note: Note) -> impl std::future::Future<Output = Result<Note>> + Send;
     fn delete_note(
@@ -20,28 +23,29 @@ pub trait NoteStore: Send + Sync {
     ) -> impl std::future::Future<Output = Result<()>> + Send;
 }
 
-pub trait VaultStore: Send + Sync {
-    fn get_entry(
+/// Storage for encrypted note attachments (D-008).
+pub trait AttachmentStore: Send + Sync {
+    fn get_attachment(
         &self,
         user_id: Uuid,
-        entry_id: Uuid,
-    ) -> impl std::future::Future<Output = Result<Option<VaultEntry>>> + Send;
-    fn list_entries(
+        attachment_id: Uuid,
+    ) -> impl std::future::Future<Output = Result<Option<Attachment>>> + Send;
+    fn list_attachments(
         &self,
         user_id: Uuid,
-    ) -> impl std::future::Future<Output = Result<Vec<VaultEntry>>> + Send;
-    fn create_entry(
+    ) -> impl std::future::Future<Output = Result<Vec<Attachment>>> + Send;
+    fn create_attachment(
         &self,
-        entry: VaultEntry,
-    ) -> impl std::future::Future<Output = Result<VaultEntry>> + Send;
-    fn update_entry(
+        attachment: Attachment,
+    ) -> impl std::future::Future<Output = Result<Attachment>> + Send;
+    fn update_attachment(
         &self,
-        entry: VaultEntry,
-    ) -> impl std::future::Future<Output = Result<VaultEntry>> + Send;
-    fn delete_entry(
+        attachment: Attachment,
+    ) -> impl std::future::Future<Output = Result<Attachment>> + Send;
+    fn delete_attachment(
         &self,
         user_id: Uuid,
-        entry_id: Uuid,
+        attachment_id: Uuid,
     ) -> impl std::future::Future<Output = Result<()>> + Send;
 }
 

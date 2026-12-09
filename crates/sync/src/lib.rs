@@ -11,7 +11,7 @@ pub enum SyncResult<T> {
     Error(String),
 }
 
-/// The SyncEngine is responsible for reconciling changes between clients and the server.
+/// The `SyncEngine` is responsible for reconciling changes between clients and the server.
 /// In Nyrex, we use Optimistic Locking based on a version counter.
 pub struct SyncEngine;
 
@@ -19,10 +19,8 @@ impl SyncEngine {
     /// Reconciles a single note update.
     /// - If versions match: returns Success with the updated note.
     /// - If versions mismatch: returns Conflict with the current server version.
-    pub fn reconcile_note(
-        client_note: Note,
-        server_note: Option<Note>,
-    ) -> SyncResult<Note> {
+    #[must_use]
+    pub fn reconcile_note(client_note: Note, server_note: Option<Note>) -> SyncResult<Note> {
         match server_note {
             None => {
                 // New note from client, always success

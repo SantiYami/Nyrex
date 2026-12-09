@@ -9,3 +9,6 @@ aes-gcm = { workspace = true }
 rand = { workspace = true }
 zeroize = { workspace = true }
 thiserror = { workspace = true }
+
+[lints]
+workspace = true

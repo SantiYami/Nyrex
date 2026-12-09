@@ -3,5 +3,8 @@
 
 pub mod pg;
 
-pub use pg::PgNyrexStore;
 pub use pg::PgAuthStore;
+pub use pg::PgNyrexStore;
+
+/// Embedded SQL migrations (`crates/store/migrations`). Run at API startup.
+pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!("./migrations");

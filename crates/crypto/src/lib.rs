@@ -9,4 +9,4 @@ pub mod key;
 pub use cipher::{decrypt_entry, encrypt_entry};
 pub use error::CryptoError;
 pub use kdf::derive_key;
-pub use key::VaultKey;
+pub use key::EncryptionKey;

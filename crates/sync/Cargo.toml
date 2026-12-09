@@ -7,3 +7,6 @@ edition = "2021"
 serde = { workspace = true, features = ["derive"] }
 uuid = { workspace = true }
 nyrex-core = { path = "../core" }
+
+[lints]
+workspace = true

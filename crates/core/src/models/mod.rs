@@ -7,10 +7,12 @@ use uuid::Uuid;
 
 use sqlx::FromRow;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, FromRow)]
 pub struct User {
     pub id: Uuid,
     pub email: String,
+    /// Argon2 PHC hash. Never serialized into API responses.
+    #[serde(skip_serializing)]
     pub password_hash: String,
     pub display_name: Option<String>,
     pub sso_provider: Option<String>,
@@ -19,7 +21,7 @@ pub struct User {
     pub updated_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, FromRow)]
 pub struct RefreshToken {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -64,13 +66,13 @@ pub struct AuthResponse {
 pub struct TokenClaims {
     /// Subject (user ID)
     pub sub: String,
-    /// Issued at (unix timestamp)
-    pub iat: usize,
-    /// Expiration (unix timestamp)
-    pub exp: usize,
+    /// Issued at (unix timestamp, seconds)
+    pub iat: i64,
+    /// Expiration (unix timestamp, seconds)
+    pub exp: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, FromRow)]
 pub struct Note {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -85,8 +87,9 @@ pub struct Note {
     pub deleted_at: Option<DateTime<Utc>>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, FromRow)]
-pub struct VaultEntry {
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, FromRow)]
+/// Encrypted file attached to a note (D-008). Formerly misnamed `VaultEntry`.
+pub struct Attachment {
     pub id: Uuid,
     pub note_id: Uuid,
     pub user_id: Uuid,
@@ -97,7 +100,7 @@ pub struct VaultEntry {
     pub created_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, FromRow)]
 pub struct SyncEvent {
     pub id: i64,
     pub user_id: Uuid,

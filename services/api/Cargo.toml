@@ -20,3 +20,9 @@ chrono = { workspace = true }
 blake3 = { workspace = true }
 rand.workspace = true
 base64 = "0.22.1"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tower-http = { version = "0.7.1", features = ["cors"] }
+
+[lints]
+workspace = true

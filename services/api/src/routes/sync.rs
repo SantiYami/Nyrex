@@ -1,113 +1,64 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2026 SantiYami
 
-use axum::extract::{State, Json};
-use nyrex_core::models::Note;
-use nyrex_sync::{SyncEngine, SyncResult};
+//! Interim sync endpoints. The full protocol (generic encrypted records for every
+//! entity) is redesigned in roadmap Phase G; these handlers only guarantee that a
+//! user can never read or write another user's data.
 
+use axum::{
+    extract::{Extension, State},
+    http::StatusCode,
+    Json,
+};
+use nyrex_core::models::{Attachment, Note};
+use nyrex_sync::{SyncEngine, SyncResult};
+use store::pg::UpsertOutcome;
 use uuid::Uuid;
 
+use crate::error::{ApiError, ApiResult};
+use crate::middleware::auth::AuthUser;
+use crate::AppState;
 
+/// POST /sync/notes — push a batch of encrypted notes with optimistic locking.
+///
+/// The owner is always taken from the JWT; any `user_id` in the body is ignored.
+pub async fn sync_notes(
+    State(state): State<AppState>,
+    Extension(session): Extension<AuthUser>,
+    Json(client_notes): Json<Vec<Note>>,
+) -> ApiResult<Json<Vec<SyncResult<Note>>>> {
+    let mut results = Vec::with_capacity(client_notes.len());
 
+    for mut client_note in client_notes {
+        client_note.user_id = session.user_id;
 
-pub async fn upload_vault_entry(
-    State(state): State<crate::AppState>,
-    axum::Extension(session): axum::Extension<crate::middleware::auth::AuthUser>,
-    Json(vault_entry): Json<nyrex_core::models::VaultEntry>,
-) -> Json<nyrex_sync::SyncResult<Uuid>> {
-    // Ownership check
-    if vault_entry.user_id != session.user_id {
-        return Json(nyrex_sync::SyncResult::Error("Unauthorized".to_string()));
+        let server_note = state.db.get_note_for_sync(session.user_id, client_note.id).await?;
+
+        let result = match SyncEngine::reconcile_note(client_note, server_note) {
+            SyncResult::Success(updated) => match state.db.upsert_note_owned(&updated).await? {
+                UpsertOutcome::Written => SyncResult::Success(updated),
+                // The id exists under another account: refuse without revealing anything.
+                UpsertOutcome::NotOwned => SyncResult::Error("forbidden".to_string()),
+            },
+            other => other,
+        };
+        results.push(result);
     }
 
-    let db = &state.db.pool;
-    let res = sqlx::query(
-        r#"
-        INSERT INTO vault_entries (id, note_id, user_id, file_cipher, nonce, mime_type, file_size)
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
-        "#
-    )
-    .bind(vault_entry.id)
-    .bind(vault_entry.note_id)
-    .bind(vault_entry.user_id)
-    .bind(&vault_entry.file_cipher)
-    .bind(&vault_entry.nonce)
-    .bind(&vault_entry.mime_type)
-    .bind(vault_entry.file_size)
-    .execute(db)
-    .await;
-
-    match res {
-        Ok(_) => Json(nyrex_sync::SyncResult::Success(vault_entry.id)),
-        Err(e) => Json(nyrex_sync::SyncResult::Error(e.to_string())),
-    }
+    Ok(Json(results))
 }
 
-pub async fn sync_notes(
-    State(state): State<crate::AppState>,
-    axum::Extension(session): axum::Extension<crate::middleware::auth::AuthUser>,
-    Json(client_notes): Json<Vec<Note>>,
-) -> Json<Vec<SyncResult<Note>>> {
-    let mut results = Vec::new();
-    let db = &state.db.pool;
+/// POST /sync/attachments — upload an encrypted attachment for a note the caller owns.
+pub async fn upload_attachment(
+    State(state): State<AppState>,
+    Extension(session): Extension<AuthUser>,
+    Json(mut attachment): Json<Attachment>,
+) -> ApiResult<(StatusCode, Json<Uuid>)> {
+    attachment.user_id = session.user_id;
 
-    for client_note in client_notes {
-        // Enforce user ownership
-        if client_note.user_id != session.user_id {
-            results.push(SyncResult::Error("Unauthorized note ownership".to_string()));
-            continue;
-        }
-
-        // Fetch current server state
-        let server_note = sqlx::query_as::<_, Note>(
-            "SELECT * FROM notes WHERE id = $1 AND user_id = $2"
-        )
-        .bind(client_note.id)
-        .bind(session.user_id)
-        .fetch_optional(db)
-        .await
-        .unwrap_or(None);
-
-        let reconciliation = SyncEngine::reconcile_note(client_note, server_note);
-
-        match reconciliation {
-            SyncResult::Success(updated_note) => {
-                // Upsert into DB
-                let res = sqlx::query(
-                    r#"
-                    INSERT INTO notes (id, user_id, title_cipher, content_cipher, nonce, version, updated_at)
-                    VALUES ($1, $2, $3, $4, $5, $6, NOW())
-                    ON CONFLICT (id) DO UPDATE SET
-                        title_cipher = EXCLUDED.title_cipher,
-                        content_cipher = EXCLUDED.content_cipher,
-                        nonce = EXCLUDED.nonce,
-                        version = EXCLUDED.version,
-                        updated_at = NOW()
-                    "#
-                )
-                .bind(updated_note.id)
-                .bind(updated_note.user_id)
-                .bind(&updated_note.title_cipher)
-                .bind(&updated_note.content_cipher)
-                .bind(&updated_note.nonce)
-                .bind(updated_note.version)
-                .execute(db)
-                .await;
-
-                if res.is_ok() {
-                    results.push(SyncResult::Success(updated_note));
-                } else {
-                    results.push(SyncResult::Error("Database update failed".to_string()));
-                }
-            }
-            SyncResult::Conflict { server_version } => {
-                results.push(SyncResult::Conflict { server_version });
-            }
-            SyncResult::Error(e) => {
-                results.push(SyncResult::Error(e));
-            }
-        }
+    if state.db.insert_attachment_owned(&attachment).await? {
+        Ok((StatusCode::CREATED, Json(attachment.id)))
+    } else {
+        Err(ApiError::NotFound("note not found"))
     }
-
-    Json(results)
 }

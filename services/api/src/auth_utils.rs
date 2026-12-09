@@ -18,9 +18,7 @@ pub fn hash_password(password: &str) -> Result<String, argon2::password_hash::Er
 /// Verify a plaintext password against a stored Argon2 hash.
 pub fn verify_password(password: &str, hash: &str) -> Result<bool, argon2::password_hash::Error> {
     let parsed_hash = PasswordHash::new(hash)?;
-    Ok(Argon2::default()
-        .verify_password(password.as_bytes(), &parsed_hash)
-        .is_ok())
+    Ok(Argon2::default().verify_password(password.as_bytes(), &parsed_hash).is_ok())
 }
 
 /// Hash a refresh token using BLAKE3 for safe storage in the database.
