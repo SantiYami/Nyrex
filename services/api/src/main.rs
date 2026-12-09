@@ -8,6 +8,7 @@ mod middleware;
 mod routes;
 
 use axum::{
+    extract::DefaultBodyLimit,
     http::{header, HeaderValue, Method},
     middleware as axum_mw,
     routing::{get, post},
@@ -16,18 +17,24 @@ use axum::{
 use base64::{engine::general_purpose, Engine as _};
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
-use store::{PgAuthStore, PgNyrexStore};
+use store::{PgAuthStore, PgRecordStore};
 use tokio::net::TcpListener;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tracing_subscriber::EnvFilter;
 
 #[derive(Clone)]
 pub struct AppState {
-    pub db: Arc<PgNyrexStore>,
+    pub records: Arc<PgRecordStore>,
     pub auth_store: Arc<PgAuthStore>,
     pub jwt_private_key: Arc<Vec<u8>>,
     pub jwt_public_key: Arc<Vec<u8>>,
+    /// Key for the fake prelogin salts (D-046), derived from the JWT key so
+    /// no extra secret has to be configured.
+    pub prelogin_secret: [u8; 32],
 }
+
+/// A push can carry one 32 MiB attachment; Base64 adds a third.
+const PUSH_BODY_LIMIT: usize = 48 * 1024 * 1024;
 
 fn required_env(name: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| panic!("{name} environment variable must be set"))
@@ -84,23 +91,28 @@ async fn main() {
 
     store::MIGRATOR.run(&pool).await.expect("failed to run database migrations");
 
+    let prelogin_secret = blake3::derive_key("nyrex 2026-12 prelogin fake salt", &jwt_private_key);
     let state = AppState {
-        db: Arc::new(PgNyrexStore::new(pool.clone())),
+        records: Arc::new(PgRecordStore::new(pool.clone())),
         auth_store: Arc::new(PgAuthStore::new(pool)),
         jwt_private_key: Arc::new(jwt_private_key),
         jwt_public_key: Arc::new(jwt_public_key),
+        prelogin_secret,
     };
 
     let public_routes = Router::new()
         .route("/health", get(health_check))
+        .route("/auth/prelogin", post(routes::auth::prelogin))
         .route("/auth/register", post(routes::auth::register))
         .route("/auth/login", post(routes::auth::login))
         .route("/auth/refresh", post(routes::auth::refresh));
 
     let protected_routes = Router::new()
         .route("/me", get(me))
-        .route("/sync/notes", post(routes::sync::sync_notes))
-        .route("/sync/attachments", post(routes::sync::upload_attachment))
+        .route("/auth/key", post(routes::auth::change_key))
+        .route("/auth/logout", post(routes::auth::logout))
+        .route("/sync/push", post(routes::sync::push).layer(DefaultBodyLimit::max(PUSH_BODY_LIMIT)))
+        .route("/sync/pull", get(routes::sync::pull))
         .layer(axum_mw::from_fn_with_state(state.clone(), middleware::auth::require_auth));
 
     let app = Router::new()

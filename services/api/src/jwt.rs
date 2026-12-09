@@ -55,6 +55,7 @@ mod tests {
             sub: "user-123".to_string(),
             iat: Utc::now().timestamp(),
             exp: (Utc::now() + Duration::hours(1)).timestamp(),
+            kv: 1,
         };
         let token = encode_token(&claims, &priv_key).expect("encode");
         let decoded = decode_token(&token, &pub_key).expect("decode");
@@ -68,6 +69,7 @@ mod tests {
             sub: "user-123".to_string(),
             iat: (Utc::now() - Duration::hours(2)).timestamp(),
             exp: (Utc::now() - Duration::hours(1)).timestamp(),
+            kv: 1,
         };
         let token = encode_token(&claims, &priv_key).expect("encode");
         assert!(decode_token(&token, &pub_key).is_err());

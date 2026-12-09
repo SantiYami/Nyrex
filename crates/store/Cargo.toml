@@ -5,9 +5,9 @@ edition = "2021"
 
 [dependencies]
 nyrex-core = { path = "../core" }
+nyrex-sync = { path = "../sync" }
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio", "uuid", "chrono", "migrate", "macros"] }
 thiserror = { workspace = true }
-async-trait = { workspace = true }
 uuid = { workspace = true }
 chrono = { workspace = true }
 tracing = "0.1.44"

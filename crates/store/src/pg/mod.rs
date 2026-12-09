@@ -2,182 +2,174 @@
 // Copyright (c) 2026 SantiYami
 
 use nyrex_core::error::{CoreError, Result};
-use nyrex_core::models::{Attachment, Note};
-use nyrex_core::traits::NoteStore;
-use sqlx::PgPool;
+use nyrex_core::models::{PushOutcome, PushRecord, SyncRecord};
+use nyrex_sync::{decide, validate, PushDecision};
+use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
 pub mod auth;
 pub use auth::PgAuthStore;
 
-pub struct PgNyrexStore {
+#[allow(clippy::needless_pass_by_value)] // Used as `map_err(db)`.
+fn db(e: sqlx::Error) -> CoreError {
+    CoreError::Database(e.to_string())
+}
+
+/// Encrypted records of every Account (`docs/architecture/sync.md`, D-045).
+/// Every query is scoped by `user_id`; the primary key is `(user_id, id)`.
+pub struct PgRecordStore {
     pub pool: PgPool,
 }
 
-impl PgNyrexStore {
+impl PgRecordStore {
     #[must_use]
     pub const fn new(pool: PgPool) -> Self {
         Self { pool }
     }
-}
 
-/// Outcome of an ownership-checked note upsert.
-#[derive(Debug, PartialEq, Eq)]
-pub enum UpsertOutcome {
-    Written,
-    /// A note with this id exists but belongs to another user. Nothing was written.
-    NotOwned,
-}
+    /// Applies a batch of pushed records in one transaction.
+    ///
+    /// # Errors
+    /// `CoreError::Database` on a database failure (nothing is written).
+    pub async fn push(&self, user_id: Uuid, records: &[PushRecord]) -> Result<Vec<PushOutcome>> {
+        let mut tx = self.pool.begin().await.map_err(db)?;
+        let mut outcomes = Vec::with_capacity(records.len());
+        for record in records {
+            outcomes.push(Self::push_one(&mut tx, user_id, record).await?);
+        }
+        tx.commit().await.map_err(db)?;
+        Ok(outcomes)
+    }
 
-#[allow(clippy::missing_errors_doc)] // Fails only with `CoreError::Database`.
-impl PgNyrexStore {
-    /// Fetch a note by id, scoped to its owner (includes soft-deleted notes for sync).
-    pub async fn get_note_for_sync(&self, user_id: Uuid, note_id: Uuid) -> Result<Option<Note>> {
-        sqlx::query_as::<_, Note>("SELECT * FROM notes WHERE id = $1 AND user_id = $2")
-            .bind(note_id)
+    async fn push_one(
+        tx: &mut Transaction<'_, Postgres>,
+        user_id: Uuid,
+        record: &PushRecord,
+    ) -> Result<PushOutcome> {
+        if let Err(reason) = validate(record) {
+            return Ok(PushOutcome::Rejected { id: record.id, reason: reason.to_string() });
+        }
+
+        // Row lock: concurrent pushes of the same record are serialized.
+        let current: Option<(i32, String)> = sqlx::query_as(
+            "SELECT version, entity_type FROM records WHERE user_id = $1 AND id = $2 FOR UPDATE",
+        )
+        .bind(user_id)
+        .bind(record.id)
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(db)?;
+
+        if let Some((_, entity_type)) = &current {
+            if *entity_type != record.entity_type {
+                return Ok(PushOutcome::Rejected {
+                    id: record.id,
+                    reason: "entity type mismatch".to_string(),
+                });
+            }
+        }
+
+        let PushDecision::Write { version } =
+            decide(record.base_version, current.as_ref().map(|(v, _)| *v))
+        else {
+            return Self::conflict(tx, user_id, record.id).await;
+        };
+
+        let written: Option<(i32, i64)> = if current.is_some() {
+            sqlx::query_as(
+                r"
+                UPDATE records
+                SET payload = $3, version = $4, deleted = $5,
+                    seq = nextval('record_seq'), updated_at = NOW()
+                WHERE user_id = $1 AND id = $2
+                RETURNING version, seq
+                ",
+            )
             .bind(user_id)
-            .fetch_optional(&self.pool)
+            .bind(record.id)
+            .bind(&record.payload)
+            .bind(version)
+            .bind(record.deleted)
+            .fetch_optional(&mut **tx)
             .await
-            .map_err(|e| CoreError::Database(e.to_string()))
-    }
-
-    /// Insert or update a note **only if** it is new or already owned by `note.user_id`.
-    ///
-    /// The `WHERE` on the conflict branch prevents a user from overwriting another
-    /// user's note by reusing its id.
-    pub async fn upsert_note_owned(&self, note: &Note) -> Result<UpsertOutcome> {
-        let result = sqlx::query(
-            r"
-            INSERT INTO notes (id, user_id, title_cipher, content_cipher, nonce, version, updated_at)
-            VALUES ($1, $2, $3, $4, $5, $6, NOW())
-            ON CONFLICT (id) DO UPDATE SET
-                title_cipher = EXCLUDED.title_cipher,
-                content_cipher = EXCLUDED.content_cipher,
-                nonce = EXCLUDED.nonce,
-                version = EXCLUDED.version,
-                updated_at = NOW()
-            WHERE notes.user_id = EXCLUDED.user_id
-            ",
-        )
-        .bind(note.id)
-        .bind(note.user_id)
-        .bind(&note.title_cipher)
-        .bind(&note.content_cipher)
-        .bind(&note.nonce)
-        .bind(note.version)
-        .execute(&self.pool)
-        .await
-        .map_err(|e| CoreError::Database(e.to_string()))?;
-
-        Ok(if result.rows_affected() == 0 {
-            UpsertOutcome::NotOwned
+            .map_err(db)?
         } else {
-            UpsertOutcome::Written
-        })
+            // Two devices creating the same id at once: the loser gets a conflict.
+            sqlx::query_as(
+                r"
+                INSERT INTO records (user_id, id, entity_type, payload, version, deleted)
+                VALUES ($1, $2, $3, $4, $5, $6)
+                ON CONFLICT (user_id, id) DO NOTHING
+                RETURNING version, seq
+                ",
+            )
+            .bind(user_id)
+            .bind(record.id)
+            .bind(&record.entity_type)
+            .bind(&record.payload)
+            .bind(version)
+            .bind(record.deleted)
+            .fetch_optional(&mut **tx)
+            .await
+            .map_err(db)?
+        };
+
+        match written {
+            Some((version, seq)) => Ok(PushOutcome::Accepted { id: record.id, version, seq }),
+            None => Self::conflict(tx, user_id, record.id).await,
+        }
     }
 
-    /// Insert an attachment if its note belongs to `attachment.user_id`.
-    ///
-    /// Returns `false` (nothing written) when the note does not exist or is not owned.
-    pub async fn insert_attachment_owned(&self, attachment: &Attachment) -> Result<bool> {
-        let result = sqlx::query(
+    async fn conflict(
+        tx: &mut Transaction<'_, Postgres>,
+        user_id: Uuid,
+        id: Uuid,
+    ) -> Result<PushOutcome> {
+        let record = sqlx::query_as::<_, SyncRecord>(
             r"
-            INSERT INTO attachments (id, note_id, user_id, file_cipher, nonce, mime_type, file_size)
-            SELECT $1, n.id, $3, $4, $5, $6, $7
-            FROM notes n
-            WHERE n.id = $2 AND n.user_id = $3
-            ON CONFLICT (id) DO NOTHING
+            SELECT id, entity_type, payload, version, deleted, seq, updated_at
+            FROM records WHERE user_id = $1 AND id = $2
             ",
         )
-        .bind(attachment.id)
-        .bind(attachment.note_id)
-        .bind(attachment.user_id)
-        .bind(&attachment.file_cipher)
-        .bind(&attachment.nonce)
-        .bind(&attachment.mime_type)
-        .bind(attachment.file_size)
-        .execute(&self.pool)
-        .await
-        .map_err(|e| CoreError::Database(e.to_string()))?;
-        Ok(result.rows_affected() > 0)
-    }
-}
-
-impl NoteStore for PgNyrexStore {
-    async fn get_note(&self, user_id: Uuid, note_id: Uuid) -> Result<Option<Note>> {
-        sqlx::query_as::<_, Note>(
-            "SELECT * FROM notes WHERE user_id = $1 AND id = $2 AND deleted_at IS NULL",
-        )
         .bind(user_id)
-        .bind(note_id)
-        .fetch_optional(&self.pool)
+        .bind(id)
+        .fetch_one(&mut **tx)
         .await
-        .map_err(|e| CoreError::Database(e.to_string()))
+        .map_err(db)?;
+        Ok(PushOutcome::Conflict { id, record })
     }
 
-    async fn list_notes(&self, user_id: Uuid) -> Result<Vec<Note>> {
-        sqlx::query_as::<_, Note>(
-            "SELECT * FROM notes WHERE user_id = $1 AND deleted_at IS NULL ORDER BY updated_at DESC"
+    /// Records changed after `after` (exclusive), oldest first. Returns at
+    /// most `limit` records and whether more are waiting.
+    ///
+    /// # Errors
+    /// `CoreError::Database` on a database failure.
+    pub async fn pull(
+        &self,
+        user_id: Uuid,
+        after: i64,
+        limit: i64,
+    ) -> Result<(Vec<SyncRecord>, bool)> {
+        let mut records = sqlx::query_as::<_, SyncRecord>(
+            r"
+            SELECT id, entity_type, payload, version, deleted, seq, updated_at
+            FROM records
+            WHERE user_id = $1 AND seq > $2
+            ORDER BY seq
+            LIMIT $3
+            ",
         )
         .bind(user_id)
+        .bind(after)
+        .bind(limit + 1)
         .fetch_all(&self.pool)
         .await
-        .map_err(|e| CoreError::Database(e.to_string()))
-    }
+        .map_err(db)?;
 
-    async fn create_note(&self, note: Note) -> Result<Note> {
-        sqlx::query_as::<_, Note>(
-            r"
-            INSERT INTO notes (id, user_id, title_cipher, content_cipher, nonce, version, format, tags, created_at, updated_at)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-            RETURNING *
-            "
-        )
-        .bind(note.id)
-        .bind(note.user_id)
-        .bind(note.title_cipher.clone())
-        .bind(note.content_cipher.clone())
-        .bind(note.nonce.clone())
-        .bind(note.version)
-        .bind(note.format.clone())
-        .bind(note.tags.clone())
-        .bind(note.created_at)
-        .bind(note.updated_at)
-        .fetch_one(&self.pool)
-        .await
-        .map_err(|e| CoreError::Database(e.to_string()))
-    }
-
-    async fn update_note(&self, note: Note) -> Result<Note> {
-        sqlx::query_as::<_, Note>(
-            r"
-            UPDATE notes
-            SET title_cipher = $1, content_cipher = $2, nonce = $3, version = $4, format = $5, tags = $6, updated_at = $7
-            WHERE id = $8 AND user_id = $9
-            RETURNING *
-            "
-        )
-        .bind(note.title_cipher.clone())
-        .bind(note.content_cipher.clone())
-        .bind(note.nonce.clone())
-        .bind(note.version)
-        .bind(note.format.clone())
-        .bind(note.tags.clone())
-        .bind(chrono::Utc::now())
-        .bind(note.id)
-        .bind(note.user_id)
-        .fetch_one(&self.pool)
-        .await
-        .map_err(|e| CoreError::Database(e.to_string()))
-    }
-
-    async fn delete_note(&self, user_id: Uuid, note_id: Uuid) -> Result<()> {
-        sqlx::query("UPDATE notes SET deleted_at = NOW() WHERE id = $1 AND user_id = $2")
-            .bind(note_id)
-            .bind(user_id)
-            .execute(&self.pool)
-            .await
-            .map_err(|e| CoreError::Database(e.to_string()))?;
-        Ok(())
+        let has_more = records.len() > usize::try_from(limit).unwrap_or(usize::MAX);
+        if has_more {
+            records.pop();
+        }
+        Ok((records, has_more))
     }
 }

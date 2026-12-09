@@ -10,17 +10,8 @@ ALTER TABLE notes
     ADD COLUMN nonce BYTEA NOT NULL,
     ADD COLUMN version INT NOT NULL DEFAULT 1;
 
--- Table for encrypted file attachments (images, pdf, etc)
-CREATE TABLE IF NOT EXISTS vault_entries (
-    id UUID PRIMARY KEY,
-    note_id UUID NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    file_cipher BYTEA NOT NULL,
-    nonce BYTEA NOT NULL,
-    mime_type VARCHAR(100),
-    file_size INT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- Index for faster lookups of note attachments
-CREATE INDEX IF NOT EXISTS idx_vault_entries_note_id ON vault_entries(note_id);
+-- The attachments table that used to be created here could never be created:
+-- migration 001 already defines `vault_entries` without `note_id`, so the
+-- index below it failed and no database got past this migration.
+-- Attachments are created by 202612070001 (D-008) and replaced by encrypted
+-- records in 202612080001 (D-045).

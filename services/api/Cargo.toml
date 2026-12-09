@@ -19,7 +19,7 @@ uuid = { workspace = true }
 chrono = { workspace = true }
 blake3 = { workspace = true }
 rand.workspace = true
-base64 = "0.22.1"
+base64 = { workspace = true }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 tower-http = { version = "0.7.1", features = ["cors"] }

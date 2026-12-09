@@ -12,8 +12,8 @@ serde_json = { workspace = true }
 uuid = { workspace = true }
 chrono = { workspace = true }
 thiserror = { workspace = true }
-async-trait = { workspace = true }
 sqlx = { workspace = true, features = ["postgres"] }
+base64 = { workspace = true }
 
 [lints]
 workspace = true

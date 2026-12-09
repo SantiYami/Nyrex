@@ -2,7 +2,7 @@
 // Copyright (c) 2026 SantiYami
 
 use nyrex_core::error::{CoreError, Result};
-use nyrex_core::models::{RefreshToken, User};
+use nyrex_core::models::{KeyMaterial, RefreshToken, User};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -13,6 +13,11 @@ pub struct PgAuthStore {
     pub pool: PgPool,
 }
 
+#[allow(clippy::needless_pass_by_value)] // Used as `map_err(db)`.
+fn db(e: sqlx::Error) -> CoreError {
+    CoreError::Database(e.to_string())
+}
+
 #[allow(clippy::missing_errors_doc)] // Every method fails only with `CoreError::Database` unless noted.
 impl PgAuthStore {
     #[must_use]
@@ -20,44 +25,105 @@ impl PgAuthStore {
         Self { pool }
     }
 
-    /// Create a new user with a pre-hashed credential.
+    /// Create an Account with the hash of its Auth Key and its key material.
     ///
     /// Returns `CoreError::Conflict` if the email is already registered.
     pub async fn create_user(
         &self,
         id: Uuid,
         email: &str,
-        password_hash: &str,
-        display_name: Option<&str>,
+        auth_key_hash: &str,
+        key: &KeyMaterial,
     ) -> Result<User> {
         sqlx::query_as::<_, User>(
             r"
-            INSERT INTO users (id, email, password_hash, display_name, created_at, updated_at)
-            VALUES ($1, $2, $3, $4, NOW(), NOW())
+            INSERT INTO users (id, email, auth_key_hash, kdf_version, kdf_memory_kib,
+                               kdf_iterations, kdf_parallelism, salt, wrapped_wk, verifier)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             RETURNING *
             ",
         )
         .bind(id)
         .bind(email)
-        .bind(password_hash)
-        .bind(display_name)
+        .bind(auth_key_hash)
+        .bind(key.kdf_version)
+        .bind(key.kdf_memory_kib)
+        .bind(key.kdf_iterations)
+        .bind(key.kdf_parallelism)
+        .bind(&key.salt)
+        .bind(&key.wrapped_wk)
+        .bind(&key.verifier)
         .fetch_one(&self.pool)
         .await
         .map_err(|e| match &e {
-            sqlx::Error::Database(db) if db.code().as_deref() == Some(UNIQUE_VIOLATION) => {
+            sqlx::Error::Database(d) if d.code().as_deref() == Some(UNIQUE_VIOLATION) => {
                 CoreError::Conflict("email already registered".to_string())
             }
-            _ => CoreError::Database(e.to_string()),
+            _ => db(e),
         })
     }
 
-    /// Find a user by email address.
     pub async fn get_user_by_email(&self, email: &str) -> Result<Option<User>> {
         sqlx::query_as::<_, User>("SELECT * FROM users WHERE email = $1")
             .bind(email)
             .fetch_optional(&self.pool)
             .await
-            .map_err(|e| CoreError::Database(e.to_string()))
+            .map_err(db)
+    }
+
+    pub async fn get_user(&self, id: Uuid) -> Result<Option<User>> {
+        sqlx::query_as::<_, User>("SELECT * FROM users WHERE id = $1")
+            .bind(id)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(db)
+    }
+
+    /// Master Password change (D-046): new Auth Key hash and key material,
+    /// `key_version + 1` and every refresh token revoked, in one transaction.
+    /// `expected_key_version` makes two concurrent changes fail instead of
+    /// silently overwriting each other (`CoreError::Conflict`).
+    pub async fn replace_key(
+        &self,
+        user_id: Uuid,
+        expected_key_version: i32,
+        auth_key_hash: &str,
+        key: &KeyMaterial,
+    ) -> Result<User> {
+        let mut tx = self.pool.begin().await.map_err(db)?;
+        let user = sqlx::query_as::<_, User>(
+            r"
+            UPDATE users
+            SET auth_key_hash = $3, kdf_version = $4, kdf_memory_kib = $5,
+                kdf_iterations = $6, kdf_parallelism = $7, salt = $8,
+                wrapped_wk = $9, verifier = $10,
+                key_version = key_version + 1, updated_at = NOW()
+            WHERE id = $1 AND key_version = $2
+            RETURNING *
+            ",
+        )
+        .bind(user_id)
+        .bind(expected_key_version)
+        .bind(auth_key_hash)
+        .bind(key.kdf_version)
+        .bind(key.kdf_memory_kib)
+        .bind(key.kdf_iterations)
+        .bind(key.kdf_parallelism)
+        .bind(&key.salt)
+        .bind(&key.wrapped_wk)
+        .bind(&key.verifier)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(db)?
+        .ok_or_else(|| CoreError::Conflict("key changed concurrently".to_string()))?;
+
+        sqlx::query("UPDATE refresh_tokens SET revoked = true WHERE user_id = $1")
+            .bind(user_id)
+            .execute(&mut *tx)
+            .await
+            .map_err(db)?;
+        tx.commit().await.map_err(db)?;
+        Ok(user)
     }
 
     /// Store a new refresh token (only its hash).
@@ -76,7 +142,7 @@ impl PgAuthStore {
         .bind(token.created_at)
         .execute(&self.pool)
         .await
-        .map_err(|e| CoreError::Database(e.to_string()))?;
+        .map_err(db)?;
         Ok(())
     }
 
@@ -96,16 +162,19 @@ impl PgAuthStore {
         .bind(token_hash)
         .fetch_optional(&self.pool)
         .await
-        .map_err(|e| CoreError::Database(e.to_string()))
+        .map_err(db)
     }
 
-    /// Revoke all refresh tokens for a user (logout everywhere).
-    pub async fn revoke_all_user_tokens(&self, user_id: Uuid) -> Result<()> {
-        sqlx::query("UPDATE refresh_tokens SET revoked = true WHERE user_id = $1")
-            .bind(user_id)
-            .execute(&self.pool)
-            .await
-            .map_err(|e| CoreError::Database(e.to_string()))?;
+    /// Revoke one session of `user_id` (sign out). Unknown tokens are ignored.
+    pub async fn revoke_refresh_token(&self, user_id: Uuid, token_hash: &str) -> Result<()> {
+        sqlx::query(
+            "UPDATE refresh_tokens SET revoked = true WHERE user_id = $1 AND token_hash = $2",
+        )
+        .bind(user_id)
+        .bind(token_hash)
+        .execute(&self.pool)
+        .await
+        .map_err(db)?;
         Ok(())
     }
 }

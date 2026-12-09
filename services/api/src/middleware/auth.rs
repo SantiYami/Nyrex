@@ -41,6 +41,13 @@ pub async fn require_auth(
     let user_id =
         Uuid::parse_str(&claims.sub).map_err(|_| ApiError::Unauthorized("invalid token"))?;
 
+    // D-046: a Master Password change (key_version + 1) ends every session
+    // issued before it, including access tokens that have not expired yet.
+    let current = state.auth_store.get_user(user_id).await?;
+    if current.is_none_or(|user| user.key_version != claims.kv) {
+        return Err(ApiError::Unauthorized("session ended"));
+    }
+
     request.extensions_mut().insert(AuthUser { user_id });
     Ok(next.run(request).await)
 }
