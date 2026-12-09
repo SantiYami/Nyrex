@@ -17,11 +17,7 @@ TextEditingValue wrapSelection(TextEditingValue v, String marker) {
   final start = sel.start;
   final end = sel.end;
   final m = marker.length;
-  final wrapped =
-      start >= m &&
-      end + m <= text.length &&
-      text.substring(start - m, start) == marker &&
-      text.substring(end, end + m) == marker;
+  final wrapped = _isWrapped(text, start, end, marker);
   if (wrapped) {
     return TextEditingValue(
       text: text
@@ -35,6 +31,31 @@ TextEditingValue wrapSelection(TextEditingValue v, String marker) {
     text: text.replaceRange(start, end, '$marker$inner$marker'),
     selection: TextSelection(baseOffset: start + m, extentOffset: end + m),
   );
+}
+
+/// Whether [start]..[end] is already inside [marker]. For markers made of
+/// one repeated character (`*`, `**`, `` ` ``) the whole run on each side is
+/// counted, so `***x***` is both bold and italic and `**x**` is not italic.
+bool _isWrapped(String text, int start, int end, String marker) {
+  final m = marker.length;
+  final ch = marker[0];
+  if (marker.split('').every((c) => c == ch)) {
+    var left = 0;
+    while (start - left - 1 >= 0 && text[start - left - 1] == ch) {
+      left++;
+    }
+    var right = 0;
+    while (end + right < text.length && text[end + right] == ch) {
+      right++;
+    }
+    final run = left < right ? left : right;
+    if (m == 1) return run.isOdd;
+    return run >= m;
+  }
+  return start >= m &&
+      end + m <= text.length &&
+      text.substring(start - m, start) == marker &&
+      text.substring(end, end + m) == marker;
 }
 
 /// `[selection](url)` with `url` selected for typing.

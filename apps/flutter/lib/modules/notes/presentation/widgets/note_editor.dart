@@ -702,10 +702,13 @@ class NoteEditorState extends ConsumerState<NoteEditor> {
     );
   }
 
+  /// Floating panels count as part of the body field: a press on them is not
+  /// a "tap outside", which on desktop would unfocus the body and remove the
+  /// panel before the click lands.
   Widget _positioned(Offset at, Widget child) => Positioned(
     left: math.max(0, at.dx),
     top: math.max(0, at.dy + 4),
-    child: child,
+    child: TextFieldTapRegion(child: child),
   );
 
   Widget _content(NxColors c, List<Note> notes) {

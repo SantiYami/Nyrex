@@ -71,6 +71,20 @@ void main() {
       expect(wrapSelection(bold, '**').text, 'hello world');
     });
 
+    test('bold and italic combine and toggle independently', () {
+      const v = TextEditingValue(
+        text: 'hello world',
+        selection: TextSelection(baseOffset: 6, extentOffset: 11),
+      );
+      final both = wrapSelection(wrapSelection(v, '**'), '*');
+      expect(both.text, 'hello ***world***');
+      expect(both.selection.textInside(both.text), 'world');
+      expect(wrapSelection(both, '*').text, 'hello **world**');
+      expect(wrapSelection(both, '**').text, 'hello *world*');
+      final italic = wrapSelection(v, '*');
+      expect(wrapSelection(italic, '**').text, 'hello ***world***');
+    });
+
     test('heading toggles on the selected line', () {
       final v = _at('one\ntwo', 5);
       final h2 = setHeading(v, 2);

@@ -166,7 +166,7 @@ Account in Settings (Auth Key, D-004), generic encrypted push/pull for all entit
 - [x] Material controls get the click cursor from the theme (Flutter 3.41 keeps the arrow on desktop by default); every `InkWell` (sidebar rows, notes tree, Vault filters, palette, cards) and dropdown sets it, and paints hover/press on its own transparent `Material` so the feedback is visible over the sidebar background.
 - [x] Tests: `nx_pressable_test.dart` (tap, minimum press time, cursor, disabled), `clickable_cursor_test.dart` (sidebar item, icon button, popup menu, text button, list tile, checkbox, disabled). 188 tests; Windows driver passes.
 - [x] D-053: route changes are instant (no overlapping transition); Settings is centered with `NxPageLayout`; every popup menu uses `NxMenuItem`/`NxMenuHeader` (inset highlight, spacing, checks, destructive Delete); note editor right-click selects the word and offers format actions; code no longer hides the caret; tables styled in the editor and rendered in the reading view.
-- [x] Tests: `nx_menu_test.dart`, `markdown_controller_test.dart`.
+- [x] Tests: `nx_menu_test.dart`, `markdown_controller_test.dart`, `integration_test/note_editor_toolbar_test.dart` (format toolbar with a real mouse sequence on Windows).
 
 Post-v1 items (SSO, S3 backup, search service) follow.
 
